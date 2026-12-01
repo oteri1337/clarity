@@ -709,6 +709,12 @@ kbd {
         <option value="passages">Passages</option>
         <option value="words">Common words</option>
         <option value="numbers">Numbers &amp; symbols</option>
+        <optgroup label="Code">
+          <option value="html">HTML code</option>
+          <option value="js">JavaScript code</option>
+          <option value="css">CSS code</option>
+          <option value="rust">Rust code</option>
+        </optgroup>
         <option value="custom">Your text</option>
       </select>
     </span>
@@ -827,6 +833,186 @@ kbd {
 </div>
 
 <canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- Code to type. "@@ <language> <title>" starts each snippet; HTML, JavaScript and CSS indent by 2 spaces, Rust by 4. -->
+<script type="text/plain" id="snippets">
+@@ html Sign-up form
+<form action="/subscribe" method="post">
+  <label for="email">Email</label>
+  <input id="email" type="email" required>
+  <button type="submit">Sign up</button>
+</form>
+
+@@ html Page skeleton
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>My first page</title>
+</head>
+<body>
+  <h1>Hello, world!</h1>
+  <p>Welcome to my <em>tiny</em> site.</p>
+</body>
+</html>
+
+@@ html Navigation
+<nav>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/about">About</a></li>
+    <li><a href="/blog">Blog</a></li>
+  </ul>
+</nav>
+
+@@ html Price table
+<table>
+  <tr>
+    <th>Fruit</th>
+    <th>Price</th>
+  </tr>
+  <tr>
+    <td>Mango</td>
+    <td>$1.20</td>
+  </tr>
+</table>
+
+@@ html Picture with caption
+<figure>
+  <img src="sunset.jpg" alt="Sunset at sea">
+  <figcaption>Evening at the harbor</figcaption>
+</figure>
+
+@@ js Fetch a user
+async function getUser(id) {
+  const res = await fetch(`/api/users/${id}`);
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+@@ js Cart total
+const total = cart
+  .filter(item => item.qty > 0)
+  .map(item => item.price * item.qty)
+  .reduce((sum, n) => sum + n, 0);
+
+@@ js Debounce
+function debounce(fn, wait = 300) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), wait);
+  };
+}
+
+@@ js Save button
+document.querySelector('#save')
+  .addEventListener('click', () => {
+    localStorage.setItem('note', input.value);
+    toast('Saved!');
+  });
+
+@@ js Counter class
+class Counter {
+  #count = 0;
+  increment() { return ++this.#count; }
+  get value() { return this.#count; }
+}
+
+@@ css Card
+.card {
+  padding: 1.5rem;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+@@ css Responsive grid
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+@@ css Links
+a {
+  color: #0b57d0;
+  text-decoration: none;
+}
+
+a:hover,
+a:focus-visible {
+  text-decoration: underline;
+}
+
+@@ css Custom properties
+:root {
+  --brand: #e4572e;
+  --radius: 8px;
+}
+
+.button {
+  background: var(--brand);
+  border-radius: var(--radius);
+  transition: transform 0.2s ease;
+}
+
+@@ css Spinner
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.loader { animation: spin 1s linear infinite; }
+
+@@ rust Hello
+fn main() {
+    let name = "Ferris";
+    println!("Hello, {}!", name);
+}
+
+@@ rust Largest number
+fn largest(items: &[i32]) -> Option<i32> {
+    items.iter().copied().max()
+}
+
+@@ rust Point distance
+#[derive(Debug)]
+struct Point {
+    x: f64,
+    y: f64,
+}
+
+impl Point {
+    fn distance(&self, other: &Point) -> f64 {
+        ((self.x - other.x).powi(2)
+            + (self.y - other.y).powi(2))
+        .sqrt()
+    }
+}
+
+@@ rust Word count
+use std::collections::HashMap;
+
+fn word_count(text: &str) -> HashMap<&str, usize> {
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        *counts.entry(word).or_insert(0) += 1;
+    }
+    counts
+}
+
+@@ rust Match a command
+match command.as_str() {
+    "start" => engine.start(),
+    "stop" => engine.stop(),
+    other => eprintln!("unknown: {other}"),
+}
+</script>
 
 <script>
 'use strict';
@@ -963,6 +1149,19 @@ const NUMBER_LINES = [
   () => `Flight ${pick(['BA', 'LH', 'KL', 'AF'])}${randInt(100, 999)} leaves gate ${pick(['A', 'B', 'C', 'D'])}${randInt(1, 40)} at ${pad2(randInt(5, 22))}:${pad2(randInt(0, 59))}.`,
   () => `Use 'git commit -m "fix #${randInt(10, 999)}"' and push to origin/main.`,
 ];
+// Code snippets, read from the plain-text block above the script: "@@ <language> <title>" starts each one.
+const CODE_NAMES = { html: 'HTML code', js: 'JavaScript code', css: 'CSS code', rust: 'Rust code' };
+const CODE = {};
+(() => {
+  let cur = null;
+  for (const line of $('#snippets').textContent.split('\n')) {
+    const head = line.match(/^@@ (\w+) (.+)$/);
+    if (head) { cur = { title: head[2], lines: [] }; (CODE[head[1]] = CODE[head[1]] || []).push(cur); }
+    else if (cur) cur.lines.push(line.replace(/\s+$/, ''));
+  }
+  for (const k in CODE) CODE[k] = CODE[k].map(s => ({ title: s.title, text: s.lines.join('\n').replace(/^\n+|\n+$/g, '') }));
+})();
+const codeOrder = {};
 // Make pasted text typeable on a US keyboard: plain quotes and dashes, no accents, single spaces.
 function normalizeText(s) {
   return String(s)
@@ -1541,6 +1740,13 @@ function todayMs() { rollDay(); return practice.today + Math.max(0, elapsed() - 
 
 /* --- texts --- */
 function makeText(src) {
+  if (CODE[src]) {   // each snippet once, in a shuffled order, before any repeats
+    const list = CODE[src];
+    let o = codeOrder[src];
+    if (!o || o.pos >= o.order.length) o = codeOrder[src] = { order: shuffle(list.map((_, i) => i)), pos: 0 };
+    const s = list[o.order[o.pos++]];
+    return { label: `${CODE_NAMES[src]} · ${s.title}`, text: s.text };
+  }
   if (src === 'words') {
     const out = [];
     while (out.length < 36) { const w = pick(WORDS); if (w !== out[out.length - 1]) out.push(w); }
@@ -1556,7 +1762,7 @@ function load(t) {   // start a text; without an argument, start the current tex
   commitPractice();
   if (t) { S.label = t.label; S.text = t.text; }
   Object.assign(S, { pos: 0, phase: 'ready', start: 0, endAt: 0, pausedAt: 0, pausedMs: 0, committed: 0, lastKey: 0,
-    keys: 0, errors: 0, missed: new Set(), missBy: {}, line: 0, wordStep: 0 });
+    keys: 0, errors: 0, missed: new Set(), missBy: {}, line: 0, wordStep: 0, auto: 0 });
   $('#textLabel').textContent = S.label;
   $('#practice').hidden = false;
   $('#result').hidden = true;
@@ -1667,7 +1873,7 @@ function setCaps(on) {
 const accText = a => `${Math.floor(a)}%`;
 function renderStats() {
   const ms = elapsed(), n = S.text.length;
-  $('#sWpm').textContent = Math.round(ms >= 1500 ? (S.pos / 5) / (ms / 60000) : 0);
+  $('#sWpm').textContent = Math.round(ms >= 1500 ? ((S.pos - S.auto) / 5) / (ms / 60000) : 0);
   $('#sAcc').textContent = S.keys ? accText(100 * (S.keys - S.errors) / S.keys) : '100%';
   $('#sTime').textContent = fmtTime(ms);
   $('#sMiss').textContent = S.errors;
@@ -1705,6 +1911,8 @@ function typeChar(ch, code) {
     const el = charEls[S.pos], wordEnd = ch === ' ' || ch === '\n';
     el.classList.add(S.missed.has(S.pos) ? 'fixed' : 'done');
     S.pos++;
+    // Code: after Enter, jump past the next line's indentation the way an editor's auto-indent would.
+    if (ch === '\n') while (S.text[S.pos] === ' ') { charEls[S.pos].classList.add('done'); S.pos++; S.auto++; }
     hintState.oops = '';
     Sound.key(ch === ' ' ? 'space' : ch === '\n' ? 'enter' : 'char');
     Sound.happy(S.wordStep, wordEnd);
@@ -1767,7 +1975,7 @@ function finish() {
   clearInterval(statTimer);
   statTimer = 0;
   commitPractice();
-  const ms = elapsed(), wpm = Math.round((S.text.length / 5) / (ms / 60000));
+  const ms = elapsed(), wpm = Math.round(((S.text.length - S.auto) / 5) / (ms / 60000));
   const isBest = S.text.length >= 40 && wpm > best;
   if (isBest) { best = wpm; store.set('best', best); }
   Sound.finish();
@@ -1778,7 +1986,7 @@ function finish() {
   $('#rAcc').textContent = accText(100 * (S.keys - S.errors) / S.keys);
   $('#rTime').textContent = fmtTime(ms);
   $('#rMiss').textContent = S.errors;
-  $('#rChars').textContent = S.text.length.toLocaleString();
+  $('#rChars').textContent = (S.text.length - S.auto).toLocaleString();   // indentation the page filled in isn't counted
   $('#rToday').textContent = fmtTime(todayMs());
   $('#rBest').hidden = !isBest;
   const worst = Object.entries(S.missBy).sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -1997,6 +2205,7 @@ Hands.show(settings.hands);
 $('#handsBtn').setAttribute('aria-pressed', String(settings.hands));
 applyLayout();
 applySound();
+if (!['passages', 'words', 'numbers', 'custom', ...Object.keys(CODE)].includes(settings.src)) settings.src = 'passages';
 if (settings.src === 'custom' && !customText) settings.src = 'passages';
 markSources();
 load(makeText(settings.src));
