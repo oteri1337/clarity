@@ -188,6 +188,32 @@ h1 svg { width: 30px; height: 30px; flex: none; }
   color: var(--ink);
   box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0, 0, 0, .08);
 }
+.source { position: relative; display: inline-flex; }
+.source select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 36px;
+  padding: 0 38px 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 14px/1 var(--sans);
+  cursor: pointer;
+}
+.source select:hover { border-color: color-mix(in oklab, var(--ink) 30%, transparent); }
+.source::after {   /* the dropdown chevron, drawn with borders so it follows the theme */
+  content: "";
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 1.8px solid var(--ink-soft);
+  border-bottom: 1.8px solid var(--ink-soft);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
 .tools { margin-left: auto; position: relative; display: flex; align-items: center; gap: 6px; }
 .tbtn {
   height: 34px;
@@ -217,9 +243,35 @@ h1 svg { width: 30px; height: 30px; flex: none; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.tbtn.icon { width: 34px; padding: 0; justify-content: center; }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ghost); }
+.tbtn.icon { position: relative; width: 34px; padding: 0; justify-content: center; }
+.tbtn[aria-pressed="false"] svg { opacity: .5; }   /* a toggle that is off looks dimmed */
+.dot { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--ghost); }
 .tbtn[aria-pressed="true"] .dot { background: var(--good); }
+
+/* where the keyboard goes: four arrow keys in an inverted T */
+.arrows {
+  display: grid;
+  grid-template-columns: repeat(3, 24px);
+  grid-template-rows: repeat(2, 17px);
+  gap: 2px;
+}
+.akey {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+.akey:hover { color: var(--ink); border-color: color-mix(in oklab, var(--ink) 30%, transparent); }
+.akey[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.akey svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.akey.up { grid-column: 2; grid-row: 1; }
+.akey.left { grid-column: 1; grid-row: 2; }
+.akey.down { grid-column: 2; grid-row: 2; }
+.akey.right { grid-column: 3; grid-row: 2; }
 
 .pop {
   position: absolute;
@@ -550,9 +602,6 @@ kbd {
   .app.side .stage > .next { flex: none; width: 96px; flex-direction: column; }
   .app.side .capswarn { flex-direction: column; text-align: center; border-radius: 12px; }
 }
-.tools .segs { padding: 2px; }
-.seg.ic { display: inline-grid; place-items: center; padding: 5px 7px; }
-.seg.ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .capswarn {
   display: inline-flex;
   align-items: center;
@@ -639,8 +688,6 @@ kbd {
   .paper { padding: 12px 16px 16px; }
 }
 @media (max-width: 520px) {
-  .tbtn .lbl { display: none; }
-  .tbtn { padding: 0 9px; }
   .stat b { font-size: 60px; }
   .r-main b { font-size: 56px; }
   .bigcap { min-width: 62px; height: 62px; font-size: 38px; }
@@ -657,23 +704,24 @@ kbd {
 <div class="app">
   <header class="head">
     <h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0e9f6e"/><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="8.5" width="21" height="15" rx="3"/><path d="M10.5 13.5h.01M14.17 13.5h.01M17.83 13.5h.01M21.5 13.5h.01"/><path d="M12 18.5h8"/></g></svg>Typing</h1>
-    <nav class="segs" id="sources" aria-label="What to type">
-      <button class="seg" type="button" data-src="passages" aria-pressed="true">Passages</button>
-      <button class="seg" type="button" data-src="words" aria-pressed="false">Common words</button>
-      <button class="seg" type="button" data-src="numbers" aria-pressed="false">Numbers &amp; symbols</button>
-      <button class="seg" type="button" data-src="custom" aria-pressed="false">Your text</button>
-    </nav>
+    <span class="source">
+      <select id="sourceSel" aria-label="What to type">
+        <option value="passages">Passages</option>
+        <option value="words">Common words</option>
+        <option value="numbers">Numbers &amp; symbols</option>
+        <option value="custom">Your text</option>
+      </select>
+    </span>
     <div class="tools">
-      <button class="tbtn" type="button" id="musicBtn" aria-pressed="false" title="Background music on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span class="lbl">Music</span><span class="dot"></span></button>
-      <button class="tbtn" type="button" id="soundBtn" aria-expanded="false" aria-controls="soundPop" title="Sound settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="lbl">Sound</span></button>
-      <button class="tbtn" type="button" id="handsBtn" aria-pressed="true" title="Show or hide the guide hands"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 11.5V7a1.75 1.75 0 0 0-3.5 0"/><path d="M14 10.5V5a1.75 1.75 0 0 0-3.5 0v1"/><path d="M10.5 10.5V6.75a1.75 1.75 0 0 0-3.5 0V14"/><path d="M17.5 9.5a1.75 1.75 0 0 1 3.5 0V14a7.5 7.5 0 0 1-7.5 7.5h-1.8c-2.6 0-4.1-.8-5.5-2.2l-3.3-3.3a1.75 1.75 0 0 1 2.5-2.5L7 15"/></svg><span class="lbl">Hands</span></button>
-      <div class="segs layout" id="layoutSegs" role="group" aria-label="Layout">
-        <button class="seg ic" type="button" data-layout="kb-top" aria-pressed="true" title="Keyboard above the text" aria-label="Keyboard above the text"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="18" height="8" rx="2"/><path d="M7 7.5h.01M10.5 7.5h.01M14 7.5h.01M17 7.5h.01M4 15.5h16M4 19.5h11"/></svg></button>
-        <button class="seg ic" type="button" data-layout="text-top" aria-pressed="false" title="Text above the keyboard" aria-label="Text above the keyboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16M4 8.5h11"/><rect x="3" y="12.5" width="18" height="8" rx="2"/><path d="M7 16.5h.01M10.5 16.5h.01M14 16.5h.01M17 16.5h.01"/></svg></button>
-        <button class="seg ic" type="button" data-layout="kb-left" aria-pressed="false" title="Keyboard on the left, text on the right" aria-label="Keyboard on the left, text on the right"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="11" height="12" rx="2"/><path d="M5.5 10h.01M8 10h.01M10.5 10h.01M6 14h5M16.5 8h5M16.5 12h5M16.5 16h3.5"/></svg></button>
-        <button class="seg ic" type="button" data-layout="text-left" aria-pressed="false" title="Text on the left, keyboard on the right" aria-label="Text on the left, keyboard on the right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8h5M2.5 12h5M2.5 16h3.5"/><rect x="10.5" y="6" width="11" height="12" rx="2"/><path d="M13.5 10h.01M16 10h.01M18.5 10h.01M14 14h5"/></svg></button>
+      <button class="tbtn icon" type="button" id="musicBtn" aria-pressed="false" aria-label="Background music" title="Background music on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span class="dot"></span></button>
+      <button class="tbtn icon" type="button" id="soundBtn" aria-expanded="false" aria-controls="soundPop" aria-label="Sound settings" title="Sound settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <button class="tbtn icon" type="button" id="handsBtn" aria-pressed="true" aria-label="Guide hands" title="Show or hide the guide hands"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 11.5V7a1.75 1.75 0 0 0-3.5 0"/><path d="M14 10.5V5a1.75 1.75 0 0 0-3.5 0v1"/><path d="M10.5 10.5V6.75a1.75 1.75 0 0 0-3.5 0V14"/><path d="M17.5 9.5a1.75 1.75 0 0 1 3.5 0V14a7.5 7.5 0 0 1-7.5 7.5h-1.8c-2.6 0-4.1-.8-5.5-2.2l-3.3-3.3a1.75 1.75 0 0 1 2.5-2.5L7 15"/></svg></button>
+      <div class="arrows" id="layoutSegs" role="group" aria-label="Where the keyboard goes">
+        <button class="akey up" type="button" data-layout="kb-top" aria-pressed="true" aria-label="Keyboard on top" title="Keyboard on top"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5 12 8.5H9.75V12.5H6.25V8.5H4z"/></svg></button>
+        <button class="akey left" type="button" data-layout="kb-left" aria-pressed="false" aria-label="Keyboard on the left" title="Keyboard on the left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8 8.5 4V6.25H12.5V9.75H8.5V12z"/></svg></button>
+        <button class="akey down" type="button" data-layout="text-top" aria-pressed="false" aria-label="Keyboard at the bottom" title="Keyboard at the bottom"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5 4 7.5H6.25V3.5H9.75V7.5H12z"/></svg></button>
+        <button class="akey right" type="button" data-layout="text-left" aria-pressed="false" aria-label="Keyboard on the right" title="Keyboard on the right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 8 7.5 12V9.75H3.5V6.25H7.5V4z"/></svg></button>
       </div>
-      <a class="tbtn icon" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V19a1 1 0 0 0 1 1h3.5v-5.5h4V20h3.5a1 1 0 0 0 1-1V9.5"/></svg></a>
       <div class="pop" id="soundPop" role="group" aria-label="Sound settings" hidden>
         <div>
           <h2>Key sounds</h2>
@@ -1772,7 +1820,10 @@ function cancelEditor() {
   if (S.text) load(); else load(makeText(settings.src));
 }
 function markSources(active = settings.src) {
-  $$('#sources .seg').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.src === active)));
+  $('#sourceSel').value = active;
+  const custom = settings.src === 'custom';
+  $('#newBtn').textContent = custom ? 'Edit text' : 'New text';
+  $('#newBtn').title = custom ? 'Change your text' : 'Load a different text';
 }
 
 /* ================= controls ================= */
@@ -1801,14 +1852,14 @@ $('#editor').addEventListener('submit', e => {
 });
 $('#edCancel').addEventListener('click', cancelEditor);
 
-$$('#sources .seg').forEach(b => b.addEventListener('click', () => {
-  const src = b.dataset.src;
+$('#sourceSel').addEventListener('change', e => {
+  const src = e.target.value;
   if (src === 'custom') { openEditor(); return; }
   settings.src = src;
   saveSettings();
   markSources();
-  load(makeText(src));
-}));
+  load(makeText(src));   // also hands focus back to the text
+});
 $('#restartBtn').addEventListener('click', () => load());
 $('#newBtn').addEventListener('click', () => settings.src === 'custom' ? openEditor() : load(makeText(settings.src)));
 $('#nextBtn').addEventListener('click', nextAction);
@@ -1875,9 +1926,9 @@ function applyLayout() {
   const app = $('.app'), L = settings.layout;
   app.classList.toggle('text-first', L === 'text-top' || L === 'text-left');
   app.classList.toggle('side', L === 'kb-left' || L === 'text-left');
-  $$('#layoutSegs .seg').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === L)));
+  $$('#layoutSegs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === L)));
 }
-$$('#layoutSegs .seg').forEach(b => b.addEventListener('click', () => {
+$$('#layoutSegs button').forEach(b => b.addEventListener('click', () => {
   settings.layout = b.dataset.layout;
   saveSettings();
   applyLayout();
@@ -1885,8 +1936,10 @@ $$('#layoutSegs .seg').forEach(b => b.addEventListener('click', () => {
 
 /* --- keyboard input --- */
 document.addEventListener('keydown', e => {
-  const t = e.target, typing = t === sink;
-  if (!typing && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) {
+  const t = e.target, typing = t === sink, onSource = t.id === 'sourceSel';
+  // The text dropdown keeps its own navigation keys; letters typed while it has focus go to the text instead.
+  if (onSource && /^(Arrow|Home$|End$|Page|Enter$|Tab$| $)/.test(e.key)) return;
+  if (!typing && !onSource && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) {
     if (e.key === 'Escape' && S.phase === 'editing') { e.preventDefault(); cancelEditor(); }
     return;   // typing into a form control
   }
