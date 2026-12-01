@@ -1,0 +1,1904 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Typing</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e9f6e'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5.5' y='8.5' width='21' height='15' rx='3'/%3E%3Cpath d='M10.5 13.5h.01M14.17 13.5h.01M17.83 13.5h.01M21.5 13.5h.01'/%3E%3Cpath d='M12 18.5h8'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#ECEDE8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one screen. Header; a top row with WPM on the left, the next key large in the middle and mistakes on the right;
+   the finger-coloured keyboard with guide hands; the passage card; and a bottom bar with the finger to use and the smaller stats. */
+:root {
+  --bg: #ECEDE8;
+  --surface: #F8F9F5;
+  --sunk: #E1E3DC;
+  --case: #D8DAD2;
+  --key: #FCFDF9;
+  --key-shade: #B4B7AD;
+  --key-edge: rgba(26, 26, 24, .14);
+  --ink: #1A1A18;
+  --ink-soft: #5D6059;
+  --ghost: #9C9A93;
+  --rule: rgba(26, 26, 24, .12);
+  --accent: #3D5AFE;
+  --err: #B23A2B;
+  --err-soft: #F6DDD8;
+  --good: #2E7D4F;
+  --fx1: #1E9A69;
+  --fx2: #3BB273;
+  --fx3: #9BC53D;
+  --on-zone: #FFFFFF;
+  --tint: 22%;
+  --hand-fill: #FFFFFF;
+  --hand-edge: #6A6D66;
+  --hand-op: .6;
+  --shadow: 0 1px 2px rgba(26, 26, 24, .06), 0 10px 28px rgba(26, 26, 24, .07);
+  /* finger zones: pinky, ring, middle, left index, right index, thumb */
+  --z-p: #7C5BD6;
+  --z-r: #2F7DD6;
+  --z-m: #1E9A69;
+  --z-il: #D4880E;
+  --z-ir: #D64568;
+  --z-t: #7A7F75;
+  --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --cond: 'IBM Plex Sans Condensed', 'IBM Plex Sans', -apple-system, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121311;
+    --surface: #1B1C19;
+    --sunk: #0D0E0C;
+    --case: #0B0C0A;
+    --key: #262823;
+    --key-shade: #050605;
+    --key-edge: rgba(232, 232, 228, .08);
+    --ink: #E8E8E4;
+    --ink-soft: #A8ABA2;
+    --ghost: #64675F;
+    --rule: rgba(232, 232, 228, .1);
+    --accent: #8FA2FF;
+    --err: #FF7B6B;
+    --err-soft: #3B1C18;
+    --good: #5BC98C;
+    --fx1: #4DCB98;
+    --fx2: #7EE2A0;
+    --fx3: #C6EE7A;
+    --on-zone: #10110F;
+    --tint: 26%;
+    --hand-fill: #D9DBD3;
+    --hand-edge: #F4F5F1;
+    --hand-op: .32;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px rgba(0, 0, 0, .3);
+    --z-p: #A68BF2;
+    --z-r: #64A8F5;
+    --z-m: #4DCB98;
+    --z-il: #F0B341;
+    --z-ir: #F27796;
+    --z-t: #9EA498;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121311;
+  --surface: #1B1C19;
+  --sunk: #0D0E0C;
+  --case: #0B0C0A;
+  --key: #262823;
+  --key-shade: #050605;
+  --key-edge: rgba(232, 232, 228, .08);
+  --ink: #E8E8E4;
+  --ink-soft: #A8ABA2;
+  --ghost: #64675F;
+  --rule: rgba(232, 232, 228, .1);
+  --accent: #8FA2FF;
+  --err: #FF7B6B;
+  --err-soft: #3B1C18;
+  --good: #5BC98C;
+  --fx1: #4DCB98;
+  --fx2: #7EE2A0;
+  --fx3: #C6EE7A;
+  --on-zone: #10110F;
+  --tint: 26%;
+  --hand-fill: #D9DBD3;
+  --hand-edge: #F4F5F1;
+  --hand-op: .32;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px rgba(0, 0, 0, .3);
+  --z-p: #A68BF2;
+  --z-r: #64A8F5;
+  --z-m: #4DCB98;
+  --z-il: #F0B341;
+  --z-ir: #F27796;
+  --z-t: #9EA498;
+  color-scheme: dark;
+}
+
+.z-p { --zc: var(--z-p); }
+.z-r { --zc: var(--z-r); }
+.z-m { --zc: var(--z-m); }
+.z-il { --zc: var(--z-il); }
+.z-ir { --zc: var(--z-ir); }
+.z-t, .z-x { --zc: var(--z-t); }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.app {
+  --kbw: min(100%, 1000px, max(520px, calc((100dvh - 476px) * 2.33)));   /* keyboard width; the top row matches it */
+  max-width: 1080px;
+  min-height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 14px 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---- header ---- */
+.head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+h1 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 27px/1 var(--cond);
+  letter-spacing: -.01em;
+}
+h1 svg { width: 30px; height: 30px; flex: none; }
+.segs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  background: var(--sunk);
+  border-radius: 10px;
+}
+.seg {
+  border: 0;
+  background: transparent;
+  padding: 6px 11px;
+  border-radius: 7px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.seg:hover { color: var(--ink); }
+.seg[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0, 0, 0, .08);
+}
+.tools { margin-left: auto; position: relative; display: flex; align-items: center; gap: 6px; }
+.tbtn {
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.tbtn:hover { color: var(--ink); }
+.tbtn[aria-pressed="true"], .tbtn[aria-expanded="true"] {
+  color: var(--ink);
+  border-color: color-mix(in oklab, var(--ink) 30%, transparent);
+}
+.tbtn svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tbtn.icon { width: 34px; padding: 0; justify-content: center; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ghost); }
+.tbtn[aria-pressed="true"] .dot { background: var(--good); }
+
+.pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: 310px;
+  max-width: calc(100vw - 32px);
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.pop h2 {
+  margin: 0 0 8px;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.pop h2.sub { margin-top: 16px; }
+.pop .segs .seg { flex: 1; padding: 6px 4px; text-align: center; }
+.vol { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12.5px; color: var(--ink-soft); }
+.vol input { flex: 1; min-width: 0; accent-color: var(--ink); }
+
+/* ---- live stats ---- */
+.top {
+  width: var(--kbw);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.stat { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.stat.side-l { justify-self: start; align-items: flex-start; }
+.stat.side-r { justify-self: end; align-items: flex-end; text-align: right; }
+.stat b {
+  font: 700 76px/.8 var(--cond);
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+.stat > span {
+  font: 500 11px/1.2 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.stat.has-miss b { color: var(--err); }
+.smalls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 24px; }
+.mini { display: flex; align-items: center; gap: 6px; }
+.mini b { font: 600 14px/1 var(--cond); font-variant-numeric: tabular-nums; }
+.mini span { font: 500 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.mini .pp { width: 22px; height: 22px; }
+.mini .pp svg { width: 9px; height: 9px; }
+.pp {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+}
+.pp svg { width: 11px; height: 11px; fill: currentColor; }
+.pp:disabled { opacity: .35; cursor: default; }
+.pp.paused { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+/* ---- the passage ---- */
+.paper {
+  --fs: clamp(18px, 2.2vw, 25px);
+  --lh: calc(var(--fs) * 1.8);
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 14px 28px 20px;
+  box-shadow: var(--shadow);
+  cursor: text;
+}
+.paper:focus-within {
+  border-color: color-mix(in oklab, var(--accent) 40%, var(--rule));
+}
+.sink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.paper-bar { display: flex; align-items: center; gap: 8px; min-height: 30px; margin-bottom: 6px; }
+.paper-bar .label {
+  margin-right: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 11px/1.2 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.paper-bar .count {
+  font: 500 11px/1.2 var(--mono);
+  letter-spacing: .06em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--sunk);
+  border-radius: 0 0 13px 13px;
+  overflow: hidden;
+}
+.track i { display: block; height: 100%; width: 0; background: var(--good); transition: width .15s ease; }
+.lbtn {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+.lbtn:hover { background: var(--sunk); color: var(--ink); }
+kbd {
+  font: 500 10.5px/1 var(--mono);
+  padding: 3px 5px;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--ink-soft);
+}
+.viewport { position: relative; height: calc(var(--lh) * 3); overflow: hidden; }
+.text {
+  position: relative;
+  font: 400 var(--fs)/var(--lh) var(--mono);
+  color: var(--ink);
+  transition: transform .2s ease;
+}
+.w { display: inline-block; white-space: pre; }
+.c { border-radius: 3px; }
+.c.done { color: var(--good); }
+.c.fixed { color: var(--err); }
+.c.nl { color: var(--ghost); }
+.c.cur {
+  color: var(--ink);
+  background: color-mix(in oklab, var(--zc, var(--accent)) 22%, transparent);
+  box-shadow: inset 0 -3px 0 var(--zc, var(--accent));
+}
+.c.cur.miss {
+  background: var(--err-soft);
+  box-shadow: inset 0 -3px 0 var(--err);
+  animation: shake .2s linear;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(-2px); }
+  70% { transform: translateX(2px); }
+}
+.c.cur.miss { display: inline-block; }
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--surface) 55%, transparent);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.cover span {
+  padding: 9px 16px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow);
+}
+
+/* ---- results ---- */
+.result { display: grid; gap: 18px; padding-block: 6px 2px; }
+.r-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 36px; }
+.r-main { display: flex; align-items: baseline; gap: 8px; }
+.r-main b { font: 700 72px/.85 var(--cond); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.r-main span { font: 500 13px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.r-stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; }
+.r-stats div { display: flex; flex-direction: column-reverse; gap: 4px; }
+.r-stats dt { font: 500 10.5px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.r-stats dd { margin: 0; font: 600 26px/1 var(--cond); font-variant-numeric: tabular-nums; }
+.r-best {
+  justify-self: start;
+  margin: 0;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--good) 16%, transparent);
+  color: var(--good);
+  font-size: 13px;
+  font-weight: 600;
+}
+.r-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 14px; color: var(--ink-soft); }
+.r-keys .lab { font: 500 10.5px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.r-keys .miss-n { font: 500 12px/1 var(--mono); color: var(--ink-soft); margin-left: 3px; }
+.r-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 15px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+}
+.btn:hover { border-color: color-mix(in oklab, var(--ink) 35%, transparent); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn.primary kbd { color: var(--bg); border-color: color-mix(in oklab, var(--bg) 40%, transparent); }
+
+/* ---- your own text ---- */
+.editor { display: grid; gap: 10px; padding-top: 4px; }
+.editor label { font-weight: 600; font-size: 15px; }
+.editor textarea {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--bg);
+  font: 400 15px/1.6 var(--mono);
+}
+.editor .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.editor .note { margin-right: auto; font-size: 13px; color: var(--ink-soft); }
+.editor .note.bad { color: var(--err); font-weight: 500; }
+
+/* ---- the next key, large ---- */
+.next {
+  min-height: 74px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.bigcap {
+  min-width: 70px;
+  height: 70px;
+  padding: 0 18px 4px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--zc, var(--ghost)) var(--tint), var(--key));
+  box-shadow: inset 0 -5px 0 color-mix(in oklab, var(--zc, var(--ghost)) 75%, transparent),
+    0 0 0 1.5px color-mix(in oklab, var(--zc, var(--ghost)) 45%, transparent), var(--shadow);
+  color: var(--ink);
+  font: 600 42px/1 var(--mono);
+}
+.bigcap.word { font: 600 21px/1 var(--sans); }
+.bigcap.shift { height: 54px; padding-inline: 16px; font-size: 17px; }
+.bigcap.appear { animation: appear .14s ease-out; }
+.bigcap.miss {
+  background: var(--err-soft);
+  color: var(--err);
+  box-shadow: inset 0 -5px 0 var(--err), 0 0 0 1.5px var(--err), var(--shadow);
+  animation: shake .22s linear;
+}
+@keyframes appear { from { transform: scale(.9); } to { transform: scale(1); } }
+.next .plus { font: 500 24px/1 var(--sans); color: var(--ghost); }
+.bigcap.fin { --zc: var(--good); color: var(--good); }
+
+/* ---- bottom bar: which finger, plus the smaller stats ---- */
+.statusbar {
+  margin-top: auto;   /* pinned to the bottom of the screen */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+.guide { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.guide .lab { font: 500 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.guide-who { font: 600 16px/1.2 var(--sans); color: var(--ink); }
+.guide-sub { font-size: 13.5px; color: var(--ink-soft); }
+.guide-sub .oops { color: var(--err); font-weight: 600; }
+.capswarn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: var(--err-soft);
+  color: var(--err);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--err) 35%, transparent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.capswarn i { width: 8px; height: 8px; border-radius: 50%; background: var(--err); box-shadow: 0 0 6px var(--err); }
+.kc {
+  min-width: 30px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--zc, var(--ghost)) var(--tint), var(--key));
+  box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--zc, var(--ghost)) 55%, transparent), 0 0 0 1px var(--key-edge);
+  color: var(--ink);
+  font: 600 14px/1 var(--mono);
+}
+
+/* ---- keyboard and hands ---- */
+.board { display: flex; justify-content: center; margin-top: 26px; }   /* breathing room under the top row */
+#kb {
+  display: block;
+  width: var(--kbw);
+  height: auto;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.case { fill: var(--case); }
+.key .base { fill: var(--key-shade); }
+.key .cap {
+  fill: color-mix(in oklab, var(--zc) var(--tint), var(--key));
+  stroke: var(--key-edge);
+  stroke-width: 1;
+  transition: fill .12s ease, transform .07s ease;
+}
+.key.z-x .cap { fill: color-mix(in oklab, var(--ghost) 12%, var(--key)); }
+.key text { fill: var(--ink-soft); font-family: var(--sans); font-weight: 500; pointer-events: none; }
+.key .big { fill: var(--ink); }
+.key .bump { fill: var(--ink-soft); opacity: .5; }
+.key .led { fill: color-mix(in oklab, var(--ink) 16%, transparent); }
+.key.capson .cap { stroke: var(--err); stroke-width: 2; }
+.key.capson .led { fill: var(--err); filter: drop-shadow(0 0 4px var(--err)); }
+.key.next .cap { fill: var(--zc); stroke: var(--zc); }
+.key.next text, .key.next .big { fill: var(--on-zone); }
+.key.next .bump { fill: var(--on-zone); }
+.key.down .cap { transform: translateY(2px); }
+.key.bad .cap { fill: var(--err); stroke: var(--err); }
+.key.bad text, .key.bad .big { fill: var(--on-zone); }
+.key.good .cap { fill: var(--good); stroke: var(--good); }
+.key.good text, .key.good .big, .key.good .bump { fill: var(--on-zone); }
+.ring {
+  fill: none;
+  stroke: var(--zc);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring 1.2s ease-out infinite;
+}
+@keyframes ring {
+  0% { opacity: .85; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.22); }
+}
+.hands-body { opacity: var(--hand-op); transition: opacity .2s ease; }
+.h-edge { fill: var(--hand-edge); stroke: var(--hand-edge); }
+.h-fill { fill: var(--hand-fill); stroke: var(--hand-fill); }
+.h-hi { stroke: var(--zc); opacity: 0; transition: opacity .12s ease; }
+.h-hi.on { opacity: .9; }
+#hands.off { display: none; }
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+@media (max-width: 760px) {
+  .statusbar, .guide { justify-content: center; }
+  .tools { margin-left: 0; }
+  .pop { left: 0; right: auto; }
+  .paper { padding: 12px 16px 16px; }
+}
+@media (max-width: 520px) {
+  .tbtn .lbl { display: none; }
+  .tbtn { padding: 0 9px; }
+  .stat b { font-size: 60px; }
+  .r-main b { font-size: 56px; }
+  .bigcap { min-width: 62px; height: 62px; font-size: 38px; }
+  .paper-bar .label { display: none; }   /* the header already shows the text source */
+  .paper-bar .count { margin-right: auto; }
+  .bigcap.shift { height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0e9f6e"/><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="8.5" width="21" height="15" rx="3"/><path d="M10.5 13.5h.01M14.17 13.5h.01M17.83 13.5h.01M21.5 13.5h.01"/><path d="M12 18.5h8"/></g></svg>Typing</h1>
+    <nav class="segs" id="sources" aria-label="What to type">
+      <button class="seg" type="button" data-src="passages" aria-pressed="true">Passages</button>
+      <button class="seg" type="button" data-src="words" aria-pressed="false">Common words</button>
+      <button class="seg" type="button" data-src="numbers" aria-pressed="false">Numbers &amp; symbols</button>
+      <button class="seg" type="button" data-src="custom" aria-pressed="false">Your text</button>
+    </nav>
+    <div class="tools">
+      <button class="tbtn" type="button" id="musicBtn" aria-pressed="false" title="Background music on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span class="lbl">Music</span><span class="dot"></span></button>
+      <button class="tbtn" type="button" id="soundBtn" aria-expanded="false" aria-controls="soundPop" title="Sound settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="lbl">Sound</span></button>
+      <button class="tbtn" type="button" id="handsBtn" aria-pressed="true" title="Show or hide the guide hands"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 11.5V7a1.75 1.75 0 0 0-3.5 0"/><path d="M14 10.5V5a1.75 1.75 0 0 0-3.5 0v1"/><path d="M10.5 10.5V6.75a1.75 1.75 0 0 0-3.5 0V14"/><path d="M17.5 9.5a1.75 1.75 0 0 1 3.5 0V14a7.5 7.5 0 0 1-7.5 7.5h-1.8c-2.6 0-4.1-.8-5.5-2.2l-3.3-3.3a1.75 1.75 0 0 1 2.5-2.5L7 15"/></svg><span class="lbl">Hands</span></button>
+      <a class="tbtn icon" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V19a1 1 0 0 0 1 1h3.5v-5.5h4V20h3.5a1 1 0 0 0 1-1V9.5"/></svg></a>
+      <div class="pop" id="soundPop" role="group" aria-label="Sound settings" hidden>
+        <div>
+          <h2>Key sounds</h2>
+          <div class="segs" id="keySounds">
+            <button class="seg" type="button" data-v="typewriter" aria-pressed="false">Typewriter</button>
+            <button class="seg" type="button" data-v="clicky" aria-pressed="false">Clicky</button>
+            <button class="seg" type="button" data-v="soft" aria-pressed="false">Soft</button>
+            <button class="seg" type="button" data-v="off" aria-pressed="false">Off</button>
+          </div>
+          <h2 class="sub">Happy and sad sounds</h2>
+          <div class="segs" id="feedbackSounds">
+            <button class="seg" type="button" data-v="on" aria-pressed="false">On</button>
+            <button class="seg" type="button" data-v="off" aria-pressed="false">Off</button>
+          </div>
+          <label class="vol" for="sfxVol"><span>Effects volume</span><input type="range" id="sfxVol" min="0" max="100" value="70"></label>
+        </div>
+        <div>
+          <h2>Background music</h2>
+          <div class="segs" id="musicStyles">
+            <button class="seg" type="button" data-v="lofi" aria-pressed="false">Lo-fi</button>
+            <button class="seg" type="button" data-v="calm" aria-pressed="false">Calm</button>
+            <button class="seg" type="button" data-v="retro" aria-pressed="false">Retro</button>
+            <button class="seg" type="button" data-v="off" aria-pressed="false">Off</button>
+          </div>
+          <label class="vol" for="musicVol"><span>Music volume</span><input type="range" id="musicVol" min="0" max="100" value="45"></label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="top" aria-label="Speed, next key and mistakes">
+    <div class="stat side-l" title="Words per minute"><b id="sWpm">0</b><span>speed</span></div>
+    <div class="next" id="next"></div>
+    <div class="stat side-r" id="missStat"><b id="sMiss">0</b><span>mistakes</span></div>
+  </section>
+
+  <div class="board">
+    <svg id="kb" viewBox="-12 -12 924 396" role="img" aria-label="Keyboard showing which finger presses the next key">
+      <defs>
+        <linearGradient id="fadeG" gradientUnits="userSpaceOnUse" x1="0" y1="262" x2="0" y2="384"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="fade" maskUnits="userSpaceOnUse" x="-12" y="-12" width="924" height="396"><rect x="-12" y="-12" width="924" height="396" fill="url(#fadeG)"/></mask>
+      </defs>
+      <g id="keys"></g>
+      <g id="rings"></g>
+      <g id="hands" mask="url(#fade)"><g class="hands-body" id="handsBody"></g><g id="handsHi"></g></g>
+    </svg>
+  </div>
+
+  <main class="paper" id="paper">
+    <textarea id="sink" class="sink" aria-label="Type the text here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div id="practice">
+      <div class="paper-bar">
+        <span class="label" id="textLabel">Passage</span>
+        <span class="count" id="sProg">0 of 0 characters</span>
+        <button class="lbtn" type="button" id="restartBtn" title="Start this text again">Restart</button>
+        <button class="lbtn" type="button" id="newBtn" title="Load a different text">New text</button>
+      </div>
+      <div class="viewport" id="viewport"><div class="text" id="text"></div></div>
+      <div class="track" aria-hidden="true"><i id="sBar"></i></div>
+      <div class="cover" id="cover" hidden><span id="coverMsg">Click here, then start typing</span></div>
+    </div>
+    <div class="result" id="result" hidden>
+      <div class="r-top">
+        <div class="r-main"><b id="rWpm">0</b><span>wpm</span></div>
+        <dl class="r-stats">
+          <div><dt>Accuracy</dt><dd id="rAcc">0%</dd></div>
+          <div><dt>Time</dt><dd id="rTime">0:00</dd></div>
+          <div><dt>Mistakes</dt><dd id="rMiss">0</dd></div>
+          <div><dt>Characters</dt><dd id="rChars">0</dd></div>
+          <div><dt>Practiced today</dt><dd id="rToday">0:00</dd></div>
+        </dl>
+      </div>
+      <p class="r-best" id="rBest" hidden>New personal best</p>
+      <div class="r-keys" id="rKeys"></div>
+      <div class="r-actions">
+        <button class="btn primary" type="button" id="nextBtn">Next text <kbd>Enter</kbd></button>
+        <button class="btn" type="button" id="againBtn">Type it again</button>
+      </div>
+    </div>
+    <form class="editor" id="editor" hidden>
+      <label for="customText">Paste or type the text you want to practice</label>
+      <textarea id="customText" rows="6" placeholder="Paste an email, a page from a book, notes from work, code comments. Anything you type a lot."></textarea>
+      <div class="foot">
+        <span class="note" id="edNote">Curly quotes and long dashes become plain keyboard characters. Line breaks become Enter.</span>
+        <button class="btn" type="button" id="edCancel">Cancel</button>
+        <button class="btn primary" type="submit">Practice this text</button>
+      </div>
+    </form>
+  </main>
+
+  <footer class="statusbar">
+    <div class="guide" id="guide"></div>
+    <div class="smalls">
+      <div class="mini"><b id="sAcc">100%</b><span>accuracy</span></div>
+      <div class="mini"><b id="sTime">0:00</b><span>time</span><button class="pp" type="button" id="pauseBtn" aria-label="Pause the timer" title="Pause (Esc)" disabled></button></div>
+      <div class="mini" id="todayStat"><b id="sToday">0:00</b><span>practiced today</span></div>
+    </div>
+  </footer>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+'use strict';
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(rand(a, b + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const pad2 = n => String(n).padStart(2, '0');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function fmtTime(ms) {
+  const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  return h ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`;
+}
+function fmtLong(ms) {
+  const m = Math.floor(ms / 60000), h = Math.floor(m / 60);
+  return h ? `${h} h ${m % 60} min` : `${m} min`;
+}
+// Settings and scores stay in this browser only. Storage can be blocked, so every call is guarded.
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('typing.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('typing.' + k, JSON.stringify(v)); } catch (e) { /* not saved */ } },
+};
+
+/* ================= keyboard layout (US QWERTY) ================= */
+// Which finger presses which key. L = left hand, R = right hand; 5 pinky, 4 ring, 3 middle, 2 index, 1 thumb.
+const FINGERS = {
+  L5: { name: 'Left pinky', zone: 'p', hand: 'L' },
+  L4: { name: 'Left ring finger', zone: 'r', hand: 'L' },
+  L3: { name: 'Left middle finger', zone: 'm', hand: 'L' },
+  L2: { name: 'Left index finger', zone: 'il', hand: 'L' },
+  L1: { name: 'Left thumb', zone: 't', hand: 'L' },
+  R1: { name: 'Right thumb', zone: 't', hand: 'R' },
+  R2: { name: 'Right index finger', zone: 'ir', hand: 'R' },
+  R3: { name: 'Right middle finger', zone: 'm', hand: 'R' },
+  R4: { name: 'Right ring finger', zone: 'r', hand: 'R' },
+  R5: { name: 'Right pinky', zone: 'p', hand: 'R' },
+};
+// [event.code, width in keys, character, shifted character, finger]
+const ROWS = [
+  [['Backquote', 1, '`', '~', 'L5'], ['Digit1', 1, '1', '!', 'L5'], ['Digit2', 1, '2', '@', 'L4'], ['Digit3', 1, '3', '#', 'L3'],
+   ['Digit4', 1, '4', '$', 'L2'], ['Digit5', 1, '5', '%', 'L2'], ['Digit6', 1, '6', '^', 'R2'], ['Digit7', 1, '7', '&', 'R2'],
+   ['Digit8', 1, '8', '*', 'R3'], ['Digit9', 1, '9', '(', 'R4'], ['Digit0', 1, '0', ')', 'R5'], ['Minus', 1, '-', '_', 'R5'],
+   ['Equal', 1, '=', '+', 'R5'], ['Backspace', 2, null, null, 'R5']],
+  [['Tab', 1.5, null, null, 'L5'], ['KeyQ', 1, 'q', 'Q', 'L5'], ['KeyW', 1, 'w', 'W', 'L4'], ['KeyE', 1, 'e', 'E', 'L3'],
+   ['KeyR', 1, 'r', 'R', 'L2'], ['KeyT', 1, 't', 'T', 'L2'], ['KeyY', 1, 'y', 'Y', 'R2'], ['KeyU', 1, 'u', 'U', 'R2'],
+   ['KeyI', 1, 'i', 'I', 'R3'], ['KeyO', 1, 'o', 'O', 'R4'], ['KeyP', 1, 'p', 'P', 'R5'], ['BracketLeft', 1, '[', '{', 'R5'],
+   ['BracketRight', 1, ']', '}', 'R5'], ['Backslash', 1.5, '\\', '|', 'R5']],
+  [['CapsLock', 1.75, null, null, 'L5'], ['KeyA', 1, 'a', 'A', 'L5'], ['KeyS', 1, 's', 'S', 'L4'], ['KeyD', 1, 'd', 'D', 'L3'],
+   ['KeyF', 1, 'f', 'F', 'L2'], ['KeyG', 1, 'g', 'G', 'L2'], ['KeyH', 1, 'h', 'H', 'R2'], ['KeyJ', 1, 'j', 'J', 'R2'],
+   ['KeyK', 1, 'k', 'K', 'R3'], ['KeyL', 1, 'l', 'L', 'R4'], ['Semicolon', 1, ';', ':', 'R5'], ['Quote', 1, "'", '"', 'R5'],
+   ['Enter', 2.25, '\n', null, 'R5']],
+  [['ShiftLeft', 2.25, null, null, 'L5'], ['KeyZ', 1, 'z', 'Z', 'L5'], ['KeyX', 1, 'x', 'X', 'L4'], ['KeyC', 1, 'c', 'C', 'L3'],
+   ['KeyV', 1, 'v', 'V', 'L2'], ['KeyB', 1, 'b', 'B', 'L2'], ['KeyN', 1, 'n', 'N', 'R2'], ['KeyM', 1, 'm', 'M', 'R2'],
+   ['Comma', 1, ',', '<', 'R3'], ['Period', 1, '.', '>', 'R4'], ['Slash', 1, '/', '?', 'R5'], ['ShiftRight', 2.75, null, null, 'R5']],
+  isMac
+    ? [['ControlLeft', 1.5], ['AltLeft', 1.25], ['MetaLeft', 1.5], ['Space', 6.5, ' ', null, 'R1'], ['MetaRight', 1.5], ['AltRight', 1.25], ['ControlRight', 1.5]]
+    : [['ControlLeft', 1.5], ['MetaLeft', 1.25], ['AltLeft', 1.5], ['Space', 6.5, ' ', null, 'R1'], ['AltRight', 1.5], ['MetaRight', 1.25], ['ControlRight', 1.5]],
+];
+const LABELS = {
+  Backspace: isMac ? 'delete' : 'backspace', Tab: 'tab', CapsLock: 'caps lock', Enter: isMac ? 'return' : 'enter',
+  ShiftLeft: 'shift', ShiftRight: 'shift', Space: 'space',
+  ControlLeft: isMac ? 'control' : 'ctrl', ControlRight: isMac ? 'control' : 'ctrl',
+  AltLeft: isMac ? 'option' : 'alt', AltRight: isMac ? 'option' : 'alt',
+  MetaLeft: isMac ? 'command' : 'win', MetaRight: isMac ? 'command' : 'win',
+};
+const KEYS = {};   // code -> key geometry and finger
+const CHARS = {};  // character -> { code, shift }
+ROWS.forEach((row, r) => {
+  let x = 0;
+  row.forEach(([code, w, lo = null, up = null, finger = null]) => {
+    KEYS[code] = { code, x, y: r, w, lo, up, finger };
+    if (lo) CHARS[lo] = { code, shift: false };
+    if (up) CHARS[up] = { code, shift: true };
+    x += w;
+  });
+});
+// Where a fingertip lands on wide keys (distance in keys from the key's left edge, or from its right edge when negative)
+const PRESS_AT = { ShiftLeft: -0.62, ShiftRight: 0.6, Enter: 0.62, Backspace: 0.55, CapsLock: -0.6, Tab: -0.55 };
+function pressPoint(code) {
+  const k = KEYS[code], o = PRESS_AT[code];
+  const x = o === undefined ? k.x + k.w / 2 : o < 0 ? k.x + k.w + o : k.x + o;
+  return [x, k.y + 0.5];
+}
+// The finger (and Shift, on the opposite hand) needed for a character
+function guideFor(ch) {
+  const m = CHARS[ch];
+  if (!m) return null;
+  const finger = KEYS[m.code].finger;
+  const shiftCode = m.shift ? (FINGERS[finger].hand === 'L' ? 'ShiftRight' : 'ShiftLeft') : null;
+  return { ch, code: m.code, finger, shiftCode, shiftFinger: shiftCode ? KEYS[shiftCode].finger : null };
+}
+
+/* ================= things to type ================= */
+const PASSAGES = [
+  { title: 'Home row', text: "The home row is where your fingers rest between keystrokes. Left hand on A, S, D and F; right hand on J, K, L and the semicolon. Feel the small bumps on F and J? They let you find your place without looking down." },
+  { title: 'Rhythm', text: "Good typing is mostly about rhythm. Aim for an even beat, the way a drummer keeps time, and let speed arrive on its own. A steady pace with few mistakes beats a fast burst followed by a long pause to fix the damage." },
+  { title: 'The lighthouse', text: "The lighthouse keeper climbed the stairs at dusk, as she had every evening for thirty-one years. She trimmed the wick, polished the great lens, and watched the first ships slide past the rocks while the lamp turned slowly overhead." },
+  { title: 'Overnight bread', text: "Bread needs only flour, water, salt and time. Mix them, wait, fold the dough a few times, then wait again. The yeast does the slow work overnight, and by morning the kitchen smells like something worth getting up for." },
+  { title: 'Three hearts', text: "Octopuses have three hearts and blue blood. Two of the hearts pump blood through the gills, while the third keeps it moving around the rest of the body. When an octopus swims, that third heart stops, which is one reason they prefer to crawl." },
+  { title: 'Paper maps', text: "Pack light, leave early, and always carry a paper map. The phone will lose signal in the mountains, but a map never runs out of battery. Fold it so today's route faces out, and keep it somewhere you can reach without stopping." },
+  { title: 'Good questions', text: "A good question is worth more than a quick answer. Before you start on a problem, write down what you already know, what you need to find out, and how you will recognize the answer when you see it." },
+  { title: 'Market day', text: "The market opens at six. By seven the fish stalls are busy, the bakers have sold their first trays of rolls, and the flower sellers are spraying water over buckets of tulips. By noon it is all packed away until Saturday." },
+  { title: 'The workshop', text: "Rain fell all afternoon on the tin roof of the workshop. Inside, the radio played quietly while the old carpenter planed a long oak board, curls of pale wood gathering around his boots like fallen snow." },
+  { title: 'Between worlds', text: "Every planet in our solar system could fit in the gap between the Earth and the Moon, with a little room to spare. The average distance is about 384,400 kilometers, which light crosses in just over one second." },
+  { title: 'Pangrams', text: "Sphinx of black quartz, judge my vow. The five boxing wizards jump quickly. Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump! Each of these lines uses every letter of the alphabet at least once." },
+  { title: 'Mistakes', text: "When you make a mistake, don't rush. Pause, find the right key, and carry on at the same pace as before. Speed comes from not having to correct things, so accuracy is the quickest way to get faster." },
+  { title: 'The 7:45', text: "The train left the station at 7:45 and crossed the river twenty minutes later. Most passengers were asleep or reading; a small boy by the window counted the cows in each field and announced the total to anyone who would listen." },
+  { title: 'Posture', text: "Sit up straight with your feet flat on the floor and your wrists level. Keep your shoulders loose and let your fingers curve gently over the keys, as if you were holding a tennis ball in each hand." },
+  { title: 'Patience', text: "Gardening teaches patience. You plant a seed in March and wait. Some weeks nothing seems to happen; then one morning there are three green leaves where yesterday there was only soil, and the waiting suddenly feels worth it." },
+  { title: 'The museum clock', text: "The museum's oldest clock still keeps good time. Every Sunday at noon a volunteer winds it with a brass key, checks it against the radio signal, and writes the difference, usually less than a second, in a small black notebook." },
+];
+const WORDS = ('the be to of and a in that have it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us great between need large often hand high place hold turn small number off always move live point page letter mother answer found study still learn should world head stand own below country plant last school father keep tree never start city earth eye light thought open seem together next white children begin walk example paper group music those both mark book carry took science eat room friend began idea fish mountain stop once base hear horse cut sure watch color face wood main enough plain girl usual young ready above ever red list though feel talk bird soon body dog family direct leave song measure door black short class wind question happen complete ship area half rock order fire south problem piece told knew pass since top whole space heard best hour better true during hundred five remember step early west ground interest reach fast sing listen six table travel less morning ten simple several toward lay against pattern slow center love person money serve appear road map rain rule pull cold notice voice unit power town fine certain fly fall lead cry dark machine note wait plan figure star box field rest correct able done beauty drive stood contain front teach week final gave green quick develop ocean warm free minute strong special mind behind clear produce fact street inch nothing course stay wheel full force blue object decide surface deep moon island foot system busy test record boat common gold possible plane dry wonder laugh thousand ago ran check game shape hot miss brought heat snow bring yes distant fill east paint language among').split(' ');
+const NUMBER_LINES = [
+  () => `Order #${randInt(1000, 9999)} ships on ${pad2(randInt(1, 12))}/${pad2(randInt(1, 28))}/20${randInt(26, 29)}.`,
+  () => `The bill came to $${randInt(12, 480)}.${pad2(randInt(0, 99))}, including ${randInt(5, 20)}% tax.`,
+  () => `Call (555) ${randInt(200, 989)}-${randInt(1000, 9999)}, ext. ${randInt(10, 99)}, after ${randInt(1, 9)}:${pick(['00', '15', '30', '45'])} pm.`,
+  () => `Room ${randInt(1, 9)}${pick(['A', 'B', 'C'])} seats ${randInt(12, 90)} people; the main hall seats ${randInt(150, 900)}.`,
+  () => `Mix ${randInt(2, 6)} cups of flour, ${randInt(1, 3)}/${pick([2, 3, 4])} cup of sugar & ${randInt(2, 4)} eggs.`,
+  () => `Save ${randInt(10, 60)}% today: was $${randInt(40, 200)}, now only $${randInt(15, 39)}!`,
+  () => `if (count >= ${randInt(2, 99)}) { total += price * ${randInt(2, 9)}; }`,
+  () => `Email sam_${randInt(10, 99)}@example.com by ${randInt(1, 12)}:${pick(['00', '30'])} (subject: "Q${randInt(1, 4)} report").`,
+  () => { const a = randInt(12, 99), b = randInt(3, 9); return `${a} + ${b} = ${a + b}, and ${a} * ${b} = ${a * b}.`; },
+  () => `The score was ${randInt(0, 5)}-${randInt(0, 5)} at half time [${randInt(1, 9)} min added].`,
+  () => `Set the timer to ${randInt(1, 59)}:${pad2(randInt(0, 59))} and the oven to ${randInt(160, 240)} degrees.`,
+  () => `The file ~/notes/${pick(['todo', 'ideas', 'draft'])}_${randInt(1, 9)}.txt is ${randInt(2, 90)} KB < ${randInt(100, 200)} KB.`,
+  () => `Flight ${pick(['BA', 'LH', 'KL', 'AF'])}${randInt(100, 999)} leaves gate ${pick(['A', 'B', 'C', 'D'])}${randInt(1, 40)} at ${pad2(randInt(5, 22))}:${pad2(randInt(0, 59))}.`,
+  () => `Use 'git commit -m "fix #${randInt(10, 999)}"' and push to origin/main.`,
+];
+// Make pasted text typeable on a US keyboard: plain quotes and dashes, no accents, single spaces.
+function normalizeText(s) {
+  return String(s)
+    .replace(/\r\n?/g, '\n')
+    .normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .replace(/[‘’‚‛′]/g, "'")
+    .replace(/[“”„‟″]/g, '"')
+    .replace(/[‐-―−]/g, '-')
+    .replace(/…/g, '...')
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{2,}/g, '\n')
+    .replace(/[^\x20-\x7E\n]/g, '')
+    .replace(/ {2,}/g, ' ')
+    .trim();
+}
+
+/* ================= sound: everything is synthesized with the Web Audio API, no files ================= */
+const Sound = (() => {
+  let ctx = null, master, sfx, music, sfxVerb, musicVerb, noise;
+  let keyStyle = 'typewriter', sfxVol = 70, musicVol = 45, feedback = true;
+  let playing = false, style = 'lofi', timer = 0, step = 0, nextT = 0, mIdx = 3;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  function impulse(seconds, decay) {
+    const rate = ctx.sampleRate, len = Math.floor(rate * seconds), buf = ctx.createBuffer(2, len, rate);
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+    return buf;
+  }
+  // Browsers only allow audio after the visitor interacts, so this runs on the first key press or click.
+  function init() {
+    if (ctx) { if (ctx.state === 'suspended' && !document.hidden) ctx.resume(); return true; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try { ctx = new AC(); } catch (e) { return false; }
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.2;
+    comp.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = 0.9; master.connect(comp);
+    sfx = ctx.createGain(); sfx.gain.value = 0; sfx.connect(master);
+    music = ctx.createGain(); music.gain.value = 0; music.connect(master);
+    sfxVerb = ctx.createConvolver(); sfxVerb.buffer = impulse(1.4, 3);
+    const sr = ctx.createGain(); sr.gain.value = 0.5; sfxVerb.connect(sr); sr.connect(sfx);
+    musicVerb = ctx.createConvolver(); musicVerb.buffer = impulse(2.6, 2.5);
+    const mr = ctx.createGain(); mr.gain.value = 0.55; musicVerb.connect(mr); mr.connect(music);
+    noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    levels();
+    return true;
+  }
+  function levels() {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    sfx.gain.setTargetAtTime(Math.pow(sfxVol / 100, 1.5), t, 0.02);
+    music.gain.setTargetAtTime(playing ? Math.pow(musicVol / 100, 1.5) * 0.85 : 0, t, 0.25);
+  }
+  // One enveloped sound: an oscillator or a slice of noise, with an optional filter and reverb send.
+  function voice(t, o) {
+    const { type = 'sine', freq = 440, to = 0, gain = 0.1, attack = 0.002, decay = 0.2, out = sfx, send = null, sendAmt = 0,
+      filter = 0, filterType = 'lowpass', q = 0.7, detune = 0, isNoise = false } = o;
+    let src;
+    if (isNoise) { src = ctx.createBufferSource(); src.buffer = noise; }
+    else {
+      src = ctx.createOscillator(); src.type = type;
+      src.frequency.setValueAtTime(freq, t);
+      if (to) src.frequency.exponentialRampToValueAtTime(to, t + attack + decay);
+      if (detune) src.detune.value = detune;
+    }
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+    let node = src;
+    if (filter) {
+      const f = ctx.createBiquadFilter(); f.type = filterType; f.frequency.value = filter; f.Q.value = q;
+      node.connect(f); node = f;
+    }
+    node.connect(g); g.connect(out);
+    if (send) { const s = ctx.createGain(); s.gain.value = sendAmt; g.connect(s); s.connect(send); }
+    if (isNoise) src.start(t, Math.random() * 1.5); else src.start(t);
+    src.stop(t + attack + decay + 0.03);
+  }
+
+  /* --- effects --- */
+  const KEY_STYLES = {
+    typewriter: { click: [2500, 0.9, 0.55, 0.05], body: [200, 70, 0.34, 0.07], ring: 3200 },
+    clicky: { click: [4200, 2.4, 0.45, 0.022], body: [280, 120, 0.16, 0.045], release: true },
+    soft: { click: [1250, 0.7, 0.22, 0.035], body: [150, 70, 0.3, 0.06] },
+  };
+  function key(kind) {
+    if (!ctx || keyStyle === 'off') return;
+    const s = KEY_STYLES[keyStyle], t = ctx.currentTime + 0.002, low = kind === 'space' || kind === 'enter' ? 0.62 : 1;
+    const [cf, cq, cg, cd] = s.click, [bf, bt, bg, bd] = s.body;
+    voice(t, { isNoise: true, filter: cf * low * rand(0.88, 1.12), filterType: 'bandpass', q: cq, gain: cg, attack: 0.001, decay: cd });
+    voice(t, { type: 'triangle', freq: bf * low * rand(0.92, 1.08), to: bt * low, gain: bg, attack: 0.001, decay: bd });
+    if (s.ring) voice(t, { freq: s.ring * rand(0.97, 1.03), gain: 0.03, attack: 0.001, decay: 0.09 });
+    if (s.release) voice(t + rand(0.05, 0.07), { isNoise: true, filter: cf * 1.1, filterType: 'bandpass', q: cq, gain: cg * 0.4, attack: 0.001, decay: cd * 0.8 });
+  }
+  // Happy: a bright pluck that climbs a major pentatonic scale through each word, and a two-note "ta-da" for each finished word.
+  const HAPPY = [72, 74, 76, 79, 81, 84, 86, 88, 91];
+  function pluck(t, m, g) {
+    const f = mtof(m);
+    voice(t, { freq: f * 0.985, to: f, gain: g, attack: 0.003, decay: 0.17 });
+    voice(t, { type: 'triangle', freq: f * 2, gain: g * 0.22, attack: 0.002, decay: 0.08 });
+    voice(t, { freq: f * 3, gain: g * 0.1, attack: 0.001, decay: 0.05, send: sfxVerb, sendAmt: 0.3 });
+  }
+  function happy(step, wordEnd) {
+    if (!ctx || !feedback) return;
+    const t = ctx.currentTime + 0.003;
+    if (wordEnd) { pluck(t, 79, 0.08); pluck(t + 0.05, 84, 0.09); return; }
+    const n = HAPPY.length, k = step % (2 * n - 2);
+    pluck(t, HAPPY[k < n ? k : 2 * n - 2 - k], 0.1);
+  }
+  // Sad: two falling notes, the second sliding down, a short "wah-wah".
+  function sad() {
+    const t = ctx.currentTime + 0.003;
+    voice(t, { type: 'sawtooth', freq: mtof(62), to: mtof(61), gain: 0.07, attack: 0.012, decay: 0.15, filter: 1100, q: 1 });
+    voice(t, { type: 'triangle', freq: mtof(50), to: mtof(49), gain: 0.1, attack: 0.012, decay: 0.15 });
+    voice(t + 0.17, { type: 'sawtooth', freq: mtof(59), to: mtof(53), gain: 0.08, attack: 0.015, decay: 0.38, filter: 900, q: 1 });
+    voice(t + 0.17, { type: 'triangle', freq: mtof(47), to: mtof(41), gain: 0.11, attack: 0.015, decay: 0.38 });
+  }
+  function error() {
+    if (!ctx) return;
+    if (feedback) { sad(); return; }
+    if (keyStyle === 'off') return;
+    const t = ctx.currentTime + 0.002;   // without happy and sad sounds, a plain thud
+    voice(t, { freq: 233, to: 160, gain: 0.3, attack: 0.004, decay: 0.16 });
+    voice(t, { type: 'square', freq: 116, to: 80, gain: 0.05, attack: 0.004, decay: 0.14, filter: 700 });
+  }
+  function bell() {   // the typewriter's end-of-line bell
+    if (!ctx || keyStyle !== 'typewriter') return;
+    const t = ctx.currentTime + 0.01;
+    voice(t, { freq: 2637, gain: 0.08, attack: 0.002, decay: 1.1, send: sfxVerb, sendAmt: 0.4 });
+    voice(t, { freq: 3951, gain: 0.03, attack: 0.002, decay: 0.5 });
+  }
+  function finish() {
+    if (!ctx || (keyStyle === 'off' && !feedback)) return;
+    const t = ctx.currentTime + 0.03;
+    [72, 76, 79, 84].forEach((m, i) => {
+      voice(t + i * 0.09, { freq: mtof(m), gain: 0.14, attack: 0.004, decay: 1.4, send: sfxVerb, sendAmt: 0.6 });
+      voice(t + i * 0.09, { type: 'triangle', freq: mtof(m) * 2, gain: 0.025, attack: 0.003, decay: 0.4 });
+    });
+  }
+  function tick2(up) {   // pause and resume blip
+    if (!ctx || (keyStyle === 'off' && !feedback)) return;
+    const t = ctx.currentTime + 0.002;
+    voice(t, { freq: up ? 660 : 880, to: up ? 880 : 590, gain: 0.08, attack: 0.002, decay: 0.09 });
+  }
+
+  /* --- music instruments --- */
+  function ep(t, m, vel, len) {   // soft electric piano
+    const f = mtof(m);
+    voice(t, { freq: f, gain: 0.06 * vel, attack: 0.008, decay: len, out: music, send: musicVerb, sendAmt: 0.35 });
+    voice(t, { type: 'triangle', freq: f, gain: 0.022 * vel, attack: 0.006, decay: len * 0.45, out: music, detune: 7, filter: 1800 });
+    voice(t, { freq: f * 4, gain: 0.006 * vel, attack: 0.002, decay: 0.12, out: music });
+  }
+  function pad(t, m, len) {   // slow string pad
+    const f = mtof(m);
+    [-8, 8].forEach(dt => {
+      const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain(), s = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt;
+      fl.type = 'lowpass'; fl.frequency.value = 850; fl.Q.value = 0.3;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.014, t + 1.4);
+      g.gain.setValueAtTime(0.014, t + len - 0.3);
+      g.gain.linearRampToValueAtTime(0.0001, t + len + 2);
+      s.gain.value = 0.7;
+      o.connect(fl); fl.connect(g); g.connect(music); g.connect(s); s.connect(musicVerb);
+      o.start(t); o.stop(t + len + 2.1);
+    });
+  }
+  function bass(t, m, len, g = 0.16) {
+    voice(t, { type: 'triangle', freq: mtof(m), gain: g, attack: 0.012, decay: len, out: music, filter: 520 });
+    voice(t, { freq: mtof(m), gain: g * 0.7, attack: 0.012, decay: len, out: music });
+  }
+  function kick(t, g = 0.45) { voice(t, { freq: 125, to: 42, gain: g, attack: 0.002, decay: 0.3, out: music }); }
+  function snare(t, g = 0.09) {
+    voice(t, { isNoise: true, filter: 1900, filterType: 'bandpass', q: 0.6, gain: g, attack: 0.002, decay: 0.17, out: music, send: musicVerb, sendAmt: 0.2 });
+    voice(t, { type: 'triangle', freq: 185, to: 140, gain: g * 0.7, attack: 0.002, decay: 0.08, out: music });
+  }
+  function hat(t, g = 0.025) { voice(t, { isNoise: true, filter: 7600, filterType: 'highpass', q: 0.4, gain: g, attack: 0.001, decay: 0.035, out: music }); }
+  function chime(t, m, g = 0.05) {
+    const f = mtof(m);
+    voice(t, { freq: f, gain: g, attack: 0.003, decay: 1.5, out: music, send: musicVerb, sendAmt: 0.75 });
+    voice(t, { freq: f * 3, gain: g * 0.12, attack: 0.002, decay: 0.25, out: music });
+  }
+  function chip(t, m, len, g, type = 'square') { voice(t, { type, freq: mtof(m), gain: g, attack: 0.004, decay: len, out: music, filter: 2600 }); }
+  function crackle(t) { voice(t, { isNoise: true, filter: 2800, filterType: 'highpass', q: 0.4, gain: rand(0.008, 0.03), attack: 0.001, decay: 0.004, out: music }); }
+  function walk(scale) { mIdx = Math.max(0, Math.min(scale.length - 1, mIdx + pick([-2, -1, -1, 0, 1, 1, 2]))); return scale[mIdx]; }
+
+  /* --- three generative styles; chords are [bass, ...notes] as MIDI numbers --- */
+  const STYLES = {
+    lofi: {   // jazzy ii-V-I-vi in F with swung drums and the odd bell note
+      bpm: 74, swing: 0.32, len: 16,
+      chords: [[43, 58, 62, 65, 69], [48, 58, 62, 64, 67], [41, 57, 60, 64, 67], [50, 57, 60, 64, 65]],
+      scale: [65, 67, 69, 72, 74, 77, 79, 81],
+      play(s, bar, t, q) {
+        const [b, ...n] = this.chords[bar % 4];
+        if (s === 0) { n.forEach((m, i) => ep(t + i * 0.014, m, 1, 2.4)); bass(t, b, 1.5); }
+        if (s === 10) n.forEach((m, i) => ep(t + i * 0.01, m, 0.5, 1.1));
+        if (s === 8) bass(t, b + 7, 0.9, 0.12);
+        if (s === 14 && Math.random() < 0.5) bass(t, b + 12, 0.4, 0.09);
+        if (s === 0 || s === 7 || (s === 10 && Math.random() < 0.35)) kick(t, s === 0 ? 0.42 : 0.3);
+        if (s === 4 || s === 12) snare(t);
+        if (s % 2 === 0) hat(t, s % 4 === 0 ? 0.026 : 0.017);
+        if (s % 2 === 0 && Math.random() < 0.2) chime(t, walk(this.scale), 0.04);
+        if (Math.random() < 0.15) crackle(t + Math.random() * q);
+      },
+    },
+    calm: {   // slow pads and bells, no drums
+      bpm: 60, swing: 0, len: 32,
+      chords: [[41, 53, 57, 60, 64], [45, 57, 60, 64, 67], [46, 57, 62, 65, 69], [48, 55, 60, 62, 67]],
+      scale: [72, 74, 77, 79, 81, 84, 86],
+      play(s, bar, t, q) {
+        const [b, ...n] = this.chords[bar % 4];
+        if (s === 0) { n.forEach(m => pad(t, m, 32 * q)); bass(t, b, 5, 0.13); }
+        if (s === 16) bass(t, b, 4, 0.1);
+        if (s % 4 === 0 && Math.random() < 0.28) chime(t, walk(this.scale), 0.05);
+      },
+    },
+    retro: {  // bright, bouncy classroom-computer music in C
+      bpm: 112, swing: 0, len: 16,
+      chords: [[48, 60, 64, 67, 72], [45, 57, 60, 64, 69], [41, 57, 60, 65, 69], [43, 55, 59, 62, 67]],
+      scale: [72, 74, 76, 79, 81, 84],
+      arp: [0, 1, 2, 3, 2, 1, 0, 1],
+      play(s, bar, t, q) {
+        const [b, ...n] = this.chords[bar % 4];
+        chip(t, n[this.arp[s % 8]] + 12, q * 0.9, 0.02);
+        if (s % 2 === 0) bass(t, s % 4 === 0 ? b : b + 12, q * 1.6, 0.11);
+        if (s === 0 || s === 8 || s === 10) kick(t, 0.38);
+        if (s === 4 || s === 12) snare(t, 0.07);
+        if (s % 2 === 0) hat(t, 0.02);
+        if (s % 4 === 0 && Math.random() < 0.45) chip(t, walk(this.scale), 0.3, 0.03, 'triangle');
+      },
+    },
+  };
+  // Look-ahead scheduler: every 30 ms, queue the sixteenth notes due in the next 150 ms.
+  function tick() {
+    if (!ctx || !playing) return;
+    const st = STYLES[style], q = 60 / st.bpm / 4;
+    if (nextT < ctx.currentTime - 0.3) nextT = ctx.currentTime + 0.05;
+    while (nextT < ctx.currentTime + 0.15) {
+      const s = step % st.len, bar = Math.floor(step / st.len);
+      st.play(s, bar, nextT + (st.swing && s % 4 === 2 ? st.swing * q : 0), q);
+      nextT += q;
+      step++;
+    }
+  }
+  function startMusic(which) {
+    if (which) style = which;
+    if (!init()) return false;
+    if (!playing) {
+      playing = true; step = 0; nextT = ctx.currentTime + 0.1;
+      clearInterval(timer); timer = setInterval(tick, 30); tick();
+    } else step = 0;
+    levels();
+    return true;
+  }
+  function stopMusic() { playing = false; clearInterval(timer); timer = 0; levels(); }
+
+  return {
+    init, key, happy, error, bell, finish, tick: tick2, startMusic, stopMusic,
+    get playing() { return playing; },
+    setKeyStyle(v) { keyStyle = v; levels(); },
+    setFeedback(v) { feedback = v; },
+    setSfxVol(v) { sfxVol = v; levels(); },
+    setMusicVol(v) { musicVol = v; levels(); },
+    suspend() { if (ctx && ctx.state === 'running') ctx.suspend(); },
+    resume() { if (ctx && ctx.state === 'suspended') ctx.resume(); },
+  };
+})();
+
+/* ================= on-screen keyboard ================= */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const U = 60;   // one key, in SVG units
+function svg(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function legend(parent, x, y, str, size, anchor, cls) {
+  const t = svg('text', { x, y, 'font-size': size, 'text-anchor': anchor }, parent);
+  if (cls) t.setAttribute('class', cls);
+  t.textContent = str;
+}
+const keyEls = {};
+function buildKeyboard() {
+  const g = $('#keys');
+  svg('rect', { x: -12, y: -12, width: 15 * U + 24, height: 5 * U + 24, rx: 20, class: 'case' }, g);
+  for (const code in KEYS) {
+    const k = KEYS[code];
+    const kg = svg('g', { class: `key z-${k.finger ? FINGERS[k.finger].zone : 'x'}` }, g);
+    const x = k.x * U + 3, y = k.y * U + 3, w = k.w * U - 6, h = U - 6, cx = x + w / 2;
+    svg('rect', { x, y: y + 3, width: w, height: h, rx: 9, class: 'base' }, kg);
+    svg('rect', { x, y, width: w, height: h, rx: 9, class: 'cap' }, kg);
+    if (/^Key[A-Z]$/.test(code)) legend(kg, cx, y + h / 2 + 7.5, k.up, 21, 'middle', 'big');
+    else if (k.lo && k.up) {
+      legend(kg, cx, y + 21, k.up, 15, 'middle');
+      legend(kg, cx, y + h - 11, k.lo, 18, 'middle', 'big');
+    } else if (code !== 'Space') {
+      const right = /Right$|Backspace|Enter/.test(code);
+      legend(kg, right ? x + w - 10 : x + 10, y + h - 11, LABELS[code] || '', 12, right ? 'end' : 'start');
+    }
+    if (code === 'KeyF' || code === 'KeyJ') svg('rect', { x: cx - 8, y: y + h - 10, width: 16, height: 3, rx: 1.5, class: 'bump' }, kg);
+    if (code === 'CapsLock') svg('circle', { cx: x + 13, cy: y + 13, r: 4, class: 'led' }, kg);   // lights up while Caps Lock is on
+    keyEls[code] = kg;
+  }
+}
+const rings = [];
+function placeRing(i, code) {
+  const r = rings[i];
+  if (!code) { r.setAttribute('visibility', 'hidden'); return; }
+  const k = KEYS[code];
+  r.setAttribute('x', k.x * U + 1);
+  r.setAttribute('y', k.y * U + 1);
+  r.setAttribute('width', k.w * U - 2);
+  r.setAttribute('height', U - 2);
+  r.setAttribute('class', `ring z-${FINGERS[k.finger].zone}`);
+  r.removeAttribute('visibility');
+}
+function flashKey(code, bad) {
+  const el = keyEls[code];
+  if (!el) return;
+  el.classList.remove('bad', 'good');
+  el.classList.add('down', bad ? 'bad' : 'good');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('down', 'bad', 'good'), bad ? 260 : 160);
+}
+
+/* ================= guide hands ================= */
+// Two outlined, see-through hands. The finger for the next key turns its zone colour and reaches for the key;
+// the hand follows part of the way on long reaches, the way a real hand does.
+const Hands = (() => {
+  const body = $('#handsBody'), hiLayer = $('#handsHi');
+  const TILT = 6 * Math.PI / 180, MIRROR = 13.5;   // the right hand mirrors the left around the G|H gap
+  // Left hand at rest, in key units. Tips sit on A S D F; dy nudges each tip so the four form a natural arc.
+  const LEFT = {
+    L5: { key: 'KeyA', dy: 0.12, len: 1.3, w: 0.4 },
+    L4: { key: 'KeyS', dy: -0.04, len: 1.5, w: 0.46 },
+    L3: { key: 'KeyD', dy: -0.13, len: 1.62, w: 0.48 },
+    L2: { key: 'KeyF', dy: -0.02, len: 1.5, w: 0.48 },
+  };
+  const THUMB = { tip: [6.0, 4.42], base: [5.0, 5.3], w: 0.54 };
+  const PALM = [[1.88, 4.08], [2.1, 3.8], [3.1, 3.77], [4.08, 3.8], [5.1, 3.82], [5.38, 4.12], [5.56, 4.75], [5.72, 5.5],
+    [5.46, 6.4], [4.95, 7.3], [2.75, 7.3], [2.18, 6.35], [1.86, 5.15]];
+  const EDGE = 4.4;   // outline width in SVG units
+  const hands = {};
+  let raf = 0, last = 0;
+
+  function smooth(pts) {   // closed Catmull-Rom curve through the points
+    const P = pts.map(p => [p[0] * U, p[1] * U]), n = P.length, f = v => v.toFixed(1);
+    let d = `M${f(P[0][0])} ${f(P[0][1])}`;
+    for (let i = 0; i < n; i++) {
+      const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+      d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+    }
+    return d + 'Z';
+  }
+  function make(side) {
+    const flip = p => side === 'L' ? p.slice() : [MIRROR - p[0], p[1]];
+    const H = { off: [0, 0], to: [0, 0], fingers: {} };
+    const gEdge = svg('g', {}, body), gFill = svg('g', {}, body);   // every outline first, then every fill: one clean silhouette
+    const d = smooth(PALM.map(flip));
+    H.palmE = svg('path', { d, class: 'h-edge', 'stroke-width': EDGE, 'stroke-linejoin': 'round' }, gEdge);
+    H.palmF = svg('path', { d, class: 'h-fill', 'stroke-width': 0 }, gFill);
+    const add = (id, tip, knuckle, w, dy, len) => {
+      const line = (cls, width, parent) => svg('line', { class: cls, 'stroke-width': width, 'stroke-linecap': 'round' }, parent);
+      H.fingers[id] = {
+        rest: tip, tip: tip.slice(), to: tip.slice(), knuckle, dy, len,
+        e: line('h-edge', w * U + EDGE, gEdge),
+        f: line('h-fill', w * U, gFill),
+        h: line(`h-hi z-${FINGERS[id].zone}`, w * U, hiLayer),
+      };
+    };
+    for (const id in LEFT) {
+      const r = LEFT[id], k = KEYS[r.key];
+      const tip = [k.x + k.w / 2, k.y + 0.5 + r.dy];
+      const knuckle = [tip[0] - Math.sin(TILT) * r.len, tip[1] + Math.cos(TILT) * r.len];
+      add(side + id[1], flip(tip), flip(knuckle), r.w, r.dy, r.len);
+    }
+    add(side + '1', flip(THUMB.tip), flip(THUMB.base), THUMB.w, 0, 1.3);
+    return H;
+  }
+  // Where the hand and fingertip should go to press a key
+  function aim(id, code) {
+    const F = hands[id[0]].fingers[id];
+    if (id[1] === '1') return { off: [0, 0], tip: [F.rest[0], F.rest[1] + 0.06] };   // thumbs already rest on the space bar
+    const p = pressPoint(code), target = [p[0], p[1] + F.dy];
+    let off = [(target[0] - F.rest[0]) * 0.32, (target[1] - F.rest[1]) * 0.32];
+    const vx = target[0] - (F.knuckle[0] + off[0]), vy = target[1] - (F.knuckle[1] + off[1]), L = Math.hypot(vx, vy);
+    const max = F.len * 1.3, min = F.len * 0.62;
+    if (L > max || (L < min && L > 1e-3)) {   // keep the finger within a natural stretch or curl
+      const s = (L - (L > max ? max : min)) / L;
+      off = [off[0] + vx * s, off[1] + vy * s];
+    }
+    return { off, tip: target };
+  }
+  function point(g) {
+    const goals = {};
+    if (g) {
+      goals[g.finger] = aim(g.finger, g.code);
+      if (g.shiftCode) goals[g.shiftFinger] = aim(g.shiftFinger, g.shiftCode);
+    }
+    for (const side in hands) {
+      const H = hands[side], active = Object.keys(goals).find(id => id[0] === side);
+      H.to = active ? goals[active].off : [0, 0];
+      for (const id in H.fingers) {
+        const F = H.fingers[id];
+        F.to = id === active ? goals[id].tip : [F.rest[0] + H.to[0], F.rest[1] + H.to[1]];
+        F.h.classList.toggle('on', id === active);
+      }
+    }
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  function frame(now) {
+    const dt = last ? Math.min(64, now - last) : 16;
+    last = now;
+    const a = reduceMotion.matches ? 1 : 1 - Math.exp(-dt / 55);
+    let moving = false;
+    const ease = (cur, to) => {
+      const dx = to[0] - cur[0], dy = to[1] - cur[1];
+      cur[0] += dx * a; cur[1] += dy * a;
+      if (Math.abs(dx) + Math.abs(dy) > 0.002) moving = true;
+    };
+    for (const side in hands) {
+      const H = hands[side];
+      ease(H.off, H.to);
+      for (const id in H.fingers) ease(H.fingers[id].tip, H.fingers[id].to);
+    }
+    draw();
+    raf = moving ? requestAnimationFrame(frame) : 0;
+    if (!raf) last = 0;
+  }
+  function draw() {
+    for (const side in hands) {
+      const H = hands[side], [ox, oy] = H.off;
+      const tr = `translate(${(ox * U).toFixed(2)} ${(oy * U).toFixed(2)})`;
+      H.palmE.setAttribute('transform', tr);
+      H.palmF.setAttribute('transform', tr);
+      for (const id in H.fingers) {
+        const F = H.fingers[id];
+        const c = [((F.knuckle[0] + ox) * U).toFixed(2), ((F.knuckle[1] + oy) * U).toFixed(2), (F.tip[0] * U).toFixed(2), (F.tip[1] * U).toFixed(2)];
+        for (const ln of [F.e, F.f, F.h]) {
+          ln.setAttribute('x1', c[0]); ln.setAttribute('y1', c[1]); ln.setAttribute('x2', c[2]); ln.setAttribute('y2', c[3]);
+        }
+      }
+    }
+  }
+  function init() {
+    hands.L = make('L');
+    hands.R = make('R');
+    draw();
+  }
+  return { init, point, show(on) { $('#hands').classList.toggle('off', !on); } };
+})();
+
+/* ================= fireworks ================= */
+// A small green burst from each correct letter, a bigger one at the end of each word, and a show when you finish.
+const Fx = (() => {
+  const cv = $('#fx'), g = cv.getContext('2d');
+  let parts = [], pops = [], raf = 0, last = 0, dpr = 1, W = 0, H = 0;
+  const COUNT = [0, 12, 24, 46], SPEED = [0, 1.35, 2.6, 4.4], LIFE = [0, 1, 1.25, 1.9];
+  function size() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+  }
+  size();
+  window.addEventListener('resize', size);
+  function palette() {
+    const cs = getComputedStyle(document.documentElement);
+    return ['--fx1', '--fx2', '--fx3', '--good'].map(v => cs.getPropertyValue(v).trim()).filter(Boolean);
+  }
+  function at(x, y, kind) {   // kind: 1 letter, 2 word, 3 finish
+    if (reduceMotion.matches) return;
+    const pal = palette(), n = COUNT[kind];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + rand(-0.25, 0.25), sp = rand(0.9, 1.6) * SPEED[kind];
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.6, life: 0, max: rand(380, 520) * LIFE[kind],
+        c: pick(pal), w: rand(1.4, 2.4) + (kind - 1) * 0.5, twinkle: Math.random() < 0.3 });
+    }
+    pops.push({ x, y, life: 0, max: 260 + kind * 80, r: 8 + kind * 10, c: pal[0] });
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+  function frame(now) {
+    const dt = Math.min(48, now - last), k = dt / 16.7, drag = Math.pow(0.94, k);
+    last = now;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.lineCap = 'round';
+    pops = pops.filter(p => (p.life += dt) < p.max);
+    for (const p of pops) {   // the pop ring at the centre of each burst
+      const t = p.life / p.max;
+      g.globalAlpha = (1 - t) * 0.7;
+      g.strokeStyle = p.c;
+      g.lineWidth = 2.2 * (1 - t) + 0.4;
+      g.beginPath();
+      g.arc(p.x, p.y, p.r * (0.3 + 0.7 * Math.sqrt(t)), 0, Math.PI * 2);
+      g.stroke();
+    }
+    parts = parts.filter(p => (p.life += dt) < p.max);
+    for (const p of parts) {   // sparks: short streaks with drag and a little gravity
+      p.vx *= drag;
+      p.vy = p.vy * drag + 0.09 * k;
+      p.x += p.vx * k;
+      p.y += p.vy * k;
+      const t = p.life / p.max;
+      g.globalAlpha = (1 - t * t) * (p.twinkle ? 0.55 + 0.45 * Math.sin(p.life / 28) : 1);
+      g.strokeStyle = p.c;
+      g.lineWidth = p.w * (1 - 0.5 * t);
+      g.beginPath();
+      g.moveTo(p.x - p.vx * 2.4, p.y - p.vy * 2.4);
+      g.lineTo(p.x, p.y);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    if (parts.length || pops.length) raf = requestAnimationFrame(frame);
+    else { raf = 0; g.clearRect(0, 0, W, H); }
+  }
+  return {
+    burst(el, big) {
+      const r = el && el.getBoundingClientRect();
+      if (r && (r.width || r.height)) at(r.left + r.width / 2, r.top + r.height / 2, big ? 2 : 1);
+    },
+    celebrate(el) {
+      if (reduceMotion.matches) return;
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          const r = el.getBoundingClientRect();   // measured late, so the bursts follow the card if the page scrolls
+          at(r.left + rand(0.12, 0.88) * r.width, r.top + rand(0.15, 0.6) * r.height, 3);
+        }, 120 + i * 170);
+      }
+    },
+  };
+})();
+
+/* ================= practice session ================= */
+const settings = Object.assign(
+  { src: 'passages', keySound: 'typewriter', feedback: true, sfxVol: 70, music: false, musicStyle: 'lofi', musicVol: 45, hands: true },
+  store.get('settings', {}));
+const saveSettings = () => store.set('settings', settings);
+let customText = store.get('custom', '');
+let best = store.get('best', 0);
+let practice = store.get('practice', { day: '', today: 0, total: 0 });   // milliseconds spent typing
+const S = {};   // the current run; see load()
+let charEls = [], caretEl = null, statTimer = 0, oopsTimer = 0, lit = [];
+let order = [], orderPos = 0;
+const sink = $('#sink');
+const hintState = { main: '', oops: '', caps: false };
+const NOTE = 'Curly quotes and long dashes become plain keyboard characters. Line breaks become Enter.';
+const PAUSE_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>';
+const PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.4v9.2a.6.6 0 0 0 .9.5l7.3-4.6a.6.6 0 0 0 0-1L3.9.9a.6.6 0 0 0-.9.5z"/></svg>';
+
+/* --- time: the run's timer, and today's practice total --- */
+function elapsed() {
+  if (!S.start) return 0;
+  const now = S.pausedAt || S.endAt || performance.now();
+  return Math.max(0, now - S.start - S.pausedMs);
+}
+function dayKey() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+function rollDay() { const k = dayKey(); if (practice.day !== k) { practice.day = k; practice.today = 0; } }
+function commitPractice() {   // add typing time not yet counted to today's total
+  if (!S.start) return;
+  const e = elapsed(), add = e - S.committed;
+  S.committed = e;
+  if (add > 0) { rollDay(); practice.today += add; practice.total += add; store.set('practice', practice); }
+}
+function todayMs() { rollDay(); return practice.today + Math.max(0, elapsed() - (S.committed || 0)); }
+
+/* --- texts --- */
+function makeText(src) {
+  if (src === 'words') {
+    const out = [];
+    while (out.length < 36) { const w = pick(WORDS); if (w !== out[out.length - 1]) out.push(w); }
+    return { label: 'Common words', text: out.join(' ') };
+  }
+  if (src === 'numbers') return { label: 'Numbers & symbols', text: shuffle(NUMBER_LINES.slice()).slice(0, 5).map(f => f()).join(' ') };
+  if (src === 'custom' && customText) return { label: 'Your text', text: customText };
+  if (orderPos >= order.length) { order = shuffle(PASSAGES.map((_, i) => i)); orderPos = 0; }
+  const p = PASSAGES[order[orderPos++]];
+  return { label: `Passage · ${p.title}`, text: p.text };
+}
+function load(t) {   // start a text; without an argument, start the current text again
+  commitPractice();
+  if (t) { S.label = t.label; S.text = t.text; }
+  Object.assign(S, { pos: 0, phase: 'ready', start: 0, endAt: 0, pausedAt: 0, pausedMs: 0, committed: 0, lastKey: 0,
+    keys: 0, errors: 0, missed: new Set(), missBy: {}, line: 0, wordStep: 0 });
+  $('#textLabel').textContent = S.label;
+  $('#practice').hidden = false;
+  $('#result').hidden = true;
+  $('#editor').hidden = true;
+  hideCover();
+  hintState.oops = '';
+  renderText();
+  setCaret(false);
+  renderStats();
+  updatePauseBtn();
+  focusSink();
+}
+function renderText() {
+  const box = $('#text');
+  box.textContent = '';
+  box.style.transform = '';
+  charEls = [];
+  caretEl = null;
+  const frag = document.createDocumentFragment();
+  let word = null;
+  for (const ch of S.text) {
+    if (!word) { word = document.createElement('span'); word.className = 'w'; frag.appendChild(word); }
+    const c = document.createElement('span');
+    c.className = ch === '\n' ? 'c nl' : 'c';
+    c.textContent = ch === '\n' ? '↵' : ch;
+    word.appendChild(c);
+    charEls.push(c);
+    if (ch === ' ' || ch === '\n') {
+      if (ch === '\n') frag.appendChild(document.createElement('br'));
+      word = null;
+    }
+  }
+  box.appendChild(frag);
+}
+
+/* --- caret, scrolling and the finger guide --- */
+function setCaret(advanced) {
+  if (caretEl) caretEl.classList.remove('cur', 'miss');
+  caretEl = S.phase === 'done' ? null : charEls[S.pos] || null;
+  const g = caretEl ? guideFor(S.text[S.pos]) : null;
+  if (caretEl) {
+    caretEl.classList.add('cur');
+    caretEl.style.setProperty('--zc', g ? `var(--z-${FINGERS[g.finger].zone})` : 'var(--accent)');
+    scrollToCaret(advanced);
+  }
+  showGuide(g);
+}
+function scrollToCaret(advanced) {
+  if (!caretEl || !charEls.length) return;
+  const text = $('#text'), lh = parseFloat(getComputedStyle(text).lineHeight) || 40;
+  const line = Math.round((caretEl.offsetTop - charEls[0].offsetTop) / lh);
+  if (advanced && line > S.line) Sound.bell();
+  S.line = line;
+  text.style.transform = `translateY(${-Math.max(0, line - 1) * lh}px)`;   // keep the current line second from the top
+}
+function keyName(ch) { return ch === ' ' ? 'space' : ch === '\n' ? LABELS.Enter : ch; }
+function capHtml(code, txt) { return `<span class="kc z-${FINGERS[KEYS[code].finger].zone}">${esc(txt)}</span>`; }
+function showGuide(g) {
+  lit.forEach(code => keyEls[code].classList.remove('next'));
+  lit = [];
+  hintState.g = g;
+  if (!g) { placeRing(0); placeRing(1); Hands.point(null); drawHint(); return; }
+  lit = g.shiftCode ? [g.code, g.shiftCode] : [g.code];
+  lit.forEach(code => keyEls[code].classList.add('next'));
+  placeRing(0, g.code);
+  placeRing(1, g.shiftCode);
+  Hands.point(g);
+  drawHint('appear');
+}
+// The next key, large, above the keyboard. effect: 'appear' when the key changes, 'miss' after a wrong key.
+// The next key, large, in the top row; which finger to use goes in the bottom bar.
+// effect: 'appear' when the key changes, 'miss' after a wrong key.
+function drawHint(effect) {
+  const box = $('#next'), guide = $('#guide'), g = hintState.g;
+  const caps = hintState.caps ? '<span class="capswarn"><i></i>Caps Lock is on</span>' : '';
+  if (S.phase === 'done') {
+    box.innerHTML = '<span class="bigcap word fin">Done</span>' + caps;
+    guide.innerHTML = '<span class="lab">Finished</span><span class="guide-who">Your results are in the card above</span><span class="guide-sub">Press Enter for the next text</span>';
+    return;
+  }
+  if (S.phase === 'editing') {
+    box.innerHTML = caps;
+    guide.innerHTML = '<span class="lab">Your own text</span><span class="guide-who">Paste or type it in the box above</span>';
+    return;
+  }
+  if (!g) { box.innerHTML = caps; guide.innerHTML = ''; return; }
+  const zone = code => FINGERS[KEYS[code].finger].zone, label = keyName(g.ch);
+  let keys = '';
+  if (g.shiftCode) keys += `<span class="bigcap word shift z-${zone(g.shiftCode)}">shift</span><span class="plus">+</span>`;
+  keys += `<span class="bigcap${label.length > 1 ? ' word' : ''}${effect ? ' ' + effect : ''} z-${zone(g.code)}">${esc(label)}</span>`;
+  box.innerHTML = keys + caps;
+  const sub = hintState.oops ? `<span class="oops">${esc(hintState.oops)}</span>`
+    : g.shiftCode ? `Hold shift with your ${FINGERS[g.shiftFinger].name.toLowerCase()}` : '';
+  guide.innerHTML = `<span class="lab">Next key</span><span class="guide-who">${FINGERS[g.finger].name}</span><span class="guide-sub">${sub}</span>`;
+}
+// Caps Lock: any key press, key release or mouse movement reports its state.
+function setCaps(on) {
+  if (on === hintState.caps) return;
+  hintState.caps = on;
+  keyEls.CapsLock.classList.toggle('capson', on);
+  drawHint();
+}
+['keydown', 'keyup', 'mousedown', 'mousemove'].forEach(type => document.addEventListener(type, e => {
+  if (e.getModifierState) setCaps(e.getModifierState('CapsLock'));
+}, true));
+
+/* --- stats --- */
+const accText = a => `${Math.floor(a)}%`;
+function renderStats() {
+  const ms = elapsed(), n = S.text.length;
+  $('#sWpm').textContent = Math.round(ms >= 1500 ? (S.pos / 5) / (ms / 60000) : 0);
+  $('#sAcc').textContent = S.keys ? accText(100 * (S.keys - S.errors) / S.keys) : '100%';
+  $('#sTime').textContent = fmtTime(ms);
+  $('#sMiss').textContent = S.errors;
+  $('#missStat').classList.toggle('has-miss', S.errors > 0);
+  $('#sToday').textContent = fmtTime(todayMs());
+  $('#todayStat').title = `All time: ${fmtLong(practice.total + Math.max(0, ms - (S.committed || 0)))}`;
+  $('#sBar').style.width = n ? `${(100 * S.pos / n).toFixed(1)}%` : '0';
+  $('#sProg').textContent = `${S.pos.toLocaleString()} of ${n.toLocaleString()} characters`;
+}
+function updatePauseBtn() {
+  const b = $('#pauseBtn'), paused = S.phase === 'paused';
+  b.innerHTML = paused ? PLAY_ICON : PAUSE_ICON;
+  b.classList.toggle('paused', paused);
+  b.disabled = !(S.phase === 'running' || paused);
+  b.setAttribute('aria-label', paused ? 'Resume the timer' : 'Pause the timer');
+  b.title = paused ? 'Resume (Esc)' : 'Pause (Esc)';
+}
+
+/* --- typing --- */
+function typeChar(ch, code) {
+  if (S.phase !== 'ready' && S.phase !== 'running') return;
+  Sound.init();
+  if (S.phase === 'ready') {
+    S.phase = 'running';
+    S.start = performance.now();
+    clearInterval(statTimer);
+    statTimer = setInterval(onTick, 250);
+    updatePauseBtn();
+  }
+  S.lastKey = performance.now();
+  S.keys++;
+  const want = S.text[S.pos];
+  if (ch === want) {
+    if (code) flashKey(code, false);
+    const el = charEls[S.pos], wordEnd = ch === ' ' || ch === '\n';
+    el.classList.add(S.missed.has(S.pos) ? 'fixed' : 'done');
+    S.pos++;
+    hintState.oops = '';
+    Sound.key(ch === ' ' ? 'space' : ch === '\n' ? 'enter' : 'char');
+    Sound.happy(S.wordStep, wordEnd);
+    S.wordStep = wordEnd ? 0 : S.wordStep + 1;
+    Fx.burst(el, wordEnd);
+    if (S.pos >= S.text.length) { finish(); return; }
+    setCaret(true);
+  } else {
+    S.errors++;
+    S.missed.add(S.pos);
+    S.missBy[want] = (S.missBy[want] || 0) + 1;
+    if (code) flashKey(code, true);
+    Sound.error();
+    caretEl.classList.remove('miss');
+    void caretEl.offsetWidth;   // restart the shake
+    caretEl.classList.add('miss');
+    hintState.oops = `You pressed ${keyName(ch)}`;
+    drawHint('miss');
+    clearTimeout(oopsTimer);
+    oopsTimer = setTimeout(() => { hintState.oops = ''; drawHint(); }, 1600);
+  }
+  renderStats();
+}
+function onTick() { if (S.phase === 'running') renderStats(); }
+// The clock only stops when you pause it yourself: the button next to the timer, or Esc.
+function pause() {
+  if (S.phase !== 'running') return;
+  S.phase = 'paused';
+  S.pausedAt = performance.now();
+  commitPractice();
+  showCover('Paused. Press Esc or click to carry on.');
+  updatePauseBtn();
+  renderStats();
+  Sound.tick(false);
+}
+function resume() {
+  if (S.phase !== 'paused') return;
+  S.pausedMs += performance.now() - S.pausedAt;
+  S.pausedAt = 0;
+  S.phase = 'running';
+  S.lastKey = performance.now();
+  hideCover();
+  updatePauseBtn();
+  renderStats();
+  Sound.init();
+  Sound.tick(true);
+  focusSink();
+}
+function showCover(msg) { $('#coverMsg').textContent = msg; $('#cover').hidden = false; }
+function hideCover() { $('#cover').hidden = true; }
+function nudgeCover() {
+  if (reduceMotion.matches) return;
+  $('#coverMsg').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 240 });
+}
+function focusSink() { if (S.phase !== 'editing') sink.focus({ preventScroll: true }); }
+
+function finish() {
+  S.phase = 'done';
+  S.endAt = performance.now();
+  clearInterval(statTimer);
+  statTimer = 0;
+  commitPractice();
+  const ms = elapsed(), wpm = Math.round((S.text.length / 5) / (ms / 60000));
+  const isBest = S.text.length >= 40 && wpm > best;
+  if (isBest) { best = wpm; store.set('best', best); }
+  Sound.finish();
+  setCaret(false);
+  renderStats();
+  const custom = settings.src === 'custom';
+  $('#rWpm').textContent = wpm;
+  $('#rAcc').textContent = accText(100 * (S.keys - S.errors) / S.keys);
+  $('#rTime').textContent = fmtTime(ms);
+  $('#rMiss').textContent = S.errors;
+  $('#rChars').textContent = S.text.length.toLocaleString();
+  $('#rToday').textContent = fmtTime(todayMs());
+  $('#rBest').hidden = !isBest;
+  const worst = Object.entries(S.missBy).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  $('#rKeys').innerHTML = '<span class="lab">Keys to work on</span>' + (worst.length
+    ? worst.map(([ch, n]) => `<span>${capHtml(guideFor(ch).code, keyName(ch))}<span class="miss-n">&times;${n}</span></span>`).join('')
+    : '<span>None. Every key was right the first time.</span>');
+  $('#nextBtn').innerHTML = custom ? 'Type it again <kbd>Enter</kbd>' : 'Next text <kbd>Enter</kbd>';
+  $('#againBtn').textContent = custom ? 'Change your text' : 'Type it again';
+  $('#practice').hidden = true;
+  $('#result').hidden = false;
+  $('#result').scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  Fx.celebrate($('#result'));
+  updatePauseBtn();
+  focusSink();
+}
+function nextAction() { if (settings.src === 'custom') load(); else load(makeText(settings.src)); }
+function againAction() { if (settings.src === 'custom') openEditor(); else load(); }
+
+/* --- your own text --- */
+function openEditor() {
+  commitPractice();
+  if (S.phase === 'running') S.endAt = performance.now();   // abandon the run; stop its clock
+  clearInterval(statTimer);
+  statTimer = 0;
+  S.phase = 'editing';
+  hideCover();
+  showGuide(null);
+  markSources('custom');
+  $('#practice').hidden = true;
+  $('#result').hidden = true;
+  $('#editor').hidden = false;
+  $('#customText').value = customText;
+  $('#edNote').textContent = NOTE;
+  $('#edNote').classList.remove('bad');
+  updatePauseBtn();
+  $('#customText').focus();
+}
+function cancelEditor() {
+  markSources();
+  if (S.text) load(); else load(makeText(settings.src));
+}
+function markSources(active = settings.src) {
+  $$('#sources .seg').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.src === active)));
+}
+
+/* ================= controls ================= */
+$('#editor').addEventListener('submit', e => {
+  e.preventDefault();
+  let t = normalizeText($('#customText').value);
+  const note = $('#edNote');
+  if (!t) {
+    note.textContent = 'Paste or type some text first. Letters, numbers and punctuation from a US keyboard all work.';
+    note.classList.add('bad');
+    $('#customText').focus();
+    return;
+  }
+  let label = 'Your text';
+  if (t.length > 5000) {
+    const cut = t.lastIndexOf(' ', 5000);
+    t = t.slice(0, cut > 4000 ? cut : 5000).trim();
+    label = 'Your text · first 5,000 characters';
+  }
+  customText = t;
+  store.set('custom', t);
+  settings.src = 'custom';
+  saveSettings();
+  markSources();
+  load({ label, text: t });
+});
+$('#edCancel').addEventListener('click', cancelEditor);
+
+$$('#sources .seg').forEach(b => b.addEventListener('click', () => {
+  const src = b.dataset.src;
+  if (src === 'custom') { openEditor(); return; }
+  settings.src = src;
+  saveSettings();
+  markSources();
+  load(makeText(src));
+}));
+$('#restartBtn').addEventListener('click', () => load());
+$('#newBtn').addEventListener('click', () => settings.src === 'custom' ? openEditor() : load(makeText(settings.src)));
+$('#nextBtn').addEventListener('click', nextAction);
+$('#againBtn').addEventListener('click', againAction);
+$('#pauseBtn').addEventListener('click', () => S.phase === 'paused' ? resume() : pause('manual'));
+$('#cover').addEventListener('click', () => { if (S.phase === 'paused') resume(); else { hideCover(); focusSink(); } });
+// Clicking the text card keeps the typing focus instead of moving it to the page.
+$('#paper').addEventListener('mousedown', e => {
+  if (S.phase !== 'editing' && !e.target.closest('button, a, input, textarea')) { e.preventDefault(); focusSink(); }
+});
+
+/* --- sound settings --- */
+function applySound() {
+  Sound.setKeyStyle(settings.keySound);
+  Sound.setSfxVol(settings.sfxVol);
+  Sound.setMusicVol(settings.musicVol);
+  $$('#keySounds .seg').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.keySound)));
+  Sound.setFeedback(settings.feedback);
+  $$('#feedbackSounds .seg').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === 'on') === settings.feedback)));
+  $$('#musicStyles .seg').forEach(b => b.setAttribute('aria-pressed', String(settings.music ? b.dataset.v === settings.musicStyle : b.dataset.v === 'off')));
+  $('#musicBtn').setAttribute('aria-pressed', String(settings.music));
+  $('#sfxVol').value = settings.sfxVol;
+  $('#musicVol').value = settings.musicVol;
+}
+function setMusic(on, style) {
+  if (style) settings.musicStyle = style;
+  settings.music = on;
+  if (on) Sound.startMusic(settings.musicStyle); else Sound.stopMusic();
+  saveSettings();
+  applySound();
+}
+$('#musicBtn').addEventListener('click', () => setMusic(!settings.music));
+$$('#musicStyles .seg').forEach(b => b.addEventListener('click', () => b.dataset.v === 'off' ? setMusic(false) : setMusic(true, b.dataset.v)));
+$$('#keySounds .seg').forEach(b => b.addEventListener('click', () => {
+  settings.keySound = b.dataset.v;
+  saveSettings();
+  applySound();
+  Sound.init();
+  Sound.key('char');   // a sample of the new sound
+}));
+$$('#feedbackSounds .seg').forEach(b => b.addEventListener('click', () => {
+  settings.feedback = b.dataset.v === 'on';
+  saveSettings();
+  applySound();
+  Sound.init();
+  if (settings.feedback) Sound.happy(4, false);   // a sample
+}));
+$('#sfxVol').addEventListener('input', e => { settings.sfxVol = +e.target.value; Sound.setSfxVol(settings.sfxVol); saveSettings(); });
+$('#sfxVol').addEventListener('change', () => { Sound.init(); Sound.key('char'); });
+$('#musicVol').addEventListener('input', e => { settings.musicVol = +e.target.value; Sound.setMusicVol(settings.musicVol); saveSettings(); });
+function openPop() { $('#soundPop').hidden = false; $('#soundBtn').setAttribute('aria-expanded', 'true'); }
+function closePop() { $('#soundPop').hidden = true; $('#soundBtn').setAttribute('aria-expanded', 'false'); focusSink(); }
+$('#soundBtn').addEventListener('click', () => $('#soundPop').hidden ? openPop() : closePop());
+$('#handsBtn').addEventListener('click', () => {
+  settings.hands = !settings.hands;
+  saveSettings();
+  Hands.show(settings.hands);
+  $('#handsBtn').setAttribute('aria-pressed', String(settings.hands));
+});
+
+/* --- keyboard input --- */
+document.addEventListener('keydown', e => {
+  const t = e.target, typing = t === sink;
+  if (!typing && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) {
+    if (e.key === 'Escape' && S.phase === 'editing') { e.preventDefault(); cancelEditor(); }
+    return;   // typing into a form control
+  }
+  if (e.key === 'Escape' && !$('#soundPop').hidden) { e.preventDefault(); closePop(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;   // leave browser shortcuts alone
+  if (!typing && (e.key === 'Enter' || e.key === ' ') && t.closest && t.closest('button, a')) return;   // a focused button
+  if (e.key === 'Tab' || S.phase === 'editing') return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    if (S.phase === 'running') pause('manual'); else if (S.phase === 'paused') resume();
+    return;
+  }
+  if (S.phase === 'done') { if (e.key === 'Enter') { e.preventDefault(); nextAction(); } return; }
+  if (e.isComposing || e.keyCode === 229 || e.key === 'Unidentified' || e.key === 'Dead') return;   // phone keyboards arrive through 'input'
+  const ch = e.key === 'Enter' ? '\n' : e.key;
+  if (ch.length !== 1 && ch !== '\n') { if (e.key === 'Backspace') e.preventDefault(); return; }
+  e.preventDefault();
+  if (S.phase === 'paused') { nudgeCover(); return; }
+  if (!typing) focusSink();
+  typeChar(ch, e.code);
+});
+sink.addEventListener('input', () => {   // on-screen keyboards
+  const v = sink.value;
+  sink.value = '';
+  if (S.phase === 'paused') { nudgeCover(); return; }
+  for (const ch of v) typeChar(ch === '\r' ? '\n' : ch, null);
+});
+// The first key press or click is what browsers require before sound can play.
+const firstGesture = () => { Sound.init(); if (settings.music && !Sound.playing) Sound.startMusic(settings.musicStyle); };
+document.addEventListener('keydown', firstGesture, { once: true, capture: true });
+document.addEventListener('pointerdown', firstGesture, { once: true, capture: true });
+// Mouse clicks hand focus back to the text; keyboard-activated buttons keep theirs.
+document.addEventListener('click', e => {
+  if (!$('#soundPop').hidden && !e.target.closest('#soundPop, #soundBtn')) closePop();
+  if (e.detail === 0 || S.phase === 'editing') return;
+  if (e.target.closest('input, textarea, select, a, #soundPop')) return;
+  setTimeout(focusSink, 0);
+});
+window.addEventListener('blur', () => { if (S.phase === 'ready') showCover('Click here, then start typing'); });
+window.addEventListener('focus', () => { if (S.phase === 'ready') hideCover(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { commitPractice(); Sound.suspend(); }
+  else Sound.resume();
+});
+window.addEventListener('pagehide', commitPractice);
+new ResizeObserver(() => scrollToCaret(false)).observe($('#viewport'));
+if (document.fonts) document.fonts.ready.then(() => scrollToCaret(false));
+
+/* --- start --- */
+buildKeyboard();
+rings.push(svg('rect', { class: 'ring', rx: 11, visibility: 'hidden' }, $('#rings')), svg('rect', { class: 'ring', rx: 11, visibility: 'hidden' }, $('#rings')));
+Hands.init();
+Hands.show(settings.hands);
+$('#handsBtn').setAttribute('aria-pressed', String(settings.hands));
+applySound();
+if (settings.src === 'custom' && !customText) settings.src = 'passages';
+markSources();
+load(makeText(settings.src));
+if (!document.hasFocus()) showCover('Click here, then start typing');
+</script>
+</body>
+</html>
