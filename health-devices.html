@@ -99,6 +99,7 @@
   .dev[open]{background:var(--head);}
   .dev[open] > summary .devname{font-weight:600;}
   .devname{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0;}
+  .life{color:var(--muted);font-weight:400;white-space:nowrap;}
   .chev{width:14px;height:14px;flex:none;color:var(--muted);transition:transform .15s;}
   .dev[open] .chev{transform:rotate(90deg);color:var(--accent);}
   .n{text-align:center;font-size:14px;font-variant-numeric:tabular-nums;}
@@ -235,7 +236,7 @@
     <div class="empty" id="empty" hidden></div>
   </div>
   <p class="basis">Click a device to see every metric it measures, most accurate first. Click a heading to sort by it; click again to reverse. Searching for a metric opens the devices that measure it.<br>
-    <b><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Wearable</b> worn on the body<br>
+    <b><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Wearable</b> worn on the body · <b>(15 days)</b> how long one sensor, implant or test lasts before it has to be replaced; devices that use single-use strips or cartridges, such as glucose meters, aren't marked, since the device itself keeps working<br>
     <b>Accuracy</b>, against the clinic method for that metric: <b>High</b> medical-grade, close to the clinic method · <b>Medium</b> validated but less precise or complete, or an alert that can miss cases · <b>Low</b> a wellness estimate with little validation<br>
     <b>Frequency</b>, shown for wearables only, is how often new data arrives in normal use: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less<br>
     Ratings are a judgment from published validation evidence, reviewed in November 2026 (WHOOP in December 2026). Some features depend on the country: Apple Watch's ECG, irregular rhythm, AFib history, hypertension and sleep apnea features aren't offered in Nigeria, and neither are WHOOP's ECG and irregular rhythm notifications (the notifications aren't offered in the US either).<br>
@@ -248,6 +249,17 @@
   const FREQ = {VH: 'Very high', H: 'High', M: 'Medium', L: 'Low'};
   const ACC_RANK = {H: 0, M: 1, L: 2};
   const FREQ_RANK = {VH: 0, H: 1, M: 2, L: 3};
+  // how long one sensor, implant or test lasts before it has to be replaced
+  const LIFE = {
+    'Dexcom G7': '15 days',
+    'Dexcom Stelo': '15 days',
+    'FreeStyle Libre': '14–15 days',
+    'Abbott Lingo': '14 days',
+    'Abbott Libre Duo': '10–15 days',
+    'Eversense 365': '1 year',
+    'Prescription home sleep apnea test': '1 night',
+    'A1CNow Self Check': '4 tests'
+  };
 
   // [metric, device, worn on the body (1) or not (0), accuracy, frequency]
   // one line per metric–device pair; the page groups them by device
@@ -279,7 +291,7 @@
     ["Cholesterol / lipid panel","CardioChek Home",0,"M","L"],
     ["Continuous / 24-hour blood pressure","Hilo band",1,"M","H"],
     ["Continuous / 24-hour blood pressure","Huawei Watch D3",1,"M","H"],
-    ["Continuous glucose","Dexcom G7 15 Day",1,"H","VH"],
+    ["Continuous glucose","Dexcom G7",1,"H","VH"],
     ["Continuous glucose","Dexcom Stelo",1,"H","VH"],
     ["Continuous glucose","Eversense 365",1,"H","VH"],
     ["Continuous glucose","FreeStyle Libre",1,"H","VH"],
@@ -325,7 +337,7 @@
     ["Skin temperature changes","Apple Watch",1,"M","M"],
     ["Skin temperature changes","Garmin Venu 4",1,"M","M"],
     ["Skin temperature changes","WHOOP 5.0 / MG",1,"M","M"],
-    ["Sleep apnea / breathing disturbances","Home sleep apnea test (prescription)",1,"H","L"],
+    ["Sleep apnea / breathing disturbances","Prescription home sleep apnea test",1,"H","L"],
     ["Sleep apnea / breathing disturbances","Withings Sleep Analyzer",0,"M","M"],
     ["Sleep apnea / breathing disturbances","Apple Watch",1,"M","L"],
     ["Sleep apnea / breathing disturbances","Galaxy Watch 9",1,"M","L"],
@@ -375,7 +387,7 @@
     const el = document.createElement('details');
     el.className = 'dev';
     el.innerHTML = `<summary>
-        <span class="devname">${chev}<span>${esc(d.device)}</span></span>
+        <span class="devname">${chev}<span>${esc(d.device)}${LIFE[d.device] ? ` <span class="life">(${LIFE[d.device]})</span>` : ''}</span></span>
         <span class="n">${d.metrics.length}<span class="vh"> metrics</span></span>
         <span class="wear">${d.worn ? tick : '<span class="vh">Not wearable</span>'}</span>
       </summary>
