@@ -103,7 +103,7 @@
   .dev[open] .chev{transform:rotate(90deg);color:var(--accent);}
   .n{text-align:center;font-size:14px;font-variant-numeric:tabular-nums;}
   .wear{display:flex;justify-content:center;}
-  .tick{width:17px;height:17px;color:var(--accent);}
+  .tick{width:17px;height:17px;color:var(--hi);}
   .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 
   /* the dropdown: every metric the device measures */
@@ -212,7 +212,7 @@
 <div class="wrap">
   <header>
     <div class="eyebrow">Health Devices</div>
-    <p class="sub"><span id="ndev">35</span> home health devices and the <span id="nmet">37</span> metrics they measure, each rated for accuracy against the clinic method and for how often it collects data</p>
+    <p class="sub"><span id="ndev">35</span> home health devices and the <span id="nmet">37</span> metrics they measure, rated for accuracy against the clinic method, with wearables also rated for how often they collect data</p>
     <a class="themetoggle home" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V19a1 1 0 0 0 1 1h3.5v-5.5h4V20h3.5a1 1 0 0 0 1-1V9.5"/></svg></a>
     <button class="themetoggle" id="themetoggle" type="button" aria-label="Dark mode" aria-pressed="false">
       <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -237,7 +237,7 @@
   <p class="basis">Click a device to see every metric it measures, most accurate first. Click a heading to sort by it; click again to reverse. Searching for a metric opens the devices that measure it.<br>
     <b><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Wearable</b> worn on the body<br>
     <b>Accuracy</b>, against the clinic method for that metric: <b>High</b> medical-grade, close to the clinic method · <b>Medium</b> validated but less precise or complete, or an alert that can miss cases · <b>Low</b> a wellness estimate with little validation<br>
-    <b>Frequency</b>, how often new data arrives in normal use: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less<br>
+    <b>Frequency</b>, shown for wearables only, is how often new data arrives in normal use: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less<br>
     Ratings are a judgment from published validation evidence, reviewed in November 2026. Some features depend on the country: Apple Watch's ECG, irregular rhythm, AFib history, hypertension and sleep apnea features aren't offered in Nigeria, for example.</p>
 </div>
 
@@ -376,7 +376,7 @@
           <tbody>${d.metrics.map(m => `<tr>
             <td>${esc(m.metric)}</td>
             <td><span class="pill a-${m.acc}">${ACC[m.acc]}</span></td>
-            <td><span class="pill f-${m.freq}">${FREQ[m.freq]}</span></td>
+            <td>${d.worn ? `<span class="pill f-${m.freq}">${FREQ[m.freq]}</span>` : ''}</td>
           </tr>`).join('')}</tbody>
         </table>
       </div>`;
