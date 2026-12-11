@@ -19,6 +19,7 @@
     --accent:#be123c;
     --accent-dim:#f4b9c6;
     --row-hover:#fbf1f3;
+    --hit:rgba(190,18,60,.07);
     /* accuracy: high → low */
     --hi:#2f8a57;--hi-bg:#e6f4ec;--hi-line:#bfe2cd;
     --mid:#a26a14;--mid-bg:#fbf1df;--mid-line:#efd6a6;
@@ -28,7 +29,8 @@
     --f3:#2c6cb3;--f3-bg:#e7effa;--f3-line:#c4d7f0;
     --f2:#5a7fa8;--f2-bg:#eef2f7;--f2-line:#d3dde9;
     --f1:#7a838d;--f1-bg:#f2f3f5;--f1-line:#dcdfe3;
-    --worn:#be123c;
+    /* main list columns: device, metric count, wearable */
+    --cols:minmax(0,1fr) 96px 96px;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   body{
@@ -38,7 +40,7 @@
     padding:32px 18px 80px;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{width:min(100%, 860px);margin:0 auto;}
+  .wrap{width:min(100%, 760px);margin:0 auto;}
   header{margin-bottom:22px;position:relative;text-align:center;}
   .themetoggle{
     position:absolute;top:6px;right:0;width:38px;height:38px;border-radius:50%;padding:0;
@@ -66,16 +68,16 @@
   .search:focus{outline:none;border-color:var(--accent-dim);}
   .count{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;}
 
-  .tablewrap{border:1px solid var(--line);border-radius:14px;background:var(--panel);}
-  table{border-collapse:collapse;width:100%;font-size:13px;}
-  thead th{
-    position:sticky;top:0;background:var(--head);z-index:2;
-    text-align:left;padding:9px 8px;user-select:none;
-    border-bottom:1px solid var(--line);box-shadow:0 1px 0 var(--line);white-space:nowrap;
-    color:var(--muted);font-weight:500;letter-spacing:.03em;
+  /* ---- the device list ---- */
+  .list{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:clip;}
+  .listhead{
+    position:sticky;top:0;z-index:2;
+    display:grid;grid-template-columns:var(--cols);align-items:center;
+    background:var(--head);padding:9px 8px;border-radius:14px 14px 0 0;
+    box-shadow:0 1px 0 var(--line);
+    color:var(--muted);font-size:13px;font-weight:500;letter-spacing:.03em;user-select:none;
   }
-  thead th:first-child{border-top-left-radius:14px;}
-  thead th:last-child{border-top-right-radius:14px;}
+  .listhead .c{text-align:center;}
   /* every heading is a sort button */
   .sortbtn{
     background:none;border:0;margin:0;padding:4px 6px;border-radius:7px;cursor:pointer;
@@ -85,20 +87,38 @@
   .sortbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
   .sortbtn.active{font-weight:700;color:var(--ink);}
   .sortbtn .arrow{font-size:9px;margin-left:5px;opacity:.85;display:inline-block;width:1em;}
-  .sortbtn .short{display:none;}
-  tbody td{padding:10px 14px;border-bottom:1px solid var(--rowline);vertical-align:middle;}
-  tbody tr:last-child td{border-bottom:0;}
-  tbody tr:hover td{background:var(--row-hover);}
-  /* sorted by metric, each metric's first row gets a firmer line above it */
-  tbody tr.first td{border-top:1px solid var(--line);}
-  tbody tr:first-child td{border-top:0;}
-  .col-metric{width:36%;}
-  .col-acc,.col-freq{width:110px;}
-  td.metric{font-size:14px;color:var(--ink);}
-  td.device{font-size:14px;}
-  .devname{display:inline-flex;align-items:center;gap:7px;}
-  .worn{width:15px;height:15px;flex:none;color:var(--worn);}
+
+  .dev{border-top:1px solid var(--rowline);}
+  .dev > summary{
+    display:grid;grid-template-columns:var(--cols);align-items:center;
+    padding:12px 14px;cursor:pointer;list-style:none;transition:background .15s;
+  }
+  .dev > summary::-webkit-details-marker{display:none;}
+  .dev > summary:hover{background:var(--row-hover);}
+  .dev > summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+  .dev[open]{background:var(--head);}
+  .dev[open] > summary .devname{font-weight:600;}
+  .devname{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0;}
+  .chev{width:14px;height:14px;flex:none;color:var(--muted);transition:transform .15s;}
+  .dev[open] .chev{transform:rotate(90deg);color:var(--accent);}
+  .n{text-align:center;font-size:14px;font-variant-numeric:tabular-nums;}
+  .wear{display:flex;justify-content:center;}
+  .tick{width:17px;height:17px;color:var(--accent);}
   .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+  /* the dropdown: every metric the device measures */
+  .inner{padding:0 14px 14px 36px;}
+  .mt{border-collapse:collapse;width:100%;font-size:13px;}
+  .mt th{
+    text-align:left;font-weight:500;color:var(--muted);letter-spacing:.03em;
+    padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  .mt td{padding:8px;border-bottom:1px solid var(--rowline);vertical-align:middle;}
+  .mt tr:last-child td{border-bottom:0;}
+  .mt .col-acc,.mt .col-freq{width:96px;}
+  .mt tr.hit td{background:var(--hit);}
+  .mt tr.hit td:first-child{box-shadow:inset 2px 0 0 var(--accent);}
+  .mt .short{display:none;}
 
   /* rating pills */
   .pill{
@@ -113,41 +133,30 @@
   .f-M{color:var(--f2);background:var(--f2-bg);border-color:var(--f2-line);}
   .f-L{color:var(--f1);background:var(--f1-bg);border-color:var(--f1-line);}
 
-  .empty{padding:22px 14px;color:var(--muted);font-size:13px;text-align:center;}
+  .empty{padding:22px 14px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--rowline);}
   .basis{font-size:11.5px;color:var(--muted);line-height:1.6;text-align:center;margin-top:12px;}
   .basis b{color:var(--ink);font-weight:600;}
-  .basis .worn{width:12px;height:12px;vertical-align:-2px;margin-right:2px;}
-
-  /* most appeared */
-  .section-title{
-    font-size:22px;font-weight:600;letter-spacing:-.01em;color:var(--accent);
-    text-align:center;margin:44px 0 6px;
-  }
-  .section-sub{color:var(--muted);font-size:13px;text-align:center;margin-bottom:14px;line-height:1.6;}
-  .col-num{width:120px;text-align:right;}
-  td.num{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;}
-  thead th.col-num{padding-right:14px;}
-  .singles{font-size:13px;line-height:1.7;color:var(--ink);opacity:.9;margin-top:14px;text-align:center;}
-  .singles b{font-weight:600;}
+  .basis .tick{width:13px;height:13px;vertical-align:-2px;margin-right:2px;}
 
   @media (max-width:640px){
     body{padding-left:10px;padding-right:10px;}
-    table{font-size:12px;}
-    tbody td{padding-left:7px;padding-right:7px;}
-    thead th{padding-left:1px;padding-right:1px;white-space:normal;}
-    .sortbtn .long{display:none;}
-    .sortbtn .short{display:inline;}
-    .sortbtn .arrow{margin-left:2px;width:.8em;}
-    td.metric,td.device,td.num{font-size:13px;}
-    .col-metric{width:auto;}
-    .col-acc,.col-freq{width:auto;}
-    .col-num{width:auto;}
-    .pill{font-size:10px;padding:3px 6px;}
-    .worn{width:13px;height:13px;}
-    .devname{gap:5px;}
-    .themetoggle{top:0;}
+    :root{--cols:minmax(0,1fr) 72px 76px;}
     /* the title is longer than the buttons leave room for, so they sit above it */
     header{padding-top:48px;}
+    .themetoggle{top:0;}
+    .listhead{padding-left:4px;padding-right:4px;font-size:12px;}
+    .listhead .sortbtn{padding:4px;}
+    .listhead .sortbtn .arrow{margin-left:2px;width:.8em;}
+    .dev > summary{padding:11px 10px;}
+    .devname,.n{font-size:13px;}
+    .devname{gap:6px;}
+    .inner{padding:0 8px 12px;}
+    .mt{font-size:12px;}
+    .mt th,.mt td{padding-left:6px;padding-right:6px;}
+    .mt .col-acc,.mt .col-freq{width:auto;}
+    .mt .long{display:none;}
+    .mt .short{display:inline;}
+    .pill{font-size:10px;padding:3px 6px;}
   }
 
   /* ---- dark mode ---- re-colours only */
@@ -163,6 +172,7 @@
     --accent:#fb7185;
     --accent-dim:#6b2433;
     --row-hover:#232830;
+    --hit:rgba(251,113,133,.12);
     --hi:#5cc58a;--hi-bg:rgba(92,197,138,.1);--hi-line:rgba(92,197,138,.32);
     --mid:#e2a94e;--mid-bg:rgba(226,169,78,.1);--mid-line:rgba(226,169,78,.32);
     --lo:#f0776a;--lo-bg:rgba(240,119,106,.1);--lo-line:rgba(240,119,106,.32);
@@ -170,7 +180,6 @@
     --f3:#86a9d6;--f3-bg:rgba(134,169,214,.12);--f3-line:rgba(134,169,214,.34);
     --f2:#7f97b3;--f2-bg:rgba(127,151,179,.1);--f2-line:rgba(127,151,179,.28);
     --f1:#8d949c;--f1-bg:rgba(141,148,156,.08);--f1-line:rgba(141,148,156,.24);
-    --worn:#fb7185;
   }
 </style>
 <script>
@@ -200,14 +209,10 @@
 </script>
 </head>
 <body>
-<!-- the wearable icon, drawn once and reused -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-worn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="12" height="10" rx="3"/><path d="M9 7V3.5h6V7M9 17v3.5h6V17"/><path d="M12 10v2.2l1.4 1"/></symbol>
-</svg>
 <div class="wrap">
   <header>
     <div class="eyebrow">Health Devices</div>
-    <p class="sub">Home health devices for 37 metrics, rated for accuracy against the clinic method and for how often they collect data</p>
+    <p class="sub"><span id="ndev">35</span> home health devices and the <span id="nmet">37</span> metrics they measure, each rated for accuracy against the clinic method and for how often it collects data</p>
     <a class="themetoggle home" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V19a1 1 0 0 0 1 1h3.5v-5.5h4V20h3.5a1 1 0 0 0 1-1V9.5"/></svg></a>
     <button class="themetoggle" id="themetoggle" type="button" aria-label="Dark mode" aria-pressed="false">
       <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -216,44 +221,24 @@
   </header>
 
   <div class="searchrow">
-    <input class="search" id="search" type="search" placeholder="Search metrics or devices" aria-label="Search metrics or devices" autocomplete="off">
+    <input class="search" id="search" type="search" placeholder="Search devices or metrics" aria-label="Search devices or metrics" autocomplete="off">
     <span class="count" id="count"></span>
   </div>
 
-  <div class="tablewrap">
-    <table id="tbl">
-      <thead>
-        <tr>
-          <th class="col-metric"><button class="sortbtn" type="button" data-k="metric">Metric<span class="arrow"></span></button></th>
-          <th><button class="sortbtn" type="button" data-k="device">Device<span class="arrow"></span></button></th>
-          <th class="col-acc"><button class="sortbtn" type="button" data-k="acc"><span class="long">Accuracy</span><span class="short">Acc.</span><span class="arrow"></span></button></th>
-          <th class="col-freq"><button class="sortbtn" type="button" data-k="freq"><span class="long">Frequency</span><span class="short">Freq.</span><span class="arrow"></span></button></th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
+  <div class="list">
+    <div class="listhead">
+      <div><button class="sortbtn" type="button" data-k="device">Device<span class="arrow"></span></button></div>
+      <div class="c"><button class="sortbtn" type="button" data-k="n">Metrics<span class="arrow"></span></button></div>
+      <div class="c"><button class="sortbtn" type="button" data-k="worn">Wearable<span class="arrow"></span></button></div>
+    </div>
+    <div id="devs"></div>
+    <div class="empty" id="empty" hidden></div>
   </div>
-  <p class="basis">Click a heading to sort by it; click again to reverse. Within each metric, the most accurate device comes first.<br>
-    <b><svg class="worn" aria-hidden="true"><use href="#i-worn"/></svg>Worn on the body</b><br>
+  <p class="basis">Click a device to see every metric it measures, most accurate first. Click a heading to sort by it; click again to reverse. Searching for a metric opens the devices that measure it.<br>
+    <b><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Wearable</b> worn on the body<br>
     <b>Accuracy</b>, against the clinic method for that metric: <b>High</b> medical-grade, close to the clinic method · <b>Medium</b> validated but less precise or complete, or an alert that can miss cases · <b>Low</b> a wellness estimate with little validation<br>
     <b>Frequency</b>, how often new data arrives in normal use: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less<br>
     Ratings are a judgment from published validation evidence, reviewed in November 2026. Some features depend on the country: Apple Watch's ECG, irregular rhythm, AFib history, hypertension and sleep apnea features aren't offered in Nigeria, for example.</p>
-
-  <h2 class="section-title">Most appeared</h2>
-  <p class="section-sub">How many metrics in the table each device appears under, and how many of those it rates high on</p>
-  <div class="tablewrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Device</th>
-          <th class="col-num">Appearances</th>
-          <th class="col-num">High accuracy</th>
-        </tr>
-      </thead>
-      <tbody id="tally"></tbody>
-    </table>
-  </div>
-  <p class="singles" id="singles"></p>
 </div>
 
 <script>
@@ -264,7 +249,7 @@
   const FREQ_RANK = {VH: 0, H: 1, M: 2, L: 3};
 
   // [metric, device, worn on the body (1) or not (0), accuracy, frequency]
-  // metrics A→Z; within a metric, the most accurate device first
+  // one line per metric–device pair; the page groups them by device
   const DATA = [
     ["Arterial stiffness / vascular age","Withings BodyScan 2",0,"M","M"],
     ["Blood glucose (finger-prick)","Contour Next One",0,"H","L"],
@@ -353,90 +338,110 @@
     ["Weight and BMI","Withings Body Smart",0,"H","M"]
   ];
 
-  const rows = DATA.map((r, i) => ({i, metric: r[0], device: r[1], worn: !!r[2], acc: r[3], freq: r[4]}));
-  const metricCount = new Set(rows.map(r => r.metric)).size;
-
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const byText = (a, b) => a.localeCompare(b, 'en', {sensitivity: 'base'});
-  const wornIcon = '<svg class="worn" role="img" aria-label="Worn on the body"><title>Worn on the body</title><use href="#i-worn"/></svg>';
+  const tick = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Wearable"><title>Wearable</title><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
-  // each sort: the main comparison (flipped when reversed), then a fixed tie-break
+  // group the metric–device pairs by device
+  const byDevice = new Map();
+  DATA.forEach(([metric, device, worn, acc, freq]) => {
+    if(!byDevice.has(device)) byDevice.set(device, {device, worn: !!worn, metrics: []});
+    byDevice.get(device).metrics.push({metric, acc, freq});
+  });
+  const devices = [...byDevice.values()];
+  // inside a device: most accurate first, then A→Z
+  devices.forEach(d => d.metrics.sort((a, b) => ACC_RANK[a.acc] - ACC_RANK[b.acc] || byText(a.metric, b.metric)));
+
+  document.getElementById('ndev').textContent = devices.length;
+  document.getElementById('nmet').textContent = new Set(DATA.map(r => r[0])).size;
+
+  // build each device's row and dropdown once; sorting and search only move, hide and open them
+  const devs = document.getElementById('devs');
+  devices.forEach(d => {
+    const el = document.createElement('details');
+    el.className = 'dev';
+    el.innerHTML = `<summary>
+        <span class="devname">${chev}<span>${esc(d.device)}</span></span>
+        <span class="n">${d.metrics.length}<span class="vh"> metrics</span></span>
+        <span class="wear">${d.worn ? tick : '<span class="vh">Not wearable</span>'}</span>
+      </summary>
+      <div class="inner">
+        <table class="mt">
+          <thead><tr>
+            <th>Metric</th>
+            <th class="col-acc"><span class="long">Accuracy</span><span class="short">Acc.</span></th>
+            <th class="col-freq"><span class="long">Frequency</span><span class="short">Freq.</span></th>
+          </tr></thead>
+          <tbody>${d.metrics.map(m => `<tr>
+            <td>${esc(m.metric)}</td>
+            <td><span class="pill a-${m.acc}">${ACC[m.acc]}</span></td>
+            <td><span class="pill f-${m.freq}">${FREQ[m.freq]}</span></td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>`;
+    d.el = el;
+    d.rows = [...el.querySelectorAll('tbody tr')];
+    devs.appendChild(el);
+  });
+
+  // each sort: the main comparison (flipped when reversed), a fixed tie-break, and the direction of the first click
   const SORTS = {
-    metric: {main: (a, b) => byText(a.metric, b.metric), tie: (a, b) => a.i - b.i},
-    device: {main: (a, b) => byText(a.device, b.device), tie: (a, b) => byText(a.metric, b.metric) || a.i - b.i},
-    acc: {main: (a, b) => ACC_RANK[a.acc] - ACC_RANK[b.acc], tie: (a, b) => FREQ_RANK[a.freq] - FREQ_RANK[b.freq] || byText(a.metric, b.metric) || a.i - b.i},
-    freq: {main: (a, b) => FREQ_RANK[a.freq] - FREQ_RANK[b.freq], tie: (a, b) => ACC_RANK[a.acc] - ACC_RANK[b.acc] || byText(a.metric, b.metric) || a.i - b.i}
+    device: {first: 1, main: (a, b) => byText(a.device, b.device), tie: () => 0},
+    n: {first: -1, main: (a, b) => a.metrics.length - b.metrics.length, tie: (a, b) => byText(a.device, b.device)},
+    worn: {first: -1, main: (a, b) => a.worn - b.worn, tie: (a, b) => b.metrics.length - a.metrics.length || byText(a.device, b.device)}
   };
-  let sortKey = 'metric', sortDir = 1, query = '';
+  let sortKey = 'n', sortDir = -1, query = '';
 
-  const tbody = document.getElementById('rows');
   const count = document.getElementById('count');
+  const empty = document.getElementById('empty');
   const search = document.getElementById('search');
-  const buttons = [...document.querySelectorAll('#tbl .sortbtn')];
+  const buttons = [...document.querySelectorAll('.listhead .sortbtn')];
 
   function render(){
     const q = query.trim().toLowerCase();
     const s = SORTS[sortKey];
-    const list = rows
-      .filter(r => !q || r.metric.toLowerCase().includes(q) || r.device.toLowerCase().includes(q))
-      .sort((a, b) => sortDir * s.main(a, b) || s.tie(a, b));
+    let shown = 0;
+    [...devices].sort((a, b) => sortDir * s.main(a, b) || s.tie(a, b)).forEach(d => {
+      const nameHit = !q || d.device.toLowerCase().includes(q);
+      let metricHit = false;
+      d.rows.forEach((r, i) => {
+        const hit = !!q && d.metrics[i].metric.toLowerCase().includes(q);
+        r.classList.toggle('hit', hit);
+        if(hit) metricHit = true;
+      });
+      d.el.hidden = !(nameHit || metricHit);
+      if(!d.el.hidden) shown++;
+      // a device found only through one of its metrics opens to show it; it closes again when the search moves on
+      const autoOpen = !!q && metricHit && !nameHit;
+      if(autoOpen && !d.el.open){ d.el.open = true; d.el.dataset.auto = '1'; }
+      else if(!autoOpen && d.el.dataset.auto){ d.el.open = false; delete d.el.dataset.auto; }
+      devs.appendChild(d.el);
+    });
 
-    // sorted by metric, a metric's name shows once, on its first row
-    const grouped = sortKey === 'metric';
-    let prev = null;
-    tbody.innerHTML = list.length ? list.map(r => {
-      const repeat = grouped && r.metric === prev;
-      prev = r.metric;
-      return `<tr class="${grouped && !repeat ? 'first' : ''}">
-        <td class="metric">${repeat ? `<span class="vh">${esc(r.metric)}</span>` : esc(r.metric)}</td>
-        <td class="device"><span class="devname">${r.worn ? wornIcon : ''}${esc(r.device)}</span></td>
-        <td><span class="pill a-${r.acc}">${ACC[r.acc]}</span></td>
-        <td><span class="pill f-${r.freq}">${FREQ[r.freq]}</span></td>
-      </tr>`;
-    }).join('') : `<tr><td class="empty" colspan="4">Nothing matches “${esc(query.trim())}”</td></tr>`;
-
-    count.textContent = q
-      ? `${list.length} of ${rows.length}`
-      : `${metricCount} metrics · ${rows.length} ratings`;
+    empty.hidden = shown > 0;
+    if(!shown) empty.textContent = `Nothing matches “${query.trim()}”`;
+    count.textContent = q ? `${shown} of ${devices.length} devices` : `${devices.length} devices`;
 
     buttons.forEach(b => {
       const on = b.dataset.k === sortKey;
       b.classList.toggle('active', on);
       b.querySelector('.arrow').textContent = on ? (sortDir === 1 ? '▲' : '▼') : '';
-      b.closest('th').setAttribute('aria-sort', on ? (sortDir === 1 ? 'ascending' : 'descending') : 'none');
     });
   }
 
+  // opening or closing a device by hand keeps it that way through later searches
+  devs.addEventListener('click', e => {
+    const s = e.target.closest('summary');
+    if(s) delete s.parentElement.dataset.auto;
+  });
   buttons.forEach(b => b.addEventListener('click', () => {
     if(b.dataset.k === sortKey) sortDir = -sortDir;
-    else { sortKey = b.dataset.k; sortDir = 1; }
+    else { sortKey = b.dataset.k; sortDir = SORTS[sortKey].first; }
     render();
   }));
   search.addEventListener('input', () => { query = search.value; render(); });
   render();
-
-  // ---------- Most appeared: counted from the full table ----------
-  const tally = new Map();
-  rows.forEach(r => {
-    const t = tally.get(r.device) || {device: r.device, worn: r.worn, n: 0, high: 0};
-    t.n++;
-    if(r.acc === 'H') t.high++;
-    tally.set(r.device, t);
-  });
-  const all = [...tally.values()].sort((a, b) => b.n - a.n || byText(a.device, b.device));
-  const many = all.filter(t => t.n > 1);
-  const once = all.filter(t => t.n === 1);
-  const onceHigh = once.filter(t => t.high).length;
-
-  document.getElementById('tally').innerHTML = many.map(t => `<tr>
-      <td class="device"><span class="devname">${t.worn ? wornIcon : ''}${esc(t.device)}</span></td>
-      <td class="num">${t.n}</td>
-      <td class="num">${t.high}</td>
-    </tr>`).join('');
-
-  document.getElementById('singles').innerHTML =
-    `<b>Appearing once</b> (${once.length} devices; the ${onceHigh} marked * rate high accuracy): ` +
-    once.map(t => esc(t.device) + (t.high ? '*' : '')).join(', ') + '.';
 })();
 </script>
 </body>
