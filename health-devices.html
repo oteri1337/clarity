@@ -153,6 +153,7 @@
     color:var(--muted);font-size:13px;font-weight:500;letter-spacing:.03em;user-select:none;
   }
   .listhead .c{text-align:center;}
+  .headlabel{display:inline-block;padding:4px 6px;}
   .listhead .short{display:none;}
   /* every heading is a sort button */
   .sortbtn{
@@ -369,7 +370,7 @@
       <div><button class="sortbtn" type="button" data-k="device">Device<span class="arrow"></span></button></div>
       <div class="c"><button class="sortbtn" type="button" data-k="n"><span class="long">Metrics</span><span class="short">Count</span><span class="arrow"></span></button></div>
       <div class="c"><button class="sortbtn" type="button" data-k="worn"><span class="long">Wearable</span><span class="short">Worn</span><span class="arrow"></span></button></div>
-      <div class="c"><button class="sortbtn" type="button" data-k="kit">Kit<span class="arrow"></span></button></div>
+      <div class="c"><span class="headlabel">Kit</span></div>
     </div>
     <div id="devs"></div>
     <div class="empty" id="empty" hidden></div>
@@ -611,8 +612,7 @@
   const SORTS = {
     device: {first: 1, main: (a, b) => byText(a.device, b.device), tie: () => 0},
     n: {first: -1, main: (a, b) => a.metrics.length - b.metrics.length, tie: (a, b) => byText(a.device, b.device)},
-    worn: {first: -1, main: (a, b) => a.worn - b.worn, tie: (a, b) => b.metrics.length - a.metrics.length || byText(a.device, b.device)},
-    kit: {first: -1, main: (a, b) => kit.has(a.device) - kit.has(b.device), tie: (a, b) => b.metrics.length - a.metrics.length || byText(a.device, b.device)}
+    worn: {first: -1, main: (a, b) => a.worn - b.worn, tie: (a, b) => b.metrics.length - a.metrics.length || byText(a.device, b.device)}
   };
   // the list's sort is remembered in this browser; A→Z by device until one is chosen
   const SORT_KEY = 'health-devices-sort';
@@ -631,7 +631,13 @@
     const q = query.trim().toLowerCase();
     const s = SORTS[sortKey];
     let shown = 0;
-    [...devices].sort((a, b) => sortDir * s.main(a, b) || s.tie(a, b)).forEach(d => {
+    const added = [...kit];
+    [...devices].sort((a, b) => {
+      const pa = kit.has(a.device), pb = kit.has(b.device);
+      if(pa !== pb) return pb - pa;
+      if(pa) return added.indexOf(a.device) - added.indexOf(b.device); // added devices: pinned, in the order they were added
+      return sortDir * s.main(a, b) || s.tie(a, b);
+    }).forEach(d => {
       const nameHit = !q || d.device.toLowerCase().includes(q);
       let metricHit = false;
       d.rows.forEach((r, i) => {
@@ -744,6 +750,7 @@
     saveKit();
     renderKitButtons();
     renderCoverage();
+    renderList(); // re-pin
   }
 
   // ---------- events ----------
@@ -759,7 +766,7 @@
   document.getElementById('kit').addEventListener('click', e => {
     const chip = e.target.closest('[data-remove]');
     if(chip) setKit(chip.dataset.remove, false);
-    else if(e.target.closest('#clearkit')){ kit.clear(); saveKit(); renderKitButtons(); renderCoverage(); }
+    else if(e.target.closest('#clearkit')){ kit.clear(); saveKit(); renderKitButtons(); renderCoverage(); renderList(); }
   });
   document.getElementById('groups').addEventListener('click', e => {
     const chip = e.target.closest('[data-metric]');
