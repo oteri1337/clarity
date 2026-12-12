@@ -372,6 +372,7 @@
   // one line per metric–device pair; the page groups them by device
   const DATA = [
     ["Arterial stiffness / vascular age","Withings BodyScan 2",0,"M","M"],
+    ["Arterial stiffness / vascular age","Withings BodyFit",0,"M","M"],
     ["Biological age / pace of aging","WHOOP 5.0 / MG",1,"L","L"],
     ["Blood glucose (finger-prick)","Contour Next One",0,"H","L"],
     ["Blood glucose (finger-prick)","Accu-Chek Instant",0,"H","L"],
@@ -387,6 +388,7 @@
     ["Blood pressure (single readings)","Huawei Watch D3",1,"M","L"],
     ["Body composition","InBody H30",0,"M","M"],
     ["Body composition","Withings BodyScan 2",0,"M","M"],
+    ["Body composition","Withings BodyFit",0,"M","M"],
     ["Body composition","Withings Body Smart",0,"L","M"],
     ["Body temperature","Digital oral thermometer",0,"H","L"],
     ["Body temperature","Withings BeamO",0,"M","L"],
@@ -417,6 +419,9 @@
     ["Heart rate","Apple Watch",1,"M","VH"],
     ["Heart rate","Garmin Venu 4",1,"M","VH"],
     ["Heart rate","WHOOP 5.0 / MG",1,"M","VH"],
+    ["Heart rate","Withings BodyScan 2",0,"M","M"],
+    ["Heart rate","Withings BodyFit",0,"M","M"],
+    ["Heart rate","Withings Body Smart",0,"M","M"],
     ["Heart rate variability (HRV)","Polar H10",1,"H","M"],
     ["Heart rate variability (HRV)","Apple Watch",1,"M","H"],
     ["Heart rate variability (HRV)","Garmin Venu 4",1,"M","M"],
@@ -467,6 +472,7 @@
     ["VO2 max","WHOOP 5.0 / MG",1,"L","M"],
     ["Walking steadiness","iPhone",0,"M","L"],
     ["Weight and BMI","Withings BodyScan 2",0,"H","M"],
+    ["Weight and BMI","Withings BodyFit",0,"H","M"],
     ["Weight and BMI","Withings Body Smart",0,"H","M"]
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
