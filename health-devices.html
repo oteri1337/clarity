@@ -89,18 +89,26 @@
   .sw-H{background:var(--c-hi);} .sw-M{background:var(--c-mid);} .sw-L{background:var(--c-lo);}
   .sw-N{background:var(--c-none);box-shadow:inset 0 0 0 1px var(--line);}
 
-  .kit{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;}
-  .kit-label{color:var(--muted);margin-right:2px;}
-  .kitchip{
-    display:inline-flex;align-items:center;gap:5px;cursor:pointer;
-    border:1px solid var(--line);background:var(--head);border-radius:999px;padding:3px 7px 3px 10px;
-    font:inherit;font-size:12.5px;color:var(--ink);transition:border-color .15s;
+  /* your kit: each added device with the metrics it covers */
+  .kit{margin-top:14px;}
+  .kit:empty{display:none;}
+  .kit-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+  .kit-head h3,.group h3{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em;}
+  .kitdev{padding:10px 0 12px;border-top:1px solid var(--rowline);}
+  .kitdev-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .kitdev-name{font-size:14px;font-weight:600;min-width:0;}
+  .kitdev-name .life{font-weight:400;}
+  .kitdev-n{font-size:12px;color:var(--muted);white-space:nowrap;}
+  .kitx{
+    margin-left:auto;flex:none;width:26px;height:26px;border-radius:50%;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);transition:.15s;
   }
-  .kitchip:hover{border-color:var(--accent);}
-  .kitchip svg{width:11px;height:11px;color:var(--muted);}
+  .kitx svg{width:11px;height:11px;}
+  .kitx:hover{border-color:var(--accent);color:var(--accent);}
   .linkbtn{background:none;border:0;color:var(--accent);font:inherit;font-size:12.5px;cursor:pointer;padding:3px 4px;border-radius:6px;}
   .linkbtn:hover{text-decoration:underline;}
-  .kitchip:focus-visible,.linkbtn:focus-visible,.mchip:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+  .kitx:focus-visible,.linkbtn:focus-visible,.mchip:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 
   .groups{margin-top:14px;border-top:1px solid var(--rowline);padding-top:12px;display:grid;gap:12px;}
   .group h3{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:7px;display:flex;align-items:center;}
@@ -114,6 +122,8 @@
   .mchip:hover{border-color:var(--accent);}
   .mchip .sw{width:8px;height:8px;border-radius:50%;margin:0;}
   .mchip.left{border-style:dashed;color:var(--muted);}
+  .mchip.static{cursor:default;}
+  .mchip.static:hover{border-color:var(--line);}
   .done{font-size:12.5px;color:var(--muted);}
 
   .searchrow{display:flex;gap:10px;align-items:center;margin:0 auto 14px;scroll-margin-top:12px;}
@@ -342,7 +352,7 @@
     <div id="devs"></div>
     <div class="empty" id="empty" hidden></div>
   </div>
-  <p class="basis">Add devices to your kit and the bar at the top shows which metrics they cover, at the best accuracy any of them reaches; your kit is saved in this browser. Click a metric there to see the devices that measure it. Click a device to see every metric it measures, most accurate first. Click a heading to sort by it; click again to reverse.<br>
+  <p class="basis">Add devices to your kit and the bar at the top shows which metrics they cover, at the best accuracy any of them reaches; your kit is saved in this browser. Each device in your kit lists the metrics it covers, with a dot for its accuracy on each; click a metric under Still to cover to see the devices that measure it. Click a device to see every metric it measures, most accurate first. Click a heading to sort by it; click again to reverse.<br>
     <b><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Wearable</b> worn on the body · <b>(15 days)</b> how long one sensor, implant or test lasts before it has to be replaced; devices that use single-use strips or cartridges, such as glucose meters, aren't marked, since the device itself keeps working<br>
     <b>Accuracy</b>, against the clinic method for that metric: <b>High</b> medical-grade, close to the clinic method · <b>Medium</b> validated but less precise or complete, or an alert that can miss cases · <b>Low</b> a wellness estimate with little validation<br>
     <b>Frequency</b>, shown for wearables only, is how often new data arrives in normal use: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less<br>
@@ -643,23 +653,31 @@
     });
     segbar.setAttribute('aria-label', `${covered} of ${total} metrics covered: ${lists.H.length} at high accuracy, ${lists.M.length} medium, ${lists.L.length} low; ${lists.N.length} not covered`);
 
-    // the kit, with a way to take each device out
+    // the kit: each device with the metrics it covers, dotted by its own accuracy for each, and a way to take it out
     document.getElementById('kit').innerHTML = kit.size
-      ? `<span class="kit-label">Your kit:</span>${[...kit].sort(byText).map(n =>
-          `<button class="kitchip" type="button" data-remove="${esc(n)}" aria-label="Remove ${esc(n)} from your kit">${esc(n)}${ICON_X}</button>`).join('')}<button class="linkbtn" type="button" id="clearkit">Clear</button>`
+      ? `<div class="kit-head"><h3>Your kit · ${kit.size} device${kit.size === 1 ? '' : 's'}</h3><button class="linkbtn" type="button" id="clearkit">Clear</button></div>
+        ${[...kit].sort(byText).map(n => {
+          const d = byDevice.get(n);
+          return `<div class="kitdev">
+            <div class="kitdev-top">
+              <span class="kitdev-name">${esc(n)}${LIFE[n] ? ` <span class="life">(${LIFE[n]})</span>` : ''}</span>
+              <span class="kitdev-n">${d.metrics.length} metric${d.metrics.length === 1 ? '' : 's'}</span>
+              <button class="kitx" type="button" data-remove="${esc(n)}" aria-label="Remove ${esc(n)} from your kit" title="Remove from your kit">${ICON_X}</button>
+            </div>
+            <div class="chips">${d.metrics.map(m =>
+              `<span class="mchip static"><i class="sw sw-${m.acc}" aria-hidden="true"></i>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy</span></span>`).join('')}</div>
+          </div>`;
+        }).join('')}`
       : '';
 
-    // every metric, grouped like the bar; each one leads to the devices that measure it
-    document.getElementById('groups').innerHTML = GROUPS.filter(([k]) => lists[k].length).map(([k, label]) => `<div class="group">
-        <h3><i class="sw sw-${k}"></i>${label} · ${lists[k].length}</h3>
-        <div class="chips">${lists[k].map(m => {
-          const ds = byMetric.get(m);
-          const title = k === 'N'
-            ? `Measured by ${ds.map(x => x.device).join(', ')}`
-            : `Covered by ${ds.filter(x => kit.has(x.device)).map(x => `${x.device} (${ACC[x.acc]})`).join(', ')}`;
-          return `<button class="mchip${k === 'N' ? ' left' : ''}" type="button" data-metric="${esc(m)}" title="${esc(title)}">${k === 'N' ? '' : `<i class="sw sw-${k}"></i>`}${esc(m)}</button>`;
-        }).join('')}</div>
-      </div>`).join('') + (lists.N.length ? '' : '<p class="done">Your kit covers every metric on this page.</p>');
+    // what's left; each one leads to the devices that measure it
+    document.getElementById('groups').innerHTML = lists.N.length
+      ? `<div class="group">
+          <h3><i class="sw sw-N"></i>Still to cover · ${lists.N.length}</h3>
+          <div class="chips">${lists.N.map(m =>
+            `<button class="mchip left" type="button" data-metric="${esc(m)}" title="${esc(`Measured by ${byMetric.get(m).map(x => x.device).join(', ')}`)}">${esc(m)}</button>`).join('')}</div>
+        </div>`
+      : '<p class="done">Your kit covers every metric on this page.</p>';
   }
 
   function renderKitButtons(){
