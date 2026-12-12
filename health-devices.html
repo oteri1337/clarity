@@ -67,6 +67,13 @@
   .hero-of{font-size:22px;color:var(--muted);font-weight:500;letter-spacing:0;margin-left:3px;}
   .hero-title{font-size:15px;font-weight:600;}
   .hero-sub{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45;}
+  /* the kit's total price, beside the coverage count */
+  .cost{margin-left:auto;text-align:right;max-width:340px;}
+  .cost[hidden]{display:none;}
+  .cost-n{font-size:32px;font-weight:600;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .cost-n small{font-size:15px;color:var(--muted);font-weight:500;letter-spacing:0;}
+  .cost-label{font-size:13px;font-weight:600;margin-top:4px;}
+  .cost-sub{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:2px;}
   .segbar{display:flex;gap:2px;height:28px;}
   .seg{
     flex:0 1 0;min-width:0;border-radius:4px;
@@ -101,6 +108,11 @@
   .ring{width:22px;height:12px;border:1.5px solid var(--accent);border-radius:999px;flex:none;}
   .kit-head h3,.group h3{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em;}
   .kitcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:8px;}
+  /* the kit in two groups: what you carry, then what stays at home */
+  .kitgroup{margin-top:12px;}
+  .kitgroup-h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;}
+  .kitgroup-h svg{width:14px;height:14px;color:var(--muted);flex:none;}
+  .kitgroup-h .gs{font-weight:400;color:var(--muted);}
   .kitdev{border:1px solid var(--line);border-radius:10px;background:var(--head);padding:10px 12px 12px;min-width:0;}
   .kitdev-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:9px;padding-bottom:9px;border-bottom:1px solid var(--line);}
   .kitdev-title{min-width:0;}
@@ -239,6 +251,7 @@
     .kitcols{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
     .kitdev{padding:9px 10px 11px;}
     .hero{font-size:46px;}
+    .cost{margin-left:0;text-align:left;flex-basis:100%;max-width:none;padding-top:10px;border-top:1px solid var(--line);}
     .listhead{padding-left:4px;padding-right:4px;font-size:12px;}
     .listhead .sortbtn{padding:4px 3px;}
     .listhead .sortbtn .arrow{margin-left:2px;width:.8em;}
@@ -319,6 +332,11 @@
         <h2 class="hero-title" id="cov-title">metrics covered by your kit</h2>
         <p class="hero-sub" id="cov-sub" aria-live="polite"></p>
       </div>
+      <div class="cost" id="cost" hidden>
+        <div class="cost-n" id="cost-n"></div>
+        <div class="cost-label">kit total</div>
+        <p class="cost-sub" id="cost-sub"></p>
+      </div>
     </div>
     <div class="segbar" id="segbar" role="img">
       <div class="seg seg-H" data-k="H" aria-hidden="true"></div>
@@ -353,7 +371,7 @@
     <div id="devs"></div>
     <div class="empty" id="empty" hidden></div>
   </div>
-  <p class="basis">Add devices to your kit and the bar at the top shows which metrics they cover, at the best accuracy any of them reaches; your kit is saved in this browser. Each device in your kit lists the metrics it covers, with icons for its accuracy and frequency on each; click a metric under Still to cover to see the devices that measure it. Search for a metric to list the devices that measure it. Your kit can be ordered by when you added each device or by price. Click a heading to sort by it; click again to reverse; devices in your kit stay pinned at the top.<br>
+  <p class="basis">Add devices to your kit and the bar at the top shows which metrics they cover, at the best accuracy any of them reaches; your kit is saved in this browser. Each device in your kit lists the metrics it covers, with icons for its accuracy and frequency on each; click a metric under Still to cover to see the devices that measure it. Search for a metric to list the devices that measure it. Your kit shows its total at US prices, lists devices you wear or carry (wearables and the iPhone) above the ones kept at home, and can be ordered by when you added each device or by price. Click a heading to sort by it; click again to reverse; devices in your kit stay pinned at the top.<br>
     <b><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Wearable</b> worn on the body · <b>(15 days)</b> how long one sensor, implant or test lasts before it has to be replaced; devices that use single-use strips or cartridges, such as glucose meters, aren't marked, since the device itself keeps working<br>
     <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="6" r="2.1" fill="currentColor"/></svg>Accuracy</b>, against the clinic method for that metric: <b>High</b> medical-grade, close to the clinic method · <b>Medium</b> validated but less precise or complete, or an alert that can miss cases · <b>Low</b> a wellness estimate with little validation<br>
     <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 3.3V6l1.9 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Frequency</b> is how often new data arrives in normal use; devices that aren't worn are all rated low: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less.<br>
@@ -386,6 +404,18 @@
   // price in US dollars, rounded: [value to sort by, or null if there's no price; price shown; line under it; details]
   // US list prices, December 2026. Sensors and test kits: one sensor or kit. ≈ = converted from a UK or EU price,
   // or a cash price that varies by pharmacy.
+  // not worn, but carried with you; everything else that isn't worn stays at home
+  const CARRIED = new Set(['iPhone']);
+  // yearly plans that aren't in the price shown, and the WHOOP membership renewing each year
+  const YEARLY = {'WHOOP 5.0 / MG': 'WHOOP renewal $199/yr', 'Oura Ring 5': 'Oura plan $70/yr', 'Hilo band': 'Hilo plan $150/yr'};
+  // what has to be bought again as it's used up
+  const REFILL = {
+    'Dexcom G7': 'sensors', 'Dexcom Stelo': 'sensors', 'FreeStyle Libre': 'sensors', 'Abbott Lingo': 'sensors',
+    'Abbott Libre Duo': 'sensors', 'Eversense 365': 'sensors', 'CardioChek Home': 'strips', 'Inito': 'strips',
+    'Keto-Mojo GK+': 'strips', 'Contour Next One': 'strips', 'Accu-Chek Instant': 'strips', 'Mira': 'test wands',
+    'Withings U-Scan': 'cartridges', 'A1CNow Self Check': 'test kits'
+  };
+  const REFILL_ORDER = ['sensors', 'strips', 'test wands', 'cartridges', 'test kits'];
   const PRICE = {
     "A1CNow Self Check": [60, "$60", "4-test kit", "About $60 for a kit of 4 tests; varies by store"],
     "Abbott Libre Duo": [null, "—", "not priced", "No price announced yet; US launch due December 2026"],
@@ -687,6 +717,53 @@
     });
   }
 
+  const carried = d => d.worn || CARRIED.has(d.device);
+  const andList = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+  // the sum of the prices shown; ≈ if any of them is converted or varies, "from" if any is a starting price
+  function sumPrices(names){
+    const ds = names.map(n => byDevice.get(n)).filter(d => d.price !== null);
+    const total = ds.reduce((t, d) => t + d.price, 0);
+    const pre = ds.some(d => d.p[1].startsWith('≈')) ? '≈' : ds.some(d => d.p[1].startsWith('from ')) ? 'from' : '';
+    return {total, pre, priced: ds.length};
+  }
+  const money = n => `$${n.toLocaleString('en-US')}`;
+
+  function renderCost(){
+    const box = document.getElementById('cost');
+    box.hidden = !kit.size;
+    if(!kit.size) return;
+    const names = [...kit];
+    const {total, pre, priced} = sumPrices(names);
+    document.getElementById('cost-n').innerHTML = priced ? `${pre ? `<small>${pre}</small> ` : ''}${money(total)}` : '—';
+    const plans = names.filter(n => YEARLY[n]).map(n => YEARLY[n]);
+    const refills = REFILL_ORDER.filter(r => names.some(n => REFILL[n] === r));
+    const left = [plans.join(', '), refills.length ? `more ${andList(refills)}` : ''].filter(Boolean);
+    const unpriced = names.filter(n => byDevice.get(n).price === null);
+    document.getElementById('cost-sub').textContent = [
+      'US prices, one of each.',
+      left.length ? `Not counted: ${left.join('; ')}.` : '',
+      unpriced.length ? `${andList(unpriced)} ${unpriced.length === 1 ? 'has' : 'have'} no price yet.` : ''
+    ].filter(Boolean).join(' ');
+  }
+
+  function kitCard(n, solo){
+    const d = byDevice.get(n);
+    return `<div class="kitdev">
+            <div class="kitdev-top">
+              <div class="kitdev-title">
+                <div class="kitdev-name">${esc(n)}${LIFE[n] ? ` <span class="life">(${LIFE[n]})</span>` : ''}</div>
+                <div class="kitdev-n">${d.metrics.length} metric${d.metrics.length === 1 ? '' : 's'} · ${d.price === null ? `<span title="${esc(d.p[3])}">${esc(d.p[2])}</span>` : `<span class="kp" title="${esc(d.p[3])}">${priceHTML(d.p)}</span>${d.p[2] ? ` ${esc(d.p[2])}` : ''}`}</div>
+              </div>
+              <button class="kitx" type="button" data-remove="${esc(n)}" aria-label="Remove ${esc(n)} from your kit" title="Remove from your kit">${ICON_X}</button>
+            </div>
+            <ul class="kitlist">${[...d.metrics].sort((a, b) => a.metric.length - b.metric.length || byText(a.metric, b.metric)).map(m =>
+              `<li${solo(m.metric) ? ' class="solo"' : ''}>${accIcon(m.acc)}${freqIcon(m.freq)}<span>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy, ${FREQ[m.freq].toLowerCase()} frequency${solo(m.metric) ? ', only this device in your kit covers it' : ''}</span></span></li>`).join('')}</ul>
+          </div>`;
+  }
+
+  const ICON_CARRY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M8 21l2.5-6 2.5 2v4"/><path d="M10.5 15l1-6 3.5 3 3 1"/><path d="M11.5 9L8 10.5 6.5 14"/></svg>';
+  const ICON_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>';
+
   function renderCoverage(){
     const lists = {H: [], M: [], L: [], N: []};
     metrics.forEach(m => {
@@ -726,21 +803,18 @@
     const solo = m => kit.size > 1 && inKit.get(m) === 1;
     document.getElementById('kit').innerHTML = kit.size
       ? `<div class="kit-head"><h3>Your kit · ${kit.size} device${kit.size === 1 ? '' : 's'}</h3><span class="kit-key">${accIcon('H')}accuracy</span><span class="kit-key">${freqIcon('H')}frequency</span>${kit.size > 1 ? `<span class="kit-key"><span class="ring" aria-hidden="true"></span>only this device covers it</span><span class="kit-actions"><span class="kitsort" role="group" aria-label="Order your kit by"><button type="button" data-ks="added" aria-pressed="${kitSort.k === 'added'}">Added</button><button type="button" data-ks="price" aria-pressed="${kitSort.k === 'price'}">Price${kitSort.k === 'price' ? (kitSort.d === 1 ? ' ▲' : ' ▼') : ''}</button></span>` : '<span class="kit-actions">'}<button class="linkbtn" type="button" id="clearkit">Clear</button></span></div>
-        <div class="kitcols">${kitOrder().map(n => {
-          const d = byDevice.get(n);
-          return `<div class="kitdev">
-            <div class="kitdev-top">
-              <div class="kitdev-title">
-                <div class="kitdev-name">${esc(n)}${LIFE[n] ? ` <span class="life">(${LIFE[n]})</span>` : ''}</div>
-                <div class="kitdev-n">${d.metrics.length} metric${d.metrics.length === 1 ? '' : 's'} · ${d.price === null ? `<span title="${esc(d.p[3])}">${esc(d.p[2])}</span>` : `<span class="kp" title="${esc(d.p[3])}">${priceHTML(d.p)}</span>${d.p[2] ? ` ${esc(d.p[2])}` : ''}`}</div>
-              </div>
-              <button class="kitx" type="button" data-remove="${esc(n)}" aria-label="Remove ${esc(n)} from your kit" title="Remove from your kit">${ICON_X}</button>
-            </div>
-            <ul class="kitlist">${[...d.metrics].sort((a, b) => a.metric.length - b.metric.length || byText(a.metric, b.metric)).map(m =>
-              `<li${solo(m.metric) ? ' class="solo"' : ''}>${accIcon(m.acc)}${freqIcon(m.freq)}<span>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy, ${FREQ[m.freq].toLowerCase()} frequency${solo(m.metric) ? ', only this device in your kit covers it' : ''}</span></span></li>`).join('')}</ul>
-          </div>`;
-        }).join('')}</div>`
+        ${[['With you', 'Worn or carried', ICON_CARRY, true], ['At home', 'Kept at home', ICON_HOME, false]].map(([title, desc, icon, onYou]) => {
+          // what you carry goes first, what stays at home after; each group keeps the chosen order
+          const names = kitOrder().filter(n => carried(byDevice.get(n)) === onYou);
+          if(!names.length) return '';
+          const {total, pre, priced} = sumPrices(names);
+          return `<section class="kitgroup" aria-label="${title}">
+            <h4 class="kitgroup-h" title="${desc}">${icon}${title}<span class="gs">· ${names.length} device${names.length === 1 ? '' : 's'}${priced ? ` · ${pre ? `${pre} ` : ''}${money(total)}` : ''}</span></h4>
+            <div class="kitcols">${names.map(n => kitCard(n, solo)).join('')}</div>
+          </section>`;
+        }).join('')}`
       : '';
+    renderCost();
 
     // what's left; each one leads to the devices that measure it
     document.getElementById('groups').innerHTML = lists.N.length
