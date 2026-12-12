@@ -356,7 +356,7 @@
   <p class="basis">Add devices to your kit and the bar at the top shows which metrics they cover, at the best accuracy any of them reaches; your kit is saved in this browser. Each device in your kit lists the metrics it covers, with icons for its accuracy and frequency on each; click a metric under Still to cover to see the devices that measure it. Search for a metric to list the devices that measure it. Your kit can be ordered by when you added each device or by price. Click a heading to sort by it; click again to reverse; devices in your kit stay pinned at the top.<br>
     <b><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Wearable</b> worn on the body · <b>(15 days)</b> how long one sensor, implant or test lasts before it has to be replaced; devices that use single-use strips or cartridges, such as glucose meters, aren't marked, since the device itself keeps working<br>
     <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="6" r="2.1" fill="currentColor"/></svg>Accuracy</b>, against the clinic method for that metric: <b>High</b> medical-grade, close to the clinic method · <b>Medium</b> validated but less precise or complete, or an alert that can miss cases · <b>Low</b> a wellness estimate with little validation<br>
-    <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 3.3V6l1.9 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Frequency</b>, shown for wearables only, is how often new data arrives in normal use: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less.<br>
+    <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 3.3V6l1.9 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Frequency</b> is how often new data arrives in normal use; devices that aren't worn are all rated low: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less.<br>
     Both icons use the same colours: <b>green</b> high (and very high), <b>amber</b> medium, <b>red</b> low<br>
     Ratings are a judgment from published validation evidence, reviewed in November 2026 (WHOOP in December 2026). Some features depend on the country: Apple Watch's ECG, irregular rhythm, AFib history, hypertension and sleep apnea features aren't offered in Nigeria, and neither are WHOOP's ECG and irregular rhythm notifications (the notifications aren't offered in the US either).<br>
     WHOOP's ECG, irregular rhythm notifications and blood pressure estimates need the WHOOP MG band on the Life membership, and the blood pressure estimates must first be calibrated with a cuff.<br>
@@ -430,8 +430,8 @@
   // [metric, device, worn on the body (1) or not (0), accuracy, frequency]
   // one line per metric–device pair; the page groups them by device
   const DATA = [
-    ["Arterial stiffness / vascular age","Withings BodyScan 2",0,"M","M"],
-    ["Arterial stiffness / vascular age","Withings BodyFit",0,"M","M"],
+    ["Arterial stiffness / vascular age","Withings BodyScan 2",0,"M","L"],
+    ["Arterial stiffness / vascular age","Withings BodyFit",0,"M","L"],
     ["Biological age / pace of aging","WHOOP 5.0 / MG",1,"L","L"],
     ["Blood glucose (finger-prick)","Contour Next One",0,"H","L"],
     ["Blood glucose (finger-prick)","Accu-Chek Instant",0,"H","L"],
@@ -449,13 +449,13 @@
     ["Blood pressure (single readings)","Hilo band",1,"M","H"],
     ["Blood pressure (single readings)","Galaxy Watch 9",1,"M","L"],
     ["Blood pressure (single readings)","Huawei Watch D3",1,"M","L"],
-    ["Body composition","InBody H30",0,"M","M"],
-    ["Body composition","Withings BodyScan 2",0,"M","M"],
-    ["Body composition","Withings BodyFit",0,"M","M"],
-    ["Body composition","Withings Body Smart",0,"L","M"],
+    ["Body composition","InBody H30",0,"M","L"],
+    ["Body composition","Withings BodyScan 2",0,"M","L"],
+    ["Body composition","Withings BodyFit",0,"M","L"],
+    ["Body composition","Withings Body Smart",0,"L","L"],
     ["Body temperature","Digital oral thermometer",0,"H","L"],
     ["Body temperature","Withings BeamO",0,"M","L"],
-    ["Breathing rate","Withings Sleep Analyzer",0,"M","M"],
+    ["Breathing rate","Withings Sleep Analyzer",0,"M","L"],
     ["Breathing rate","Apple Watch",1,"M","M"],
     ["Breathing rate","Garmin Venu 4",1,"M","M"],
     ["Breathing rate","Oura Ring 5",1,"M","M"],
@@ -475,8 +475,8 @@
     ["ECG","Huawei Watch D3",1,"M","L"],
     ["ECG","Withings BPM Core",0,"M","L"],
     ["Fall detection","Apple Watch",1,"M","VH"],
-    ["Fertility hormones","Inito",0,"M","M"],
-    ["Fertility hormones","Mira",0,"M","M"],
+    ["Fertility hormones","Inito",0,"M","L"],
+    ["Fertility hormones","Mira",0,"M","L"],
     ["HbA1c","A1CNow Self Check",0,"M","L"],
     ["Hearing levels","AirPods Pro 2/3",1,"M","L"],
     ["Heart and lung sounds","Withings BeamO",0,"L","L"],
@@ -485,9 +485,9 @@
     ["Heart rate","Apple Watch",1,"M","VH"],
     ["Heart rate","Garmin Venu 4",1,"M","VH"],
     ["Heart rate","WHOOP 5.0 / MG",1,"M","VH"],
-    ["Heart rate","Withings BodyScan 2",0,"M","M"],
-    ["Heart rate","Withings BodyFit",0,"M","M"],
-    ["Heart rate","Withings Body Smart",0,"M","M"],
+    ["Heart rate","Withings BodyScan 2",0,"M","L"],
+    ["Heart rate","Withings BodyFit",0,"M","L"],
+    ["Heart rate","Withings Body Smart",0,"M","L"],
     ["Heart rate","Huawei Watch D3",1,"M","VH"],
     ["Heart rate","Withings BPM Core",0,"M","L"],
     ["Heart rate","Withings BPM Connect",0,"M","L"],
@@ -511,7 +511,7 @@
     ["Ketones","Keto-Mojo GK+",0,"H","L"],
     ["Ketones","Abbott Libre Duo",1,"M","VH"],
     ["Lung function","NuvoAir Air Next",0,"H","L"],
-    ["Menstrual cycle and ovulation","Inito",0,"H","M"],
+    ["Menstrual cycle and ovulation","Inito",0,"H","L"],
     ["Menstrual cycle and ovulation","Apple Watch",1,"M","M"],
     ["Menstrual cycle and ovulation","Oura Ring 5",1,"M","M"],
     ["Menstrual cycle and ovulation","WHOOP 5.0 / MG",1,"L","M"],
@@ -524,7 +524,7 @@
     ["Skin temperature changes","Garmin Venu 4",1,"M","M"],
     ["Skin temperature changes","WHOOP 5.0 / MG",1,"M","M"],
     ["Skin temperature changes","Huawei Watch D3",1,"M","M"],
-    ["Sleep apnea / breathing disturbances","Withings Sleep Analyzer",0,"M","M"],
+    ["Sleep apnea / breathing disturbances","Withings Sleep Analyzer",0,"M","L"],
     ["Sleep apnea / breathing disturbances","Apple Watch",1,"M","L"],
     ["Sleep apnea / breathing disturbances","Galaxy Watch 9",1,"M","L"],
     ["Sleep duration and stages","Oura Ring 5",1,"M","M"],
@@ -532,8 +532,8 @@
     ["Sleep duration and stages","Garmin Venu 4",1,"M","M"],
     ["Sleep duration and stages","WHOOP 5.0 / MG",1,"M","M"],
     ["Sleep duration and stages","Huawei Watch D3",1,"M","M"],
-    ["Sleep duration and stages","Withings Sleep Analyzer",0,"L","M"],
-    ["Snoring","Withings Sleep Analyzer",0,"M","M"],
+    ["Sleep duration and stages","Withings Sleep Analyzer",0,"L","L"],
+    ["Snoring","Withings Sleep Analyzer",0,"M","L"],
     ["Steps, activity and calories","Apple Watch",1,"M","VH"],
     ["Steps, activity and calories","Garmin Venu 4",1,"M","VH"],
     ["Steps, activity and calories","Oura Ring 5",1,"M","VH"],
@@ -542,15 +542,15 @@
     ["Stress / recovery scores","Garmin Venu 4",1,"L","VH"],
     ["Stress / recovery scores","WHOOP 5.0 / MG",1,"L","VH"],
     ["Stress / recovery scores","Huawei Watch D3",1,"L","VH"],
-    ["Urine markers","Withings U-Scan",0,"M","M"],
+    ["Urine markers","Withings U-Scan",0,"M","L"],
     ["Vascular load","Galaxy Watch 9",1,"L","M"],
     ["VO2 max","Apple Watch",1,"M","M"],
     ["VO2 max","Garmin Venu 4",1,"M","M"],
     ["VO2 max","WHOOP 5.0 / MG",1,"L","M"],
     ["Walking steadiness","iPhone",0,"M","L"],
-    ["Weight and BMI","Withings BodyScan 2",0,"H","M"],
-    ["Weight and BMI","Withings BodyFit",0,"H","M"],
-    ["Weight and BMI","Withings Body Smart",0,"H","M"]
+    ["Weight and BMI","Withings BodyScan 2",0,"H","L"],
+    ["Weight and BMI","Withings BodyFit",0,"H","L"],
+    ["Weight and BMI","Withings Body Smart",0,"H","L"]
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const byText = (a, b) => a.localeCompare(b, 'en', {sensitivity: 'base'});
@@ -737,7 +737,7 @@
               <button class="kitx" type="button" data-remove="${esc(n)}" aria-label="Remove ${esc(n)} from your kit" title="Remove from your kit">${ICON_X}</button>
             </div>
             <ul class="kitlist">${[...d.metrics].sort((a, b) => a.metric.length - b.metric.length || byText(a.metric, b.metric)).map(m =>
-              `<li${solo(m.metric) ? ' class="solo"' : ''}>${accIcon(m.acc)}${d.worn ? freqIcon(m.freq) : ''}<span>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy${d.worn ? `, ${FREQ[m.freq].toLowerCase()} frequency` : ''}${solo(m.metric) ? ', only this device in your kit covers it' : ''}</span></span></li>`).join('')}</ul>
+              `<li${solo(m.metric) ? ' class="solo"' : ''}>${accIcon(m.acc)}${freqIcon(m.freq)}<span>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy, ${FREQ[m.freq].toLowerCase()} frequency${solo(m.metric) ? ', only this device in your kit covers it' : ''}</span></span></li>`).join('')}</ul>
           </div>`;
         }).join('')}</div>`
       : '';
