@@ -401,9 +401,10 @@
     <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="6" r="2.1" fill="currentColor"/></svg>Accuracy</b>, against the clinic method for that metric: <b>High</b> medical-grade, close to the clinic method · <b>Medium</b> validated but less precise or complete, or an alert that can miss cases · <b>Low</b> a wellness estimate with little validation<br>
     <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 3.3V6l1.9 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Frequency</b> is how often new data arrives in normal use; devices that aren't worn are all rated low: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less.<br>
     Both icons use the same colours: <b>green</b> high (and very high), <b>amber</b> medium, <b>red</b> low<br>
-    Ratings are a judgment from published validation evidence, reviewed in November 2026 (WHOOP in December 2026). Some features depend on the country: Apple Watch's ECG, irregular rhythm, AFib history, hypertension and sleep apnea features aren't offered in Nigeria, and neither are WHOOP's ECG and irregular rhythm notifications (the notifications aren't offered in the US either).<br>
+    Ratings are a judgment from published validation evidence, reviewed in November 2026 (WHOOP and the cholesterol tests in December 2026). Some features depend on the country: Apple Watch's ECG, irregular rhythm, AFib history, hypertension and sleep apnea features aren't offered in Nigeria, and neither are WHOOP's ECG and irregular rhythm notifications (the notifications aren't offered in the US either).<br>
     WHOOP's ECG, irregular rhythm notifications and blood pressure estimates need the WHOOP MG band on the Life membership, and the blood pressure estimates must first be calibrated with a cuff.<br>
     Huawei Watch D3 isn't sold in the US, and its ECG and arrhythmia features depend on the country.<br>
+    Cholesterol: no wearable measures it yet; sweat-patch prototypes are still research, so ignore watches that claim to. A mail-in lipid kit is a finger-prick sample analysed in a lab, which is why it rates high. Roche Accutrend Plus measures total cholesterol and triglycerides but not HDL, and is mostly sold to clinics. Mission Cholesterol Meter isn't sold in the US, and Which? rated it Don't Buy. No independent accuracy study of CURO L7 was found, so it's rated on its FDA clearance.<br>
     Withings BPM Core's stethoscope records heart sounds only, not lung sounds, to check for valve disease; its ECG, AFib and valve-disease features depend on the country.<br>
     <b>Prices</b> are US prices in US dollars, checked in December 2026 and rounded to the nearest dollar; hover a price for details. For sensors and test kits the price is for one sensor or one kit, and a line under the price shows a required subscription or refills. ≈ marks a price converted from pounds or euros (devices not sold in the US), or a prescription cash price that varies by pharmacy. Prices in Nigeria and the UK differ, and sales are common.</p>
   </div>
@@ -424,7 +425,8 @@
     'Abbott Lingo': '14 days',
     'Abbott Libre Duo': '10–15 days',
     'Eversense 365': '1 year',
-    'A1CNow Self Check': '4 tests'
+    'A1CNow Self Check': '4 tests',
+    'Mail-in lipid test kit': '1 test'
   };
   // price in US dollars, rounded: [value to sort by, or null if there's no price; price shown; line under it; details]
   // US list prices, December 2026. Sensors and test kits: one sensor or kit. ≈ = converted from a UK or EU price,
@@ -437,6 +439,7 @@
   const REFILL = {
     'Dexcom G7': 'sensors', 'Dexcom Stelo': 'sensors', 'FreeStyle Libre': 'sensors', 'Abbott Lingo': 'sensors',
     'Abbott Libre Duo': 'sensors', 'Eversense 365': 'sensors', 'CardioChek Home': 'strips', 'Inito': 'strips',
+    'Mail-in lipid test kit': 'test kits', 'CURO L7': 'strips', 'Roche Accutrend Plus': 'strips', 'Mission Cholesterol Meter': 'cartridges',
     'Keto-Mojo GK+': 'strips', 'Contour Next One': 'strips', 'Accu-Chek Instant': 'strips', 'Mira': 'test wands',
     'Withings U-Scan': 'cartridges', 'A1CNow Self Check': 'test kits'
   };
@@ -449,6 +452,10 @@
     "AirPods Pro 2/3": [249, "$249", "", "AirPods Pro 3, US list price"],
     "Apple Watch": [399, "$399", "", "Series 12, 42 mm, US list price"],
     "CardioChek Home": [179, "$179", "+ strips", "Analyzer only; cholesterol test strips extra"],
+    "Mail-in lipid test kit": [49, "$49", "per test", "Everlywell Cholesterol & Lipids Test (US); in the UK, Randox and Welzo kits are £35 and London Medical Laboratory £39"],
+    "CURO L7": [169, "$169", "+ strips", "Starter kit from CuroFit; refill strips extra"],
+    "Roche Accutrend Plus": [235, "$235", "+ strips", "Meter kit from a US medical supplier; cholesterol and triglyceride strips extra; UK about £360"],
+    "Mission Cholesterol Meter": [400, "≈$400", "UK £308", "Not sold in the US; UK price £308; on Jumia Nigeria ₦120,000–₦320,000; test cartridges extra"],
     "Contour Next One": [20, "$20", "", "Meter value pack with 20 strips"],
     "Dexcom G7": [273, "≈$273", "per sensor", "Prescription; average cash price about $545 for two 15-day sensors, varies by pharmacy"],
     "Dexcom Stelo": [50, "$50", "per sensor", "$99 for two 15-day sensors, or $89 a month on subscription"],
@@ -516,6 +523,10 @@
     ["Breathing rate","Oura Ring 5",1,"M","M"],
     ["Breathing rate","WHOOP 5.0 / MG",1,"M","M"],
     ["Cholesterol / lipid panel","CardioChek Home",0,"M","L"],
+    ["Cholesterol / lipid panel","Mail-in lipid test kit",0,"H","L"],
+    ["Cholesterol / lipid panel","CURO L7",0,"M","L"],
+    ["Cholesterol / lipid panel","Roche Accutrend Plus",0,"M","L"],
+    ["Cholesterol / lipid panel","Mission Cholesterol Meter",0,"L","L"],
     ["Continuous / 24-hour blood pressure","Hilo band",1,"M","H"],
     ["Continuous / 24-hour blood pressure","Huawei Watch D3",1,"M","H"],
     ["Continuous glucose","Dexcom G7",1,"H","VH"],
