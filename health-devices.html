@@ -45,7 +45,7 @@
     padding:32px 18px 80px;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{width:min(100%, 760px);margin:0 auto;}
+  .wrap{width:min(100%, 1100px);margin:0 auto;}
   header{margin-bottom:22px;position:relative;text-align:center;}
   .themetoggle{
     position:absolute;top:6px;right:0;width:38px;height:38px;border-radius:50%;padding:0;
@@ -94,11 +94,16 @@
   .kit:empty{display:none;}
   .kit-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
   .kit-head h3,.group h3{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em;}
-  .kitdev{padding:10px 0 12px;border-top:1px solid var(--rowline);}
-  .kitdev-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
-  .kitdev-name{font-size:14px;font-weight:600;min-width:0;}
+  .kitcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:8px;}
+  .kitdev{border:1px solid var(--line);border-radius:10px;background:var(--head);padding:10px 12px 12px;min-width:0;}
+  .kitdev-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:9px;padding-bottom:9px;border-bottom:1px solid var(--line);}
+  .kitdev-title{min-width:0;}
+  .kitdev-name{font-size:14px;font-weight:600;line-height:1.3;}
   .kitdev-name .life{font-weight:400;}
-  .kitdev-n{font-size:12px;color:var(--muted);white-space:nowrap;}
+  .kitdev-n{font-size:12px;color:var(--muted);margin-top:1px;}
+  .kitlist{list-style:none;display:grid;gap:6px;font-size:12.5px;line-height:1.35;}
+  .kitlist li{display:flex;align-items:baseline;gap:7px;}
+  .kitlist .sw{width:8px;height:8px;border-radius:50%;margin:0;flex:none;transform:translateY(-1px);}
   .kitx{
     margin-left:auto;flex:none;width:26px;height:26px;border-radius:50%;cursor:pointer;
     display:flex;align-items:center;justify-content:center;
@@ -122,8 +127,6 @@
   .mchip:hover{border-color:var(--accent);}
   .mchip .sw{width:8px;height:8px;border-radius:50%;margin:0;}
   .mchip.left{border-style:dashed;color:var(--muted);}
-  .mchip.static{cursor:default;}
-  .mchip.static:hover{border-color:var(--line);}
   .done{font-size:12.5px;color:var(--muted);}
 
   .searchrow{display:flex;gap:10px;align-items:center;margin:0 auto 14px;scroll-margin-top:12px;}
@@ -218,7 +221,7 @@
   .f-L{color:var(--f1);background:var(--f1-bg);border-color:var(--f1-line);}
 
   .empty{padding:22px 14px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--rowline);}
-  .basis{font-size:11.5px;color:var(--muted);line-height:1.6;text-align:center;margin-top:12px;}
+  .basis{font-size:11.5px;color:var(--muted);line-height:1.6;text-align:center;margin:12px auto 0;max-width:760px;}
   .basis b{color:var(--ink);font-weight:600;}
   .basis .tick{width:13px;height:13px;vertical-align:-2px;margin-right:2px;}
 
@@ -229,6 +232,8 @@
     header{padding-top:48px;}
     .themetoggle{top:0;}
     .cover{padding:16px 14px 14px;}
+    .kitcols{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
+    .kitdev{padding:9px 10px 11px;}
     .hero{font-size:46px;}
     .listhead{padding-left:4px;padding-right:4px;font-size:12px;}
     .listhead .sortbtn{padding:4px 3px;}
@@ -656,18 +661,20 @@
     // the kit: each device with the metrics it covers, dotted by its own accuracy for each, and a way to take it out
     document.getElementById('kit').innerHTML = kit.size
       ? `<div class="kit-head"><h3>Your kit · ${kit.size} device${kit.size === 1 ? '' : 's'}</h3><button class="linkbtn" type="button" id="clearkit">Clear</button></div>
-        ${[...kit].sort(byText).map(n => {
+        <div class="kitcols">${[...kit].sort(byText).map(n => {
           const d = byDevice.get(n);
           return `<div class="kitdev">
             <div class="kitdev-top">
-              <span class="kitdev-name">${esc(n)}${LIFE[n] ? ` <span class="life">(${LIFE[n]})</span>` : ''}</span>
-              <span class="kitdev-n">${d.metrics.length} metric${d.metrics.length === 1 ? '' : 's'}</span>
+              <div class="kitdev-title">
+                <div class="kitdev-name">${esc(n)}${LIFE[n] ? ` <span class="life">(${LIFE[n]})</span>` : ''}</div>
+                <div class="kitdev-n">${d.metrics.length} metric${d.metrics.length === 1 ? '' : 's'}</div>
+              </div>
               <button class="kitx" type="button" data-remove="${esc(n)}" aria-label="Remove ${esc(n)} from your kit" title="Remove from your kit">${ICON_X}</button>
             </div>
-            <div class="chips">${d.metrics.map(m =>
-              `<span class="mchip static"><i class="sw sw-${m.acc}" aria-hidden="true"></i>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy</span></span>`).join('')}</div>
+            <ul class="kitlist">${d.metrics.map(m =>
+              `<li><i class="sw sw-${m.acc}" aria-hidden="true"></i><span>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy</span></span></li>`).join('')}</ul>
           </div>`;
-        }).join('')}`
+        }).join('')}</div>`
       : '';
 
     // what's left; each one leads to the devices that measure it
