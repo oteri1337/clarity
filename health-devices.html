@@ -65,7 +65,8 @@
   .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 
   /* ---- coverage: what your kit covers ---- */
-  .cover{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 18px 16px;margin-bottom:18px;}
+  .layout{display:grid;gap:18px;}
+  .cover{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 18px 16px;}
   .cover-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
   .hero{font-size:52px;font-weight:600;line-height:.9;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;}
   .hero-of{font-size:22px;color:var(--muted);font-weight:500;letter-spacing:0;margin-left:3px;}
@@ -225,6 +226,15 @@
   .basis b{color:var(--ink);font-weight:600;}
   .basis .tick{width:13px;height:13px;vertical-align:-2px;margin-right:2px;}
 
+  /* large screens: the device list in a narrower column on the left, your coverage in a wider one on the right,
+     staying in view while you scroll the list */
+  @media (min-width:1100px){
+    .layout{grid-template-columns:minmax(400px,2fr) minmax(0,3fr);grid-template-areas:"side cover";align-items:start;gap:20px;}
+    .side{grid-area:side;min-width:0;}
+    .cover{grid-area:cover;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;}
+    :root{--cols:minmax(0,1fr) 72px 86px 84px;}
+  }
+
   @media (max-width:640px){
     body{padding-left:10px;padding-right:10px;}
     :root{--cols:minmax(0,1fr) 50px 50px 76px;}
@@ -318,6 +328,7 @@
     </button>
   </header>
 
+  <div class="layout">
   <section class="cover" aria-labelledby="cov-title">
     <div class="cover-top">
       <div class="hero"><span id="cov-n">0</span><span class="hero-of">/ <span id="cov-total">38</span></span></div>
@@ -342,6 +353,7 @@
     <div class="groups" id="groups"></div>
   </section>
 
+  <div class="side">
   <div class="searchrow" id="searchrow">
     <input class="search" id="search" type="search" placeholder="Search devices or metrics" aria-label="Search devices or metrics" autocomplete="off">
     <span class="count" id="count"></span>
@@ -364,6 +376,8 @@
     Ratings are a judgment from published validation evidence, reviewed in November 2026 (WHOOP in December 2026). Some features depend on the country: Apple Watch's ECG, irregular rhythm, AFib history, hypertension and sleep apnea features aren't offered in Nigeria, and neither are WHOOP's ECG and irregular rhythm notifications (the notifications aren't offered in the US either).<br>
     WHOOP's ECG, irregular rhythm notifications and blood pressure estimates need the WHOOP MG band on the Life membership, and the blood pressure estimates must first be calibrated with a cuff.<br>
     Huawei Watch D3 isn't sold in the US, and its ECG and arrhythmia features depend on the country.</p>
+  </div>
+  </div>
 </div>
 
 <script>
