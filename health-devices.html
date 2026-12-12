@@ -30,7 +30,7 @@
     --c-lo:#b5332a;--c-lo-ink:#ffffff;
     --c-none:#ebe7e0;--c-none-ink:#22201d;
     /* device list columns: device, metric count, wearable, kit */
-    --cols:minmax(0,1fr) 84px 84px 96px;
+    --cols:minmax(0,1fr) 84px 84px 92px 96px;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   body{
@@ -40,7 +40,7 @@
     padding:32px 18px 80px;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{width:min(100%, 1400px);margin:0 auto;}
+  .wrap{width:100%;} /* no width cap: the page uses the whole screen, ultrawide included */
   header{margin-bottom:22px;position:relative;text-align:center;}
   .themetoggle{
     position:absolute;top:6px;right:0;width:38px;height:38px;border-radius:50%;padding:0;
@@ -90,6 +90,13 @@
   .kit:empty{display:none;}
   .kit-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:2px;}
   .kit-head .linkbtn{margin-left:auto;}
+  .kit-actions{margin-left:auto;display:inline-flex;align-items:center;gap:10px;}
+  .kit-actions .linkbtn{margin-left:0;}
+  .kitsort{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:11.5px;}
+  .kitsort button{background:none;border:0;padding:3px 10px;font:inherit;color:var(--muted);cursor:pointer;white-space:nowrap;}
+  .kitsort button + button{border-left:1px solid var(--line);}
+  .kitsort button[aria-pressed="true"]{background:var(--head);color:var(--ink);font-weight:600;}
+  .kitsort button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
   .kit-key{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
   .ring{width:22px;height:12px;border:1.5px solid var(--accent);border-radius:999px;flex:none;}
   .kit-head h3,.group h3{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em;}
@@ -100,6 +107,7 @@
   .kitdev-name{font-size:14px;font-weight:600;line-height:1.3;}
   .kitdev-name .life{font-weight:400;}
   .kitdev-n{font-size:12px;color:var(--muted);margin-top:1px;}
+  .kitdev-n .kp{color:var(--ink);}
   .kitlist{list-style:none;display:grid;gap:2px;font-size:12.5px;line-height:1.35;}
   /* every item has room for a ring, so circled ones don't shift the rest */
   .kitlist li{display:flex;align-items:flex-start;gap:6px;justify-self:start;max-width:calc(100% + 16px);
@@ -179,6 +187,10 @@
   .devname{font-size:14px;min-width:0;}
   .life{color:var(--muted);font-weight:400;white-space:nowrap;}
   .n{text-align:center;font-size:14px;font-variant-numeric:tabular-nums;}
+  .price{text-align:center;line-height:1.2;font-variant-numeric:tabular-nums;}
+  .price .amt{font-size:13.5px;white-space:nowrap;}
+  .price .pre{font-size:10.5px;color:var(--muted);}
+  .price .per{display:block;font-size:10.5px;color:var(--muted);margin-top:1px;}
   .wear,.addcell{display:flex;justify-content:center;}
   .tick{width:17px;height:17px;color:var(--hi);}
 
@@ -204,16 +216,22 @@
 
   /* large screens: the device list in a narrower column on the left, your coverage in a wider one on the right,
      staying in view while you scroll the list */
-  @media (min-width:1100px){
-    .layout{grid-template-columns:minmax(400px,2fr) minmax(0,3fr);grid-template-areas:"side cover";align-items:start;gap:20px;}
+  @media (min-width:1200px){
+    .layout{grid-template-columns:minmax(460px,2fr) minmax(0,3fr);grid-template-areas:"side cover";align-items:start;gap:20px;}
+    .listhead .long{display:none;}
+    .listhead .short{display:inline;}
     .side{grid-area:side;min-width:0;}
     .cover{grid-area:cover;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;}
-    :root{--cols:minmax(0,1fr) 72px 86px 84px;}
+    :root{--cols:minmax(0,1fr) 58px 56px 70px 80px;}
+  }
+  /* ultrawide: the list stays a readable width and your coverage takes the rest */
+  @media (min-width:1800px){
+    .layout{grid-template-columns:640px minmax(0,1fr);}
   }
 
   @media (max-width:640px){
     body{padding-left:10px;padding-right:10px;}
-    :root{--cols:minmax(0,1fr) 50px 50px 76px;}
+    :root{--cols:minmax(0,1fr) 46px 46px 58px 66px;}
     /* the title is longer than the buttons leave room for, so they sit above it */
     header{padding-top:48px;}
     .themetoggle{top:0;}
@@ -329,12 +347,13 @@
       <div><button class="sortbtn" type="button" data-k="device">Device<span class="arrow"></span></button></div>
       <div class="c"><button class="sortbtn" type="button" data-k="n"><span class="long">Metrics</span><span class="short">Count</span><span class="arrow"></span></button></div>
       <div class="c"><button class="sortbtn" type="button" data-k="worn"><span class="long">Wearable</span><span class="short">Worn</span><span class="arrow"></span></button></div>
+      <div class="c"><button class="sortbtn" type="button" data-k="price">Price<span class="arrow"></span></button></div>
       <div class="c"><button class="addall" id="addall" type="button"></button></div>
     </div>
     <div id="devs"></div>
     <div class="empty" id="empty" hidden></div>
   </div>
-  <p class="basis">Add devices to your kit and the bar at the top shows which metrics they cover, at the best accuracy any of them reaches; your kit is saved in this browser. Each device in your kit lists the metrics it covers, with icons for its accuracy and frequency on each; click a metric under Still to cover to see the devices that measure it. Search for a metric to list the devices that measure it. Click a heading to sort by it; click again to reverse; devices in your kit stay pinned at the top.<br>
+  <p class="basis">Add devices to your kit and the bar at the top shows which metrics they cover, at the best accuracy any of them reaches; your kit is saved in this browser. Each device in your kit lists the metrics it covers, with icons for its accuracy and frequency on each; click a metric under Still to cover to see the devices that measure it. Search for a metric to list the devices that measure it. Your kit can be ordered by when you added each device or by price. Click a heading to sort by it; click again to reverse; devices in your kit stay pinned at the top.<br>
     <b><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Wearable</b> worn on the body · <b>(15 days)</b> how long one sensor, implant or test lasts before it has to be replaced; devices that use single-use strips or cartridges, such as glucose meters, aren't marked, since the device itself keeps working<br>
     <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="6" r="2.1" fill="currentColor"/></svg>Accuracy</b>, against the clinic method for that metric: <b>High</b> medical-grade, close to the clinic method · <b>Medium</b> validated but less precise or complete, or an alert that can miss cases · <b>Low</b> a wellness estimate with little validation<br>
     <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 3.3V6l1.9 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Frequency</b>, shown for wearables only, is how often new data arrives in normal use: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less.<br>
@@ -342,7 +361,8 @@
     Ratings are a judgment from published validation evidence, reviewed in November 2026 (WHOOP in December 2026). Some features depend on the country: Apple Watch's ECG, irregular rhythm, AFib history, hypertension and sleep apnea features aren't offered in Nigeria, and neither are WHOOP's ECG and irregular rhythm notifications (the notifications aren't offered in the US either).<br>
     WHOOP's ECG, irregular rhythm notifications and blood pressure estimates need the WHOOP MG band on the Life membership, and the blood pressure estimates must first be calibrated with a cuff.<br>
     Huawei Watch D3 isn't sold in the US, and its ECG and arrhythmia features depend on the country.<br>
-    Withings BPM Core's stethoscope records heart sounds only, not lung sounds, to check for valve disease; its ECG, AFib and valve-disease features depend on the country.</p>
+    Withings BPM Core's stethoscope records heart sounds only, not lung sounds, to check for valve disease; its ECG, AFib and valve-disease features depend on the country.<br>
+    <b>Prices</b> are US prices in US dollars, checked in December 2026 and rounded to the nearest dollar; hover a price for details. For sensors and test kits the price is for one sensor or one kit, and a line under the price shows a required subscription or refills. ≈ marks a price converted from pounds or euros (devices not sold in the US), or a prescription cash price that varies by pharmacy. Prices in Nigeria and the UK differ, and sales are common.</p>
   </div>
   </div>
 </div>
@@ -362,6 +382,49 @@
     'Abbott Libre Duo': '10–15 days',
     'Eversense 365': '1 year',
     'A1CNow Self Check': '4 tests'
+  };
+  // price in US dollars, rounded: [value to sort by, or null if there's no price; price shown; line under it; details]
+  // US list prices, December 2026. Sensors and test kits: one sensor or kit. ≈ = converted from a UK or EU price,
+  // or a cash price that varies by pharmacy.
+  const PRICE = {
+    "A1CNow Self Check": [60, "$60", "4-test kit", "About $60 for a kit of 4 tests; varies by store"],
+    "Abbott Libre Duo": [null, "—", "not priced", "No price announced yet; US launch due December 2026"],
+    "Abbott Lingo": [54, "$54", "per sensor", "$54 for one 14-day sensor, or 2 for $89"],
+    "Accu-Chek Instant": [24, "≈$24", "UK £18.50", "UK price £18.50 for the meter; strips extra"],
+    "AirPods Pro 2/3": [249, "$249", "", "AirPods Pro 3, US list price"],
+    "Apple Watch": [399, "$399", "", "Series 12, 42 mm, US list price"],
+    "CardioChek Home": [179, "$179", "+ strips", "Analyzer only; cholesterol test strips extra"],
+    "Contour Next One": [20, "$20", "", "Meter value pack with 20 strips"],
+    "Dexcom G7": [273, "≈$273", "per sensor", "Prescription; average cash price about $545 for two 15-day sensors, varies by pharmacy"],
+    "Dexcom Stelo": [50, "$50", "per sensor", "$99 for two 15-day sensors, or $89 a month on subscription"],
+    "Digital oral thermometer": [10, "≈$10", "", "Typical price for a basic digital thermometer"],
+    "Eversense 365": [null, "—", "via insurance", "Prescription implant; no public cash price, priced through insurance"],
+    "FreeStyle Libre": [120, "≈$120", "per sensor", "Prescription; average cash price about $240 for two Libre 3 Plus sensors, varies by pharmacy"],
+    "Galaxy Watch 9": [380, "$380", "", "40 mm Bluetooth, US list price $379.99"],
+    "Garmin Venu 4": [550, "$550", "", "US list price $549.99; often on sale at $499.99"],
+    "Hilo band": [90, "$90", "+ $150/yr plan", "US Hilo Core: $89.99 for the band and cuff, then $149.99 a year; the plan is required"],
+    "Huawei Watch D3": [520, "≈$520", "UK £400", "Not sold in the US; UK price £399.99"],
+    "InBody H30": [379, "$379", "", "US list price"],
+    "Inito": [149, "$149", "+ strips", "Starter kit with reader and 15 strips; often on sale"],
+    "iPhone": [699, "from $699", "", "Cheapest new iPhone (iPhone 17e) at Apple US"],
+    "KardiaMobile 6L": [149, "$149", "", "US price; optional KardiaCare plan extra"],
+    "Keto-Mojo GK+": [50, "$50", "+ strips", "Basic starter kit with 10 glucose and 10 ketone strips"],
+    "Masimo MightySat Medical": [300, "$300", "", "US list price $299.99"],
+    "Mira": [139, "from $139", "+ wands", "Basic kit: analyzer and 10 test wands"],
+    "NuvoAir Air Next": [185, "≈$185", "EU €169", "EU launch price €169; in the US mostly supplied through care programs"],
+    "Omron upper-arm cuff": [37, "from $37", "", "Omron 3 Series upper-arm cuff; higher models up to about $120"],
+    "Oura Ring 5": [399, "$399", "+ $70/yr plan", "Ring $399, plus membership at $5.99 a month or $69.99 a year"],
+    "Polar H10": [100, "$100", "", "US price $99.95"],
+    "WHOOP 5.0 / MG": [199, "from $199", "per year", "Membership with the band included: One $199, Peak $239, Life $359 a year (Life brings the MG band for ECG and blood pressure)"],
+    "Withings BeamO": [250, "$250", "", "US list price $249.95"],
+    "Withings Body Smart": [130, "$130", "", "US list price $129.95"],
+    "Withings BodyFit": [280, "$280", "", "US list price $279.95"],
+    "Withings BodyScan 2": [600, "$600", "", "US list price $599.95"],
+    "Withings BPM Connect": [130, "$130", "", "US list price $129.95"],
+    "Withings BPM Core": [250, "$250", "", "List price $249.95"],
+    "Withings BPM Vision": [180, "$180", "", "US list price $179.95"],
+    "Withings Sleep Analyzer": [200, "$200", "", "US list price $199.95 (sold as Withings Sleep in the US)"],
+    "Withings U-Scan": [380, "$380", "+ $100 refills", "Reader with one cartridge (about 22 tests); refill cartridges $99.95"]
   };
 
   // [metric, device, worn on the body (1) or not (0), accuracy, frequency]
@@ -514,6 +577,8 @@
   const devices = [...byDevice.values()];
   const metrics = [...byMetric.keys()].sort(byText);
   // inside a device: most accurate first, then A→Z
+  devices.forEach(d => { d.p = PRICE[d.device]; d.price = d.p[0]; });
+  const priceHTML = p => `${p[1].startsWith('from ') ? `<span class="pre">from</span> ${esc(p[1].slice(5))}` : esc(p[1])}`;
   devices.forEach(d => d.metrics.sort((a, b) => ACC_RANK[a.acc] - ACC_RANK[b.acc] || byText(a.metric, b.metric)));
 
   document.getElementById('ndev').textContent = devices.length;
@@ -524,6 +589,14 @@
   const kit = new Set();
   try{ (JSON.parse(localStorage.getItem(KIT_KEY)) || []).forEach(n => { if(byDevice.has(n)) kit.add(n); }); }catch(e){}
   const saveKit = () => { try{ localStorage.setItem(KIT_KEY, JSON.stringify([...kit])); }catch(e){} };
+  // the kit's order: when each device was added, or by price (cheapest first, click again to reverse)
+  const KIT_SORT_KEY = 'health-devices-kit-sort';
+  let kitSort = {k: 'added', d: 1};
+  try{
+    const saved = JSON.parse(localStorage.getItem(KIT_SORT_KEY));
+    if(saved && (saved.k === 'added' || saved.k === 'price') && (saved.d === 1 || saved.d === -1)) kitSort = saved;
+  }catch(e){}
+  const saveKitSort = () => { try{ localStorage.setItem(KIT_SORT_KEY, JSON.stringify(kitSort)); }catch(e){} };
 
   // ---------- the device list: each row is built once; sorting and search only move and hide rows ----------
   const devs = document.getElementById('devs');
@@ -534,6 +607,7 @@
         <span class="devname">${esc(d.device)}${LIFE[d.device] ? ` <span class="life">(${LIFE[d.device]})</span>` : ''}</span>
         <span class="n">${d.metrics.length}<span class="vh"> metrics</span></span>
         <span class="wear">${d.worn ? tick : '<span class="vh">Not wearable</span>'}</span>
+        <span class="price" title="${esc(d.p[3])}"><span class="amt">${priceHTML(d.p)}</span>${d.p[2] ? `<span class="per">${esc(d.p[2])}</span>` : ''}</span>
         <span class="addcell"><button class="add" type="button" aria-pressed="false" aria-label="Add ${esc(d.device)} to your kit"></button></span>
       </div>`;
     el.dataset.i = i;
@@ -546,7 +620,8 @@
   const SORTS = {
     device: {first: 1, main: (a, b) => byText(a.device, b.device), tie: () => 0},
     n: {first: -1, main: (a, b) => a.metrics.length - b.metrics.length, tie: (a, b) => byText(a.device, b.device)},
-    worn: {first: -1, main: (a, b) => a.worn - b.worn, tie: (a, b) => b.metrics.length - a.metrics.length || byText(a.device, b.device)}
+    worn: {first: -1, main: (a, b) => a.worn - b.worn, tie: (a, b) => b.metrics.length - a.metrics.length || byText(a.device, b.device)},
+    price: {first: 1, main: (a, b) => a.price - b.price, tie: (a, b) => byText(a.device, b.device)}
   };
   // the list's sort is remembered in this browser; A→Z by device until one is chosen
   const SORT_KEY = 'health-devices-sort';
@@ -570,6 +645,11 @@
       const pa = kit.has(a.device), pb = kit.has(b.device);
       if(pa !== pb) return pb - pa;
       if(pa) return added.indexOf(a.device) - added.indexOf(b.device); // added devices: pinned, in the order they were added
+      if(sortKey === 'price'){ // devices with no price go last, whichever way the prices run
+        const na = a.price === null, nb = b.price === null;
+        if(na !== nb) return na - nb;
+        if(na) return byText(a.device, b.device);
+      }
       return sortDir * s.main(a, b) || s.tie(a, b);
     }).forEach(d => {
       // a search finds a device by its name or by any metric it measures
@@ -595,6 +675,17 @@
   const segs = Object.fromEntries([...segbar.children].map(el => [el.dataset.k, el]));
   const GROUPS = [['H', 'High accuracy'], ['M', 'Medium accuracy'], ['L', 'Low accuracy'], ['N', 'Still to cover']];
   const KEY_OF_RANK = ['H', 'M', 'L'];
+
+  function kitOrder(){
+    const added = [...kit];
+    if(kitSort.k === 'added') return added;
+    const pr = n => byDevice.get(n).price;
+    return added.slice().sort((a, b) => {
+      const na = pr(a) === null, nb = pr(b) === null;
+      if(na !== nb) return na - nb; // no price: last
+      return (na ? 0 : kitSort.d * (pr(a) - pr(b))) || added.indexOf(a) - added.indexOf(b);
+    });
+  }
 
   function renderCoverage(){
     const lists = {H: [], M: [], L: [], N: []};
@@ -634,14 +725,14 @@
     kit.forEach(n => byDevice.get(n).metrics.forEach(m => inKit.set(m.metric, (inKit.get(m.metric) || 0) + 1)));
     const solo = m => kit.size > 1 && inKit.get(m) === 1;
     document.getElementById('kit').innerHTML = kit.size
-      ? `<div class="kit-head"><h3>Your kit · ${kit.size} device${kit.size === 1 ? '' : 's'}</h3><span class="kit-key">${accIcon('H')}accuracy</span><span class="kit-key">${freqIcon('H')}frequency</span>${kit.size > 1 ? '<span class="kit-key"><span class="ring" aria-hidden="true"></span>only this device covers it</span>' : ''}<button class="linkbtn" type="button" id="clearkit">Clear</button></div>
-        <div class="kitcols">${[...kit].map(n => { // in the order they were added
+      ? `<div class="kit-head"><h3>Your kit · ${kit.size} device${kit.size === 1 ? '' : 's'}</h3><span class="kit-key">${accIcon('H')}accuracy</span><span class="kit-key">${freqIcon('H')}frequency</span>${kit.size > 1 ? `<span class="kit-key"><span class="ring" aria-hidden="true"></span>only this device covers it</span><span class="kit-actions"><span class="kitsort" role="group" aria-label="Order your kit by"><button type="button" data-ks="added" aria-pressed="${kitSort.k === 'added'}">Added</button><button type="button" data-ks="price" aria-pressed="${kitSort.k === 'price'}">Price${kitSort.k === 'price' ? (kitSort.d === 1 ? ' ▲' : ' ▼') : ''}</button></span>` : '<span class="kit-actions">'}<button class="linkbtn" type="button" id="clearkit">Clear</button></span></div>
+        <div class="kitcols">${kitOrder().map(n => {
           const d = byDevice.get(n);
           return `<div class="kitdev">
             <div class="kitdev-top">
               <div class="kitdev-title">
                 <div class="kitdev-name">${esc(n)}${LIFE[n] ? ` <span class="life">(${LIFE[n]})</span>` : ''}</div>
-                <div class="kitdev-n">${d.metrics.length} metric${d.metrics.length === 1 ? '' : 's'}</div>
+                <div class="kitdev-n">${d.metrics.length} metric${d.metrics.length === 1 ? '' : 's'} · ${d.price === null ? `<span title="${esc(d.p[3])}">${esc(d.p[2])}</span>` : `<span class="kp" title="${esc(d.p[3])}">${priceHTML(d.p)}</span>${d.p[2] ? ` ${esc(d.p[2])}` : ''}`}</div>
               </div>
               <button class="kitx" type="button" data-remove="${esc(n)}" aria-label="Remove ${esc(n)} from your kit" title="Remove from your kit">${ICON_X}</button>
             </div>
@@ -701,7 +792,17 @@
   });
   document.getElementById('kit').addEventListener('click', e => {
     const chip = e.target.closest('[data-remove]');
-    if(chip) setKit(chip.dataset.remove, false);
+    const ks = e.target.closest('[data-ks]');
+    if(ks){
+      if(ks.dataset.ks === 'price' && kitSort.k === 'price') kitSort.d = -kitSort.d;
+      else kitSort = {k: ks.dataset.ks, d: 1};
+      saveKitSort();
+      const k = ks.dataset.ks;
+      renderCoverage();
+      const again = document.querySelector(`#kit [data-ks="${k}"]`); // the kit was redrawn; keep keyboard focus on the button
+      if(again) again.focus();
+    }
+    else if(chip) setKit(chip.dataset.remove, false);
     else if(e.target.closest('#clearkit')){ kit.clear(); saveKit(); renderKitButtons(); renderCoverage(); renderList(); }
   });
   document.getElementById('groups').addEventListener('click', e => {
