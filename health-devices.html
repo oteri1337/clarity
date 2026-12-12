@@ -45,7 +45,7 @@
     padding:32px 18px 80px;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{width:min(100%, 1100px);margin:0 auto;}
+  .wrap{width:min(100%, 1400px);margin:0 auto;}
   header{margin-bottom:22px;position:relative;text-align:center;}
   .themetoggle{
     position:absolute;top:6px;right:0;width:38px;height:38px;border-radius:50%;padding:0;
@@ -661,7 +661,7 @@
     // the kit: each device with the metrics it covers, dotted by its own accuracy for each, and a way to take it out
     document.getElementById('kit').innerHTML = kit.size
       ? `<div class="kit-head"><h3>Your kit · ${kit.size} device${kit.size === 1 ? '' : 's'}</h3><button class="linkbtn" type="button" id="clearkit">Clear</button></div>
-        <div class="kitcols">${[...kit].sort(byText).map(n => {
+        <div class="kitcols">${[...kit].map(n => { // in the order they were added
           const d = byDevice.get(n);
           return `<div class="kitdev">
             <div class="kitdev-top">
