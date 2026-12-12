@@ -603,7 +603,13 @@
     worn: {first: -1, main: (a, b) => a.worn - b.worn, tie: (a, b) => b.metrics.length - a.metrics.length || byText(a.device, b.device)},
     kit: {first: -1, main: (a, b) => kit.has(a.device) - kit.has(b.device), tie: (a, b) => b.metrics.length - a.metrics.length || byText(a.device, b.device)}
   };
+  // the list's sort is remembered in this browser; A→Z by device until one is chosen
+  const SORT_KEY = 'health-devices-sort';
   let sortKey = 'device', sortDir = 1, query = '';
+  try{
+    const saved = JSON.parse(localStorage.getItem(SORT_KEY));
+    if(saved && SORTS[saved.k] && (saved.d === 1 || saved.d === -1)){ sortKey = saved.k; sortDir = saved.d; }
+  }catch(e){}
 
   const count = document.getElementById('count');
   const empty = document.getElementById('empty');
@@ -750,6 +756,7 @@
   buttons.forEach(b => b.addEventListener('click', () => {
     if(b.dataset.k === sortKey) sortDir = -sortDir;
     else { sortKey = b.dataset.k; sortDir = SORTS[sortKey].first; }
+    try{ localStorage.setItem(SORT_KEY, JSON.stringify({k: sortKey, d: sortDir})); }catch(e){}
     renderList();
   }));
   search.addEventListener('input', () => { query = search.value; renderList(); });
