@@ -120,6 +120,12 @@
   .kitdev-name .life{font-weight:400;}
   .kitdev-n{font-size:12px;color:var(--muted);margin-top:1px;}
   .kitdev-n .kp{color:var(--ink);}
+  /* a price left out of the total: struck through, with a button to put it back */
+  .kitdev-n .ex,.kitdev-n .ex .kp{color:var(--muted);text-decoration:line-through;}
+  .exbtn{background:none;border:1px solid var(--line);border-radius:999px;font:inherit;font-size:11px;line-height:16px;padding:0 7px;margin-left:4px;color:var(--muted);cursor:pointer;vertical-align:1px;white-space:nowrap;}
+  .exbtn:hover{border-color:var(--accent);color:var(--accent);}
+  .exbtn[aria-pressed="true"]{border-color:var(--accent-dim);color:var(--accent);}
+  .exbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
   .kitlist{list-style:none;display:grid;gap:2px;font-size:12.5px;line-height:1.35;}
   /* every item has room for a ring, so circled ones don't shift the rest */
   .kitlist li{justify-self:start;max-width:calc(100% + 16px);
@@ -379,7 +385,7 @@
     <div id="devs"></div>
     <div class="empty" id="empty" hidden></div>
   </div>
-  <p class="basis">Add devices to your kit and the bar at the top shows which metrics they cover, at the best accuracy any of them reaches; your kit is saved in this browser. Each device in your kit lists the metrics it covers, with icons for its accuracy and frequency on each; hover over or click one of those metrics to highlight every device in your kit that measures it (click again or press Esc to clear); click a metric under Still to cover to see the devices that measure it. Search for a metric to list the devices that measure it. Your kit shows its total at US prices, lists devices you wear or carry (wearables and the iPhone) above the ones kept at home, and can be ordered by when you added each device or by price. Click a heading to sort by it; click again to reverse; devices in your kit stay pinned at the top.<br>
+  <p class="basis">Add devices to your kit and the bar at the top shows which metrics they cover, at the best accuracy any of them reaches; your kit is saved in this browser. Each device in your kit lists the metrics it covers, with icons for its accuracy and frequency on each; hover over or click one of those metrics to highlight every device in your kit that measures it (click again or press Esc to clear); click a metric under Still to cover to see the devices that measure it. Search for a metric to list the devices that measure it. Your kit shows its total at US prices (press Exclude on a device you already own to leave its price out), lists devices you wear or carry (wearables and the iPhone) above the ones kept at home, and can be ordered by when you added each device or by price. Click a heading to sort by it; click again to reverse; devices in your kit stay pinned at the top.<br>
     <b><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Wearable</b> worn on the body · <b>(15 days)</b> how long one sensor, implant or test lasts before it has to be replaced; devices that use single-use strips or cartridges, such as glucose meters, aren't marked, since the device itself keeps working<br>
     <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="6" r="2.1" fill="currentColor"/></svg>Accuracy</b>, against the clinic method for that metric: <b>High</b> medical-grade, close to the clinic method · <b>Medium</b> validated but less precise or complete, or an alert that can miss cases · <b>Low</b> a wellness estimate with little validation<br>
     <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 3.3V6l1.9 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Frequency</b> is how often new data arrives in normal use; devices that aren't worn are all rated low: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less.<br>
@@ -627,6 +633,11 @@
   const kit = new Set();
   try{ (JSON.parse(localStorage.getItem(KIT_KEY)) || []).forEach(n => { if(byDevice.has(n)) kit.add(n); }); }catch(e){}
   const saveKit = () => { try{ localStorage.setItem(KIT_KEY, JSON.stringify([...kit])); }catch(e){} };
+  // devices in the kit whose price you've left out of the total (one you already own, say)
+  const EXCL_KEY = 'health-devices-excluded';
+  const excluded = new Set();
+  try{ (JSON.parse(localStorage.getItem(EXCL_KEY)) || []).forEach(n => { if(kit.has(n)) excluded.add(n); }); }catch(e){}
+  const saveExcl = () => { try{ localStorage.setItem(EXCL_KEY, JSON.stringify([...excluded])); }catch(e){} };
   // the kit's order: when each device was added, or by price (cheapest first, click again to reverse)
   const KIT_SORT_KEY = 'health-devices-kit-sort';
   let kitSort = {k: 'added', d: 1};
@@ -730,8 +741,9 @@
   // the sum of the prices shown; ≈ if any of them is converted or varies, "from" if any is a starting price
   function sumPrices(names){
     const ds = names.map(n => byDevice.get(n)).filter(d => d.price !== null);
-    const total = ds.reduce((t, d) => t + d.price, 0);
-    const pre = ds.some(d => d.p[1].startsWith('≈')) ? '≈' : ds.some(d => d.p[1].startsWith('from ')) ? 'from' : '';
+    const inc = ds.filter(d => !excluded.has(d.device)); // prices you've left out don't count
+    const total = inc.reduce((t, d) => t + d.price, 0);
+    const pre = inc.some(d => d.p[1].startsWith('≈')) ? '≈' : inc.some(d => d.p[1].startsWith('from ')) ? 'from' : '';
     return {total, pre, priced: ds.length};
   }
   const money = n => `$${n.toLocaleString('en-US')}`;
@@ -747,8 +759,10 @@
     const refills = REFILL_ORDER.filter(r => names.some(n => REFILL[n] === r));
     const left = [plans.join(', '), refills.length ? `more ${andList(refills)}` : ''].filter(Boolean);
     const unpriced = names.filter(n => byDevice.get(n).price === null);
+    const out = names.filter(n => excluded.has(n));
     document.getElementById('cost-sub').textContent = [
       'US prices, one of each.',
+      out.length ? `Left out by you: ${andList(out)}.` : '',
       left.length ? `Not counted: ${left.join('; ')}.` : '',
       unpriced.length ? `${andList(unpriced)} ${unpriced.length === 1 ? 'has' : 'have'} no price yet.` : ''
     ].filter(Boolean).join(' ');
@@ -760,7 +774,9 @@
             <div class="kitdev-top">
               <div class="kitdev-title">
                 <div class="kitdev-name">${esc(n)}${LIFE[n] ? ` <span class="life">(${LIFE[n]})</span>` : ''}</div>
-                <div class="kitdev-n">${d.metrics.length} metric${d.metrics.length === 1 ? '' : 's'} · ${d.price === null ? `<span title="${esc(d.p[3])}">${esc(d.p[2])}</span>` : `<span class="kp" title="${esc(d.p[3])}">${priceHTML(d.p)}</span>${d.p[2] ? ` ${esc(d.p[2])}` : ''}`}</div>
+                <div class="kitdev-n">${d.metrics.length} metric${d.metrics.length === 1 ? '' : 's'} · ${d.price === null
+                  ? `<span title="${esc(d.p[3])}">${esc(d.p[2])}</span>`
+                  : `<span class="${excluded.has(n) ? 'ex' : ''}"><span class="kp" title="${esc(d.p[3])}">${priceHTML(d.p)}</span>${d.p[2] ? ` ${esc(d.p[2])}` : ''}</span><button class="exbtn" type="button" data-exclude="${esc(n)}" aria-pressed="${excluded.has(n)}" aria-label="Leave ${esc(n)}'s price out of the total" title="${excluded.has(n) ? 'Put this price back in the total' : 'Leave this price out of the total, for a device you already own'}">${excluded.has(n) ? 'Excluded' : 'Exclude'}</button>`}</div>
               </div>
               <button class="kitx" type="button" data-remove="${esc(n)}" aria-label="Remove ${esc(n)} from your kit" title="Remove from your kit">${ICON_X}</button>
             </div>
@@ -865,7 +881,7 @@
   }
 
   function setKit(name, on){
-    if(on) kit.add(name); else kit.delete(name);
+    if(on) kit.add(name); else { kit.delete(name); if(excluded.delete(name)) saveExcl(); }
     saveKit();
     renderKitButtons();
     renderCoverage();
@@ -881,7 +897,7 @@
   });
   // add every device (the ones not in yet go in list order), or, once all are in, take them all out
   addAll.addEventListener('click', () => {
-    if(kit.size === devices.length) kit.clear();
+    if(kit.size === devices.length){ kit.clear(); excluded.clear(); saveExcl(); }
     else [...devs.children].forEach(el => kit.add(devices[el.dataset.i].device));
     saveKit();
     renderKitButtons();
@@ -907,6 +923,17 @@
         : 'Highlight cleared.';
       return;
     }
+    const exb = e.target.closest('[data-exclude]');
+    if(exb){
+      const n = exb.dataset.exclude;
+      if(!excluded.delete(n)) excluded.add(n);
+      saveExcl();
+      renderCoverage();
+      const again = [...kitBox.querySelectorAll('[data-exclude]')].find(b => b.dataset.exclude === n); // redrawn; keep focus
+      if(again) again.focus();
+      document.getElementById('kit-live').textContent = `${n} ${excluded.has(n) ? 'left out of' : 'back in'} the total.`;
+      return;
+    }
     const chip = e.target.closest('[data-remove]');
     const ks = e.target.closest('[data-ks]');
     if(ks){
@@ -919,7 +946,7 @@
       if(again) again.focus();
     }
     else if(chip) setKit(chip.dataset.remove, false);
-    else if(e.target.closest('#clearkit')){ kit.clear(); saveKit(); renderKitButtons(); renderCoverage(); renderList(); }
+    else if(e.target.closest('#clearkit')){ kit.clear(); excluded.clear(); saveExcl(); saveKit(); renderKitButtons(); renderCoverage(); renderList(); }
   });
   document.getElementById('groups').addEventListener('click', e => {
     const chip = e.target.closest('[data-metric]');
