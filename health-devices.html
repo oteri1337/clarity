@@ -122,8 +122,15 @@
   .kitdev-n .kp{color:var(--ink);}
   .kitlist{list-style:none;display:grid;gap:2px;font-size:12.5px;line-height:1.35;}
   /* every item has room for a ring, so circled ones don't shift the rest */
-  .kitlist li{display:flex;align-items:flex-start;gap:6px;justify-self:start;max-width:calc(100% + 16px);
-    margin:0 -8px;padding:2px 8px;border:1.5px solid transparent;border-radius:12px;}
+  .kitlist li{justify-self:start;max-width:calc(100% + 16px);
+    margin:0 -8px;padding:2px 8px;border:1.5px solid transparent;border-radius:12px;transition:background-color .15s;}
+  .km{display:flex;align-items:flex-start;gap:6px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;}
+  .km:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px;}
+  /* hover or click a metric: every device in the kit that measures it stands out, the rest fade */
+  .kitdev{transition:opacity .15s,border-color .15s,box-shadow .15s;}
+  .kit.hl .kitdev:not(.match){opacity:.35;}
+  .kit.hl .kitdev.match{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+  .kitlist li.on{background:var(--hit);}
   .kitlist li.solo{border-color:var(--accent);}
   .kitlist .ic{margin-top:2.5px;}
   .kitlist .ic + .ic{margin-left:-2px;}
@@ -350,6 +357,7 @@
       <span><i class="sw sw-L"></i>Low accuracy</span>
       <span><i class="sw sw-N"></i>Not covered</span>
     </div>
+    <p class="vh" id="kit-live" aria-live="polite"></p>
     <div class="kit" id="kit"></div>
     <div class="groups" id="groups"></div>
   </section>
@@ -371,7 +379,7 @@
     <div id="devs"></div>
     <div class="empty" id="empty" hidden></div>
   </div>
-  <p class="basis">Add devices to your kit and the bar at the top shows which metrics they cover, at the best accuracy any of them reaches; your kit is saved in this browser. Each device in your kit lists the metrics it covers, with icons for its accuracy and frequency on each; click a metric under Still to cover to see the devices that measure it. Search for a metric to list the devices that measure it. Your kit shows its total at US prices, lists devices you wear or carry (wearables and the iPhone) above the ones kept at home, and can be ordered by when you added each device or by price. Click a heading to sort by it; click again to reverse; devices in your kit stay pinned at the top.<br>
+  <p class="basis">Add devices to your kit and the bar at the top shows which metrics they cover, at the best accuracy any of them reaches; your kit is saved in this browser. Each device in your kit lists the metrics it covers, with icons for its accuracy and frequency on each; hover over or click one of those metrics to highlight every device in your kit that measures it (click again or press Esc to clear); click a metric under Still to cover to see the devices that measure it. Search for a metric to list the devices that measure it. Your kit shows its total at US prices, lists devices you wear or carry (wearables and the iPhone) above the ones kept at home, and can be ordered by when you added each device or by price. Click a heading to sort by it; click again to reverse; devices in your kit stay pinned at the top.<br>
     <b><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Wearable</b> worn on the body · <b>(15 days)</b> how long one sensor, implant or test lasts before it has to be replaced; devices that use single-use strips or cartridges, such as glucose meters, aren't marked, since the device itself keeps working<br>
     <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="6" r="2.1" fill="currentColor"/></svg>Accuracy</b>, against the clinic method for that metric: <b>High</b> medical-grade, close to the clinic method · <b>Medium</b> validated but less precise or complete, or an alert that can miss cases · <b>Low</b> a wellness estimate with little validation<br>
     <b><svg class="ic" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 3.3V6l1.9 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Frequency</b> is how often new data arrives in normal use; devices that aren't worn are all rated low: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less.<br>
@@ -757,12 +765,27 @@
               <button class="kitx" type="button" data-remove="${esc(n)}" aria-label="Remove ${esc(n)} from your kit" title="Remove from your kit">${ICON_X}</button>
             </div>
             <ul class="kitlist">${[...d.metrics].sort((a, b) => a.metric.length - b.metric.length || byText(a.metric, b.metric)).map(m =>
-              `<li${solo(m.metric) ? ' class="solo"' : ''}>${accIcon(m.acc)}${freqIcon(m.freq)}<span>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy, ${FREQ[m.freq].toLowerCase()} frequency${solo(m.metric) ? ', only this device in your kit covers it' : ''}</span></span></li>`).join('')}</ul>
+              `<li${solo(m.metric) ? ' class="solo"' : ''} data-metric="${esc(m.metric)}"><button class="km" type="button" aria-pressed="false">${accIcon(m.acc)}${freqIcon(m.freq)}<span>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy, ${FREQ[m.freq].toLowerCase()} frequency${solo(m.metric) ? ', only this device in your kit covers it' : ''}</span></span></button></li>`).join('')}</ul>
           </div>`;
   }
 
   const ICON_CARRY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M8 21l2.5-6 2.5 2v4"/><path d="M10.5 15l1-6 3.5 3 3 1"/><path d="M11.5 9L8 10.5 6.5 14"/></svg>';
   const ICON_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>';
+
+  // a metric pointed at (hover or keyboard focus) or clicked; what's pointed at wins while it lasts
+  let hoverMetric = null, pinnedMetric = null;
+  function applyHighlight(){
+    const box = document.getElementById('kit');
+    if(pinnedMetric && ![...kit].some(n => byDevice.get(n).metrics.some(m => m.metric === pinnedMetric))) pinnedMetric = null;
+    const m = hoverMetric || pinnedMetric;
+    box.classList.toggle('hl', !!m);
+    box.querySelectorAll('.kitdev').forEach(card => card.classList.toggle('match', !!m && [...card.querySelectorAll('li[data-metric]')].some(li => li.dataset.metric === m)));
+    box.querySelectorAll('li[data-metric]').forEach(li => {
+      li.classList.toggle('on', li.dataset.metric === m);
+      li.firstElementChild.setAttribute('aria-pressed', li.dataset.metric === pinnedMetric);
+    });
+  }
+  function setHover(m){ if(m !== hoverMetric){ hoverMetric = m; applyHighlight(); } }
 
   function renderCoverage(){
     const lists = {H: [], M: [], L: [], N: []};
@@ -814,6 +837,7 @@
           </section>`;
         }).join('')}`
       : '';
+    applyHighlight();
     renderCost();
 
     // what's left; each one leads to the devices that measure it
@@ -864,7 +888,25 @@
     renderCoverage();
     renderList();
   });
-  document.getElementById('kit').addEventListener('click', e => {
+  const kitBox = document.getElementById('kit');
+  kitBox.addEventListener('pointerover', e => { if(e.pointerType === 'mouse') setHover(e.target.closest('li[data-metric]')?.dataset.metric || null); });
+  kitBox.addEventListener('pointerleave', () => setHover(null));
+  // keyboard focus points at a metric like hovering does (a tap or click also focuses, but isn't :focus-visible)
+  kitBox.addEventListener('focusin', e => { if(e.target.matches(':focus-visible')) setHover(e.target.closest('li[data-metric]')?.dataset.metric || null); });
+  kitBox.addEventListener('focusout', e => { if(!kitBox.contains(e.relatedTarget)) setHover(null); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && pinnedMetric){ pinnedMetric = null; applyHighlight(); } });
+  kitBox.addEventListener('click', e => {
+    const km = e.target.closest('.km');
+    if(km){ // click a metric to keep its devices highlighted; click it again to let go
+      const m = km.parentElement.dataset.metric;
+      pinnedMetric = pinnedMetric === m ? null : m;
+      applyHighlight();
+      const who = [...kit].filter(n => byDevice.get(n).metrics.some(x => x.metric === m));
+      document.getElementById('kit-live').textContent = pinnedMetric
+        ? `${m}: measured by ${who.length} device${who.length === 1 ? '' : 's'} in your kit, ${andList(who)}.`
+        : 'Highlight cleared.';
+      return;
+    }
     const chip = e.target.closest('[data-remove]');
     const ks = e.target.closest('[data-ks]');
     if(ks){
