@@ -566,7 +566,7 @@
     worn: {first: -1, main: (a, b) => a.worn - b.worn, tie: (a, b) => b.metrics.length - a.metrics.length || byText(a.device, b.device)},
     kit: {first: -1, main: (a, b) => kit.has(a.device) - kit.has(b.device), tie: (a, b) => b.metrics.length - a.metrics.length || byText(a.device, b.device)}
   };
-  let sortKey = 'n', sortDir = -1, query = '';
+  let sortKey = 'device', sortDir = 1, query = '';
 
   const count = document.getElementById('count');
   const empty = document.getElementById('empty');
