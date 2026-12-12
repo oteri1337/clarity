@@ -93,7 +93,10 @@
   /* your kit: each added device with the metrics it covers */
   .kit{margin-top:14px;}
   .kit:empty{display:none;}
-  .kit-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+  .kit-head{display:flex;align-items:center;gap:12px;margin-bottom:2px;}
+  .kit-head .linkbtn{margin-left:auto;}
+  .kit-key{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+  .ring{width:22px;height:12px;border:1.5px solid var(--accent);border-radius:999px;flex:none;}
   .kit-head h3,.group h3{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em;}
   .kitcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:8px;}
   .kitdev{border:1px solid var(--line);border-radius:10px;background:var(--head);padding:10px 12px 12px;min-width:0;}
@@ -102,8 +105,11 @@
   .kitdev-name{font-size:14px;font-weight:600;line-height:1.3;}
   .kitdev-name .life{font-weight:400;}
   .kitdev-n{font-size:12px;color:var(--muted);margin-top:1px;}
-  .kitlist{list-style:none;display:grid;gap:6px;font-size:12.5px;line-height:1.35;}
-  .kitlist li{display:flex;align-items:baseline;gap:7px;}
+  .kitlist{list-style:none;display:grid;gap:2px;font-size:12.5px;line-height:1.35;}
+  /* every item has room for a ring, so circled ones don't shift the rest */
+  .kitlist li{display:flex;align-items:baseline;gap:7px;justify-self:start;max-width:calc(100% + 16px);
+    margin:0 -8px;padding:2px 8px;border:1.5px solid transparent;border-radius:12px;}
+  .kitlist li.solo{border-color:var(--accent);}
   .kitlist .sw{width:8px;height:8px;border-radius:50%;margin:0;flex:none;transform:translateY(-1px);}
   .kitx{
     margin-left:auto;flex:none;width:26px;height:26px;border-radius:50%;cursor:pointer;
@@ -686,9 +692,13 @@
     });
     segbar.setAttribute('aria-label', `${covered} of ${total} metrics covered: ${lists.H.length} at high accuracy, ${lists.M.length} medium, ${lists.L.length} low; ${lists.N.length} not covered`);
 
-    // the kit: each device with the metrics it covers, dotted by its own accuracy for each, and a way to take it out
+    // the kit: each device with the metrics it covers, dotted by its own accuracy for each, and a way to take it out;
+    // with two or more devices, a metric only one of them covers is circled
+    const inKit = new Map();
+    kit.forEach(n => byDevice.get(n).metrics.forEach(m => inKit.set(m.metric, (inKit.get(m.metric) || 0) + 1)));
+    const solo = m => kit.size > 1 && inKit.get(m) === 1;
     document.getElementById('kit').innerHTML = kit.size
-      ? `<div class="kit-head"><h3>Your kit · ${kit.size} device${kit.size === 1 ? '' : 's'}</h3><button class="linkbtn" type="button" id="clearkit">Clear</button></div>
+      ? `<div class="kit-head"><h3>Your kit · ${kit.size} device${kit.size === 1 ? '' : 's'}</h3>${kit.size > 1 ? '<span class="kit-key"><span class="ring" aria-hidden="true"></span>only this device covers it</span>' : ''}<button class="linkbtn" type="button" id="clearkit">Clear</button></div>
         <div class="kitcols">${[...kit].map(n => { // in the order they were added
           const d = byDevice.get(n);
           return `<div class="kitdev">
@@ -700,7 +710,7 @@
               <button class="kitx" type="button" data-remove="${esc(n)}" aria-label="Remove ${esc(n)} from your kit" title="Remove from your kit">${ICON_X}</button>
             </div>
             <ul class="kitlist">${[...d.metrics].sort((a, b) => a.metric.length - b.metric.length || byText(a.metric, b.metric)).map(m =>
-              `<li><i class="sw sw-${m.acc}" aria-hidden="true"></i><span>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy</span></span></li>`).join('')}</ul>
+              `<li${solo(m.metric) ? ' class="solo"' : ''}><i class="sw sw-${m.acc}" aria-hidden="true"></i><span>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy${solo(m.metric) ? ', only this device in your kit covers it' : ''}</span></span></li>`).join('')}</ul>
           </div>`;
         }).join('')}</div>`
       : '';
