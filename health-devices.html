@@ -671,7 +671,7 @@
               </div>
               <button class="kitx" type="button" data-remove="${esc(n)}" aria-label="Remove ${esc(n)} from your kit" title="Remove from your kit">${ICON_X}</button>
             </div>
-            <ul class="kitlist">${d.metrics.map(m =>
+            <ul class="kitlist">${[...d.metrics].sort((a, b) => a.metric.length - b.metric.length || byText(a.metric, b.metric)).map(m =>
               `<li><i class="sw sw-${m.acc}" aria-hidden="true"></i><span>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy</span></span></li>`).join('')}</ul>
           </div>`;
         }).join('')}</div>`
