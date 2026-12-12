@@ -24,11 +24,6 @@
     --hi:#2f8a57;--hi-bg:#e6f4ec;--hi-line:#bfe2cd;
     --mid:#a26a14;--mid-bg:#fbf1df;--mid-line:#efd6a6;
     --lo:#c4362a;--lo-bg:#fbe9e7;--lo-line:#f1c3bd;
-    /* frequency pills: very high → low */
-    --f4:#1d4f91;--f4-bg:#dde8f7;--f4-line:#b3c9ea;
-    --f3:#2c6cb3;--f3-bg:#e7effa;--f3-line:#c4d7f0;
-    --f2:#5a7fa8;--f2-bg:#eef2f7;--f2-line:#d3dde9;
-    --f1:#7a838d;--f1-bg:#f2f3f5;--f1-line:#dcdfe3;
     /* coverage bar fills, checked for colour-blind separation against this mode's panel */
     --c-hi:#2b7d4f;--c-hi-ink:#ffffff;
     --c-mid:#e6a93b;--c-mid-ink:#22201d;
@@ -93,9 +88,10 @@
   /* your kit: each added device with the metrics it covers */
   .kit{margin-top:14px;}
   .kit:empty{display:none;}
-  .kit-head{display:flex;align-items:center;gap:12px;margin-bottom:2px;}
+  .kit-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:2px;}
   .kit-head .linkbtn{margin-left:auto;}
   .kit-key{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+  .kit-key .sw{width:8px;height:8px;border-radius:50%;margin:0;}
   .ring{width:22px;height:12px;border:1.5px solid var(--accent);border-radius:999px;flex:none;}
   .kit-head h3,.group h3{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em;}
   .kitcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:8px;}
@@ -111,6 +107,7 @@
     margin:0 -8px;padding:2px 8px;border:1.5px solid transparent;border-radius:12px;}
   .kitlist li.solo{border-color:var(--accent);}
   .kitlist .sw{width:8px;height:8px;border-radius:50%;margin:0;flex:none;transform:translateY(-1px);}
+  .kitlist .fq{transform:translateY(1px);margin-left:-2px;}
   .kitx{
     margin-left:auto;flex:none;width:26px;height:26px;border-radius:50%;cursor:pointer;
     display:flex;align-items:center;justify-content:center;
@@ -216,16 +213,22 @@
 
   /* rating pills */
   .pill{
-    display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.03em;line-height:1.15;
+    display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;letter-spacing:.03em;line-height:1.15;
     padding:4px 8px;border-radius:999px;border:1px solid;white-space:nowrap;
   }
   .a-H{color:var(--hi);background:var(--hi-bg);border-color:var(--hi-line);}
   .a-M{color:var(--mid);background:var(--mid-bg);border-color:var(--mid-line);}
   .a-L{color:var(--lo);background:var(--lo-bg);border-color:var(--lo-line);}
-  .f-VH{color:var(--f4);background:var(--f4-bg);border-color:var(--f4-line);}
-  .f-H{color:var(--f3);background:var(--f3-bg);border-color:var(--f3-line);}
-  .f-M{color:var(--f2);background:var(--f2-bg);border-color:var(--f2-line);}
-  .f-L{color:var(--f1);background:var(--f1-bg);border-color:var(--f1-line);}
+  /* frequency in the same colours: very high and high green, medium amber, low red */
+  .f-VH,.f-H{color:var(--hi);background:var(--hi-bg);border-color:var(--hi-line);}
+  .f-M{color:var(--mid);background:var(--mid-bg);border-color:var(--mid-line);}
+  .f-L{color:var(--lo);background:var(--lo-bg);border-color:var(--lo-line);}
+  /* two icons: a dot for accuracy, signal bars for frequency (more filled bars, more often) */
+  .pdot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;}
+  .fq{width:13px;height:11px;flex:none;}
+  .fq .on{fill:currentColor;}
+  .fq .off{fill:currentColor;opacity:.25;}
+  .fq-H{color:var(--c-hi);} .fq-M{color:var(--c-mid);} .fq-L{color:var(--c-lo);}
 
   .empty{padding:22px 14px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--rowline);}
   .basis{font-size:11.5px;color:var(--muted);line-height:1.6;text-align:center;margin:12px auto 0;max-width:760px;}
@@ -286,10 +289,6 @@
     --hi:#5cc58a;--hi-bg:rgba(92,197,138,.1);--hi-line:rgba(92,197,138,.32);
     --mid:#e2a94e;--mid-bg:rgba(226,169,78,.1);--mid-line:rgba(226,169,78,.32);
     --lo:#f0776a;--lo-bg:rgba(240,119,106,.1);--lo-line:rgba(240,119,106,.32);
-    --f4:#a9c7f0;--f4-bg:rgba(169,199,240,.16);--f4-line:rgba(169,199,240,.42);
-    --f3:#86a9d6;--f3-bg:rgba(134,169,214,.12);--f3-line:rgba(134,169,214,.34);
-    --f2:#7f97b3;--f2-bg:rgba(127,151,179,.1);--f2-line:rgba(127,151,179,.28);
-    --f1:#8d949c;--f1-bg:rgba(141,148,156,.08);--f1-line:rgba(141,148,156,.24);
     --c-hi:#2f8455;--c-hi-ink:#ffffff;
     --c-mid:#c99234;--c-mid-ink:#1a1d21;
     --c-lo:#cc463c;--c-lo-ink:#ffffff;
@@ -377,8 +376,9 @@
   </div>
   <p class="basis">Add devices to your kit and the bar at the top shows which metrics they cover, at the best accuracy any of them reaches; your kit is saved in this browser. Each device in your kit lists the metrics it covers, with a dot for its accuracy on each; click a metric under Still to cover to see the devices that measure it. Click a device to see every metric it measures, most accurate first. Click a heading to sort by it; click again to reverse.<br>
     <b><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Wearable</b> worn on the body · <b>(15 days)</b> how long one sensor, implant or test lasts before it has to be replaced; devices that use single-use strips or cartridges, such as glucose meters, aren't marked, since the device itself keeps working<br>
-    <b>Accuracy</b>, against the clinic method for that metric: <b>High</b> medical-grade, close to the clinic method · <b>Medium</b> validated but less precise or complete, or an alert that can miss cases · <b>Low</b> a wellness estimate with little validation<br>
-    <b>Frequency</b>, shown for wearables only, is how often new data arrives in normal use: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less<br>
+    <b><i class="pdot" aria-hidden="true" style="display:inline-block;vertical-align:1px;margin-right:4px"></i>Accuracy</b>, against the clinic method for that metric: <b>High</b> medical-grade, close to the clinic method · <b>Medium</b> validated but less precise or complete, or an alert that can miss cases · <b>Low</b> a wellness estimate with little validation<br>
+    <b><svg class="fq" viewBox="0 0 13 11" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><rect x="0" y="8.0" width="2.5" height="3.0" rx=".7" class="on"/><rect x="3.5" y="5.4" width="2.5" height="5.6" rx=".7" class="on"/><rect x="7.0" y="2.8" width="2.5" height="8.2" rx=".7" class="on"/><rect x="10.5" y="0.2" width="2.5" height="10.8" rx=".7" class="off"/></svg>Frequency</b>, shown for wearables only, is how often new data arrives in normal use: <b>Very high</b> continuous · <b>High</b> several automatic readings a day · <b>Medium</b> about daily, or a few times a week · <b>Low</b> only when you take a reading, or weekly or less. Its bars fill up with the level, one for Low to four for Very high<br>
+    Both use the same colours: <b>green</b> high (and very high), <b>amber</b> medium, <b>red</b> low<br>
     Ratings are a judgment from published validation evidence, reviewed in November 2026 (WHOOP in December 2026). Some features depend on the country: Apple Watch's ECG, irregular rhythm, AFib history, hypertension and sleep apnea features aren't offered in Nigeria, and neither are WHOOP's ECG and irregular rhythm notifications (the notifications aren't offered in the US either).<br>
     WHOOP's ECG, irregular rhythm notifications and blood pressure estimates need the WHOOP MG band on the Life membership, and the blood pressure estimates must first be calibrated with a cuff.<br>
     Huawei Watch D3 isn't sold in the US, and its ECG and arrhythmia features depend on the country.<br>
@@ -537,6 +537,11 @@
   const ICON_ADD = svg('M12 5v14M5 12h14', 2.6);
   const ICON_ADDED = svg('M5 12.5l4.5 4.5L19 7.5', 2.8);
   const ICON_X = svg('M6 6l12 12M18 6L6 18', 2.6);
+  // frequency: four signal bars, one filled for low up to four for very high; coloured like accuracy
+  const FREQ_BARS = {VH: 4, H: 3, M: 2, L: 1};
+  const FREQ_COLOUR = {VH: 'H', H: 'H', M: 'M', L: 'L'};
+  const freqIcon = (f, coloured) => `<svg class="fq${coloured ? ` fq-${FREQ_COLOUR[f]}` : ''}" viewBox="0 0 13 11" aria-hidden="true">${[0, 1, 2, 3].map(i =>
+    `<rect x="${i * 3.5}" y="${(8 - i * 2.6).toFixed(1)}" width="2.5" height="${(3 + i * 2.6).toFixed(1)}" rx=".7" class="${i < FREQ_BARS[f] ? 'on' : 'off'}"/>`).join('')}</svg>`;
 
   // group the metric–device pairs by device, and by metric
   const byDevice = new Map();
@@ -581,8 +586,8 @@
           </tr></thead>
           <tbody>${d.metrics.map(m => `<tr>
             <td>${esc(m.metric)}</td>
-            <td><span class="pill a-${m.acc}">${ACC[m.acc]}</span></td>
-            <td>${d.worn ? `<span class="pill f-${m.freq}">${FREQ[m.freq]}</span>` : ''}</td>
+            <td><span class="pill a-${m.acc}"><i class="pdot" aria-hidden="true"></i>${ACC[m.acc]}</span></td>
+            <td>${d.worn ? `<span class="pill f-${m.freq}">${freqIcon(m.freq)}${FREQ[m.freq]}</span>` : ''}</td>
           </tr>`).join('')}</tbody>
         </table>
       </div>`;
@@ -698,7 +703,7 @@
     kit.forEach(n => byDevice.get(n).metrics.forEach(m => inKit.set(m.metric, (inKit.get(m.metric) || 0) + 1)));
     const solo = m => kit.size > 1 && inKit.get(m) === 1;
     document.getElementById('kit').innerHTML = kit.size
-      ? `<div class="kit-head"><h3>Your kit · ${kit.size} device${kit.size === 1 ? '' : 's'}</h3>${kit.size > 1 ? '<span class="kit-key"><span class="ring" aria-hidden="true"></span>only this device covers it</span>' : ''}<button class="linkbtn" type="button" id="clearkit">Clear</button></div>
+      ? `<div class="kit-head"><h3>Your kit · ${kit.size} device${kit.size === 1 ? '' : 's'}</h3><span class="kit-key"><i class="sw sw-H" aria-hidden="true"></i>accuracy</span><span class="kit-key">${freqIcon('H', true)}frequency</span>${kit.size > 1 ? '<span class="kit-key"><span class="ring" aria-hidden="true"></span>only this device covers it</span>' : ''}<button class="linkbtn" type="button" id="clearkit">Clear</button></div>
         <div class="kitcols">${[...kit].map(n => { // in the order they were added
           const d = byDevice.get(n);
           return `<div class="kitdev">
@@ -710,7 +715,7 @@
               <button class="kitx" type="button" data-remove="${esc(n)}" aria-label="Remove ${esc(n)} from your kit" title="Remove from your kit">${ICON_X}</button>
             </div>
             <ul class="kitlist">${[...d.metrics].sort((a, b) => a.metric.length - b.metric.length || byText(a.metric, b.metric)).map(m =>
-              `<li${solo(m.metric) ? ' class="solo"' : ''}><i class="sw sw-${m.acc}" aria-hidden="true"></i><span>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy${solo(m.metric) ? ', only this device in your kit covers it' : ''}</span></span></li>`).join('')}</ul>
+              `<li${solo(m.metric) ? ' class="solo"' : ''}><i class="sw sw-${m.acc}" aria-hidden="true"></i>${d.worn ? freqIcon(m.freq, true) : ''}<span>${esc(m.metric)}<span class="vh">, ${ACC[m.acc].toLowerCase()} accuracy${d.worn ? `, ${FREQ[m.freq].toLowerCase()} frequency` : ''}${solo(m.metric) ? ', only this device in your kit covers it' : ''}</span></span></li>`).join('')}</ul>
           </div>`;
         }).join('')}</div>`
       : '';
