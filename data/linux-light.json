@@ -369,7 +369,12 @@
             "minutes": "9",
             "description": "9 min · the signals you’ll meet most — SIGINT from Ctrl-C, SIGUSR1 and SIGUSR2 left for programs to define, SIGKILL from kill -9 (shown ending a process found with ps aux), SIGTERM, which plain kill sends and a program can catch to tidy up first, SIGABRT from abort(), SIGSEGV behind a segmentation fault, and SIGCHLD telling a parent its child has ended so it can wait for it. He says SIGABRT and SIGSEGV can’t be caught; in fact only SIGKILL and SIGSTOP can’t — the rest can have handlers. From 2018",
             "type": "video"
-          },
+          }
+        ]
+      },
+      {
+        "name": "Systemd",
+        "videos": [
           {
             "channel_name": "LinuxCloudHacks",
             "name": "SystemD",
