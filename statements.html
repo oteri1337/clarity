@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Statements</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b4bd1'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.75 12.25L16 6.5l10.25 5.75z'/%3E%3Cpath d='M10 15.25v6.25M16 15.25v6.25M22 15.25v6.25M6.25 25h19.5'/%3E%3C/g%3E%3C/svg%3E">
+<title>Uniflows</title>
+<link rel="icon" href="icons/uniflows.png">
 <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,7 +138,8 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
   display: flex; align-items: center; gap: 32px;
   padding: 22px 40px; background: var(--bg); border-bottom: 1px solid var(--rule);
 }
-.brand { font-weight: 700; font-size: 19px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 19px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand img { width: 26px; height: 26px; flex: none; }
 .tabs { margin-left: auto; display: flex; align-items: center; gap: 28px; overflow-x: auto; scrollbar-width: none; }
 .tabs a { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; }
 .tabs a:hover { color: var(--ink); }
@@ -504,7 +505,7 @@ try {
 </head>
 <body>
 <header class="nav">
-  <a class="brand" href="#/">Statements</a>
+  <a class="brand" href="#/"><img src="icons/uniflows.png" alt="" width="26" height="26">Uniflows</a>
   <nav class="tabs" id="tabs" aria-label="Views">
     <a href="#/" data-view="overview">Overview</a>
     <a href="#/label" data-view="label">Label</a>
