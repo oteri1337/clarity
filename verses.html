@@ -10,11 +10,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap">
 <script>try{var t=localStorage.getItem('vera-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style>
-/* Layout: one quiet column. Title, then the translation switch with search, then the verses
+/* Layout: one quiet column. Title, then the translation switch and the order, then the verses
    (text first, reference under it), then the add form at the bottom and a small footer. */
 :root{
   --bg:#fbfbfa; --fg:#18181b; --muted:#71717a; --faint:#b4b4bb; --line:#ececee; --soft:#f1f1f2;
-  --focus:#3d5afe; --love:#e0245e; --flash:#eaf5f0; --err:#c62828;
+  --focus:#3d5afe; --flash:#eaf5f0; --err:#c62828;
   --font-display:'Instrument Serif',Georgia,'Times New Roman',serif;
   --font-read:'Source Serif 4',Georgia,'Times New Roman',serif;
   --font-ui:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -22,13 +22,13 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
-    --focus:#8fa2ff; --love:#ff5d8f; --flash:#132a21; --err:#ff8a80;
+    --focus:#8fa2ff; --flash:#132a21; --err:#ff8a80;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
-  --focus:#8fa2ff; --love:#ff5d8f; --flash:#132a21; --err:#ff8a80;
+  --focus:#8fa2ff; --flash:#132a21; --err:#ff8a80;
   color-scheme:dark;
 }
 
@@ -54,11 +54,9 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
   transition:color .12s, background-color .12s;
 }
 .icon:hover{color:var(--fg); background:var(--soft)}
-.icon[aria-pressed="true"]{color:var(--love)}
-.icon[aria-pressed="true"] svg{fill:currentColor}
 .htools{display:flex; gap:2px}
 
-/* ---- translation switch, search, hearted, order ---- */
+/* ---- translation switch, order ---- */
 .bar{margin-top:30px; display:flex; align-items:center; gap:4px 14px; flex-wrap:wrap}
 .tr{display:flex; gap:16px; margin-right:auto}
 .tr button{
@@ -69,14 +67,6 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .tr button:hover{color:var(--muted)}
 .tr button[aria-checked="true"]{color:var(--fg); border-color:var(--fg)}
 .tools{display:flex; align-items:center; gap:2px}
-.search{position:relative; display:flex; align-items:center}
-.search svg{position:absolute; left:8px; width:15px; height:15px; color:var(--faint); pointer-events:none}
-.search input{
-  width:110px; height:34px; padding:0 8px 0 29px; border:0; border-radius:8px; background:none;
-  font-size:13.5px; outline:none; transition:width .18s, background-color .12s;
-}
-.search input:focus,.search input:not(:placeholder-shown){width:190px; background:var(--soft)}
-.search input::placeholder{color:var(--faint)}
 .order{border:0; background:none; height:34px; padding:0 6px; border-radius:8px; color:var(--faint); font-size:13px}
 .order:hover{color:var(--fg); background:var(--soft)}
 
@@ -93,13 +83,10 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
 .acts{margin-left:auto; display:flex; gap:0}
 .meta .icon{width:30px; height:30px}
 .meta .icon svg{width:16px; height:16px}
-/* buttons stay out of the way until the verse is hovered or focused; a heart always shows once hearted */
-.meta .icon:not(.on){opacity:0; transition:opacity .15s, color .12s, background-color .12s}
+/* the remove button stays out of the way until the verse is hovered or focused */
+.meta .icon{opacity:0; transition:opacity .15s, color .12s, background-color .12s}
 .card:hover .meta .icon,.card:focus-within .meta .icon{opacity:1}
-@media (hover:none){ .meta .icon:not(.on){opacity:.55} }
-.meta .icon.fav{color:var(--love)}
-.meta .icon.fav:hover{background:none}
-.meta .icon.on svg{fill:currentColor}
+@media (hover:none){ .meta .icon{opacity:.55} }
 .vmiss{margin:4px 0 0; font-size:12.5px; color:var(--faint)}
 .vmiss button{border:0; background:none; padding:0; margin-left:6px; color:var(--focus); font-size:12.5px; text-decoration:underline; text-underline-offset:2px}
 .vnote{margin:2px 0 0; font-family:var(--font-read); font-style:italic; font-size:15px; color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere}
@@ -107,7 +94,6 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
 
 /* ---- add form, at the bottom ---- */
 .add{margin-top:44px; padding-top:22px; border-top:1px solid var(--line)}
-.add.editing{border-top-color:var(--fg)}
 .addhead{font-size:12px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin:0 0 10px}
 /* The dropdowns read as the reference itself: John 3:16–17 */
 .pick{display:flex; align-items:baseline; flex-wrap:wrap; gap:0 2px; font-size:21px; font-weight:500; letter-spacing:-.01em}
@@ -142,7 +128,7 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
 .foot button:hover{color:var(--fg)}
 .foot .src{margin-left:auto}
 
-/* ---- toast: saved, copied, undo, replace ---- */
+/* ---- toast: saved, undo, replace ---- */
 .toast{
   position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:10;
   max-width:calc(100% - 32px); display:flex; align-items:center; gap:14px;
@@ -160,10 +146,6 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
 @media (max-width:560px){
   .app{padding:30px 18px 32px}
   h1{font-size:38px}
-  .tr{width:100%; margin-right:0; justify-content:space-between}
-  .tools{width:100%}
-  .search{flex:1}
-  .search input,.search input:focus,.search input:not(:placeholder-shown){width:100%}
   .vtext{font-size:18.5px}
   .foot .src{margin-left:0}
 }
@@ -184,13 +166,6 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
   <div class="bar">
     <div class="tr" id="seg" role="radiogroup" aria-label="Read in"></div>
     <div class="tools">
-      <label class="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" id="q" placeholder="Search" aria-label="Search verses and notes">
-      </label>
-      <button type="button" class="icon" id="favFilter" aria-pressed="false" aria-label="Show hearted verses only" title="Hearted only">
-        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.3-4.4-9.3-8.9C1.3 7.8 3.4 4.2 7.1 4.2c2 0 3.5 1 4.9 2.9 1.4-1.9 2.9-2.9 4.9-2.9 3.7 0 5.8 3.6 4.4 6.9C19.3 15.6 12 20 12 20z"/></svg>
-      </button>
       <button type="button" class="order" id="order" title="Change the order"></button>
     </div>
   </div>
@@ -198,7 +173,7 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
   <section id="out"></section>
 
   <form class="add" id="addForm" autocomplete="off">
-    <p class="addhead" id="addHead">Add a verse</p>
+    <p class="addhead">Add a verse</p>
     <div class="pick">
       <select id="book" aria-label="Book" title="Book"></select><span class="sp"></span>
       <select id="chap" aria-label="Chapter" title="Chapter"></select><span class="colon" id="colon">:</span>
@@ -208,7 +183,6 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
     <p class="preview wait" id="preview" aria-live="polite"></p>
     <div class="arow">
       <input type="text" class="note" id="note" placeholder="Add a note" aria-label="Note">
-      <button type="button" class="btn" id="cancelBtn" hidden>Cancel</button>
       <button type="submit" class="btn primary" id="saveBtn">Save</button>
     </div>
   </form>
@@ -379,7 +353,7 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
   function orderKey(it){ var p = parseRef(it.ref); return p ? p.key : 1e9; }
 
   // ---------- storage ----------
-  // A saved verse: {id, ref, note, fav, added, texts:{KJV:"…", NKJV:"…", …}}.
+  // A saved verse: {id, ref, note, added, texts:{KJV:"…", NKJV:"…", …}} (hearts from earlier versions are kept as fav).
   // Texts are kept once fetched, so switching back is instant and works offline.
   // Older saves had one {version, text}; that text goes in under its version.
   function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -432,9 +406,6 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
 
   function svg(d){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'; }
   var I = {
-    heart:  svg('<path d="M12 20s-7.3-4.4-9.3-8.9C1.3 7.8 3.4 4.2 7.1 4.2c2 0 3.5 1 4.9 2.9 1.4-1.9 2.9-2.9 4.9-2.9 3.7 0 5.8 3.6 4.4 6.9C19.3 15.6 12 20 12 20z"/>'),
-    copy:   svg('<rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8"/>'),
-    edit:   svg('<path d="M4.5 19.5h4l10-10a2.83 2.83 0 0 0-4-4l-10 10z"/><path d="M13 7l4 4"/>'),
     remove: svg('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6l4.8 4.8M14.4 9.6l-4.8 4.8"/>')
   };
 
@@ -560,9 +531,7 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
 
   // ---------- add form: dropdowns that read as the reference ----------
   var form = $("#addForm"), bookEl = $("#book"), chapEl = $("#chap"), verseEl = $("#verse"), toEl = $("#to");
-  var colonEl = $("#colon"), noteEl = $("#note"), previewEl = $("#preview"), saveBtn = $("#saveBtn"), cancelBtn = $("#cancelBtn");
-  var addHead = $("#addHead"), measure = $("#measure");
-  var editingId = null, keepRef = null;   // keepRef: an edited verse's reference the dropdowns can't show
+  var colonEl = $("#colon"), noteEl = $("#note"), previewEl = $("#preview"), measure = $("#measure");
 
   function options(from, to, sel, label){
     var h = "";
@@ -605,7 +574,6 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
     var b = +bookEl.value, ch = +chapEl.value, v = +verseEl.value, to = +toEl.value;
     return refName(b) + " " + ch + (v ? ":" + v + (to > v ? "-" + to : "") : "");
   }
-  function currentRef(){ return keepRef || pickRef(); }
   function rememberPick(){ set(PICK_KEY, [bookEl.value, chapEl.value, verseEl.value, toEl.value].join(",")); }
 
   // Start where you left off, or at John 3:16
@@ -623,7 +591,7 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
   // lastPreview is what it last showed, so saving doesn't fetch that text again.
   var previewSeq = 0, previewTimer = null, lastPreview = {ref:"", tr:"", text:""};
   function showPreview(){
-    var ref = currentRef(), tr = cur, seq = ++previewSeq;
+    var ref = pickRef(), tr = cur, seq = ++previewSeq;
     clearTimeout(previewTimer);
     var have = byRef(ref);
     if(have && have.texts[tr]){ paintPreview(have.texts[tr], tr); return; }
@@ -640,13 +608,12 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
     }, 250);
   }
   function paintPreview(text, tr){
-    lastPreview = {ref:currentRef(), tr:tr, text:text};
+    lastPreview = {ref:pickRef(), tr:tr, text:text};
     previewEl.className = "preview";
     previewEl.textContent = text;
   }
 
   function pickChanged(){
-    keepRef = null;
     rememberPick();
     fit();
     showPreview();
@@ -656,64 +623,23 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
   verseEl.addEventListener("change", function(){ fillTo(0); pickChanged(); });
   toEl.addEventListener("change", pickChanged);
 
-  // ---------- save, edit ----------
-  function clearForm(){
-    editingId = null; keepRef = null;
-    noteEl.value = "";
-    form.classList.remove("editing");
-    addHead.textContent = "Add a verse";
-    saveBtn.textContent = "Save";
-    cancelBtn.hidden = true;
-  }
-
+  // ---------- save ----------
   function save(){
-    var ref = currentRef(), note = noteEl.value.trim(), it;
+    var ref = pickRef(), note = noteEl.value.trim();
     var same = byRef(ref);
-    if(editingId){
-      it = byId(editingId);
-      if(!it){ clearForm(); return; }
-      if(same && same !== it){ notify(ref + " is already saved."); flash(same.id, true); return; }
-      if(it.ref !== ref){ it.ref = ref; it.texts = {}; }
-      it.note = note;
-    } else {
-      if(same){ notify(ref + " is already saved."); flash(same.id, true); return; }
-      it = {id:uid(), ref:ref, note:note, fav:false, added:new Date().toISOString(), texts:{}};
-      // The preview's text goes straight in; the other three load in the background
-      if(lastPreview.ref === ref && lastPreview.text) it.texts[lastPreview.tr] = lastPreview.text;
-      items.push(it);
-    }
-    TRANS.forEach(function(t){ delete failed[it.id + "|" + t.id]; });
-    var wasEditing = !!editingId;
-    clearForm();
-    q = ""; $("#q").value = "";
-    if(!wasEditing){ favOnly = false; paintFav(); }
-    store(); render(); needAll(it); flash(it.id, wasEditing);
-    notify((wasEditing ? "Updated " : "Saved ") + it.ref + ".");
+    if(same){ notify(ref + " is already saved."); flash(same.id, true); return; }
+    var it = {id:uid(), ref:ref, note:note, added:new Date().toISOString(), texts:{}};
+    // The preview's text goes straight in; the other three load in the background
+    if(lastPreview.ref === ref && lastPreview.text) it.texts[lastPreview.tr] = lastPreview.text;
+    items.push(it);
+    noteEl.value = "";
+    store(); render(); needAll(it); flash(it.id);
+    notify("Saved " + it.ref + ".");
   }
   form.addEventListener("submit", function(e){ e.preventDefault(); save(); });
-  cancelBtn.addEventListener("click", function(){ var id = editingId; clearForm(); showPreview(); flash(id, true); });
-
-  function startEdit(it){
-    editingId = it.id;
-    var p = parseRef(it.ref);
-    if(p && !p.cross && p.v <= CHAPTERS[p.b][p.ch - 1]){
-      setPick(p.b, p.ch, p.v, p.to);
-      keepRef = null;
-    } else {
-      keepRef = it.ref;   // stays as it is unless you pick a new verse
-    }
-    noteEl.value = it.note || "";
-    form.classList.add("editing");
-    addHead.textContent = keepRef ? "Editing " + it.ref + " (pick a verse only to change it)" : "Editing " + it.ref;
-    saveBtn.textContent = "Update";
-    cancelBtn.hidden = false;
-    showPreview();
-    form.scrollIntoView({behavior:"smooth", block:"center"});
-    noteEl.focus({preventScroll:true});
-  }
 
   // ---------- list ----------
-  var out = $("#out"), q = "", favOnly = false, sortBy = get(SORT_KEY) === "bible" ? "bible" : "new";
+  var out = $("#out"), sortBy = get(SORT_KEY) === "bible" ? "bible" : "new";
   var orderBtn = $("#order");
   function paintOrder(){
     orderBtn.textContent = sortBy === "bible" ? "Bible order" : "Newest";
@@ -745,24 +671,15 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
       if(t.other){ body = '<p class="vtext">'+esc(t.other.text)+'</p>'; alt = '<span class="alt">'+esc(t.other.tr)+'</span>'; }
       else body = '';
     }
-    var favLabel = it.fav ? "Hearted, tap to undo" : "Heart it";
-    var btn = function(a, label, icon, cls){ return '<button type="button" class="icon'+(cls||"")+'" data-a="'+a+'" aria-label="'+label+' '+esc(it.ref)+'" title="'+label+'">'+icon+'</button>'; };
-    // The heart sits by the reference (always there once hearted); the rest wait at the right
     return '<li class="verse" data-id="'+esc(it.id)+'"><div class="card">' + body +
-      '<div class="meta"><span class="ref">'+esc(it.ref)+'</span>'+alt + btn("fav", favLabel, I.heart, it.fav ? " fav on" : " fav") +
-      '<div class="acts">' + btn("copy","Copy",I.copy) + btn("edit","Edit",I.edit) + btn("remove","Remove",I.remove) + '</div></div>' +
+      '<div class="meta"><span class="ref">'+esc(it.ref)+'</span>'+alt +
+      '<div class="acts"><button type="button" class="icon" data-a="remove" aria-label="Remove '+esc(it.ref)+'" title="Remove">'+I.remove+'</button></div></div>' +
       miss + (it.note ? '<p class="vnote">'+esc(it.note)+'</p>' : '') +
       '</div></li>';
   }
 
   function render(){
-    var s = q.trim().toLowerCase();
-    var list = items.filter(function(it){
-      if(favOnly && !it.fav) return false;
-      if(!s) return true;
-      var all = it.ref + " " + it.note + " " + Object.keys(it.texts).map(function(k){ return it.texts[k]; }).join(" ");
-      return all.toLowerCase().indexOf(s) !== -1;
-    });
+    var list = items.slice();
     if(sortBy === "bible"){
       list.sort(function(a,b){ return (orderKey(a) - orderKey(b)) || a.ref.localeCompare(b.ref); });
     } else {
@@ -774,10 +691,7 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
       list.forEach(function(it){ need(it, cur); });
       return;
     }
-    var msg = !items.length ? "No verses yet. Pick one below and save it."
-      : s ? "Nothing matches “" + q.trim() + "”."
-      : "No hearted verses yet.";
-    out.innerHTML = '<p class="none">' + esc(msg) + '</p>';
+    out.innerHTML = '<p class="none">No verses yet. Pick one below and save it.</p>';
   }
   // One card again, when its text arrives
   function paintCard(it){
@@ -786,7 +700,7 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
     var had = document.activeElement && li.contains(document.activeElement) ? document.activeElement.getAttribute("data-a") : null;
     li.outerHTML = rowHtml(it);
     if(had){ var f = out.querySelector('.verse[data-id="'+it.id+'"] [data-a="'+had+'"]'); if(f) f.focus({preventScroll:true}); }
-    if(currentRef() === it.ref && it.texts[cur] && previewEl.className !== "preview") paintPreview(it.texts[cur], cur);
+    if(pickRef() === it.ref && it.texts[cur] && previewEl.className !== "preview") paintPreview(it.texts[cur], cur);
   }
 
   function flash(id, scroll){
@@ -797,43 +711,19 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
     setTimeout(function(){ var e2 = out.querySelector('.verse[data-id="'+id+'"] .card'); if(e2) e2.classList.remove("fresh"); }, 1200);
   }
 
-  function copyText(t){
-    if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
-    return new Promise(function(ok, fail){
-      var ta = document.createElement("textarea");
-      ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      var done = false; try{ done = document.execCommand("copy"); }catch(e){}
-      ta.remove();
-      if(done) ok(); else fail();
-    });
-  }
-
   out.addEventListener("click", function(e){
     var b = e.target.closest("[data-a]");
     if(!b) return;
     var li = b.closest(".verse"), it = li && byId(li.getAttribute("data-id"));
     if(!it) return;
     var a = b.getAttribute("data-a");
-    if(a === "fav"){
-      it.fav = !it.fav; store(); render();
-      var again = out.querySelector('.verse[data-id="'+it.id+'"] [data-a="fav"]');
-      if(again) again.focus({preventScroll:true});
-    } else if(a === "retry"){
+    if(a === "retry"){
       delete failed[it.id + "|" + cur];
       paintCard(it); need(it, cur);
-    } else if(a === "copy"){
-      var t = textOf(it), shown = t.text ? t : t.other;
-      if(!shown){ notify("The " + cur + " text of " + it.ref + " hasn't loaded yet."); return; }
-      copyText("“" + shown.text + "” " + it.ref + " (" + shown.tr + ")")
-        .then(function(){ notify("Copied " + it.ref + " (" + shown.tr + ")."); }, function(){ notify("Couldn't copy here. Select the text and copy it instead."); });
-    } else if(a === "edit"){
-      startEdit(it);
     } else if(a === "remove"){
       var at = items.indexOf(it);
       var next = li.nextElementSibling || li.previousElementSibling, nextId = next && next.getAttribute("data-id");
       items.splice(at, 1);
-      if(editingId === it.id) clearForm();
       store(); render();
       var f = nextId && out.querySelector('.verse[data-id="'+nextId+'"] [data-a]');
       if(f) f.focus({preventScroll:true});
@@ -843,11 +733,6 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
       }, true);
     }
   });
-
-  $("#q").addEventListener("input", function(){ q = this.value; render(); });
-  var favBtn = $("#favFilter");
-  function paintFav(){ favBtn.setAttribute("aria-pressed", favOnly); }
-  favBtn.addEventListener("click", function(){ favOnly = !favOnly; paintFav(); render(); });
 
   // ---------- toast ----------
   var toast = $("#toast"), toastText = $("#toastText"), toastBtns = $("#toastBtns"), toastTimer = null, onYes = null;
@@ -918,8 +803,8 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
       var incoming = fromList(list);
       if(!incoming.length){ notify("That file has no verses in it."); return; }
       function apply(){
-        items = incoming; failed = {}; q = ""; $("#q").value = ""; favOnly = false; paintFav();
-        clearForm(); store(); render();
+        items = incoming; failed = {};
+        store(); render();
         notify("Imported " + plural(incoming.length, "verse") + ".");
       }
       if(items.length) ask("Replace your " + plural(items.length, "verse") + " with the " + incoming.length + " in " + file.name + "?", "Replace", apply);
