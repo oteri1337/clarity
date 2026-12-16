@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vera</title>
+<meta name="description" content="Save the Bible verses you want to keep. They stay in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f7b63'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 10.5c-2.2-1.7-5.1-2.3-8.5-1.9v13c3.4-.4 6.3.2 8.5 1.9 2.2-1.7 5.1-2.3 8.5-1.9v-13c-3.4-.4-6.3.2-8.5 1.9z'/%3E%3Cpath d='M16 10.5v13'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap">
+<script>try{var t=localStorage.getItem('vera-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<style>
+/* Layout: one column. The add form on top, then search and sort, then the saved verses as a reading list. */
+:root{
+  --bg:#f7f7f8; --surface:#ffffff; --soft:#eeeef1;
+  --fg:#141418; --muted:#6b6b76; --faint:#a3a3ad; --line:#e6e6ea;
+  --focus:#3d5afe; --brand:#0f7b63; --love:#e0245e; --love-soft:#fdeaf0; --flash:#e3f4ee; --err:#c62828;
+  --tag-bg:#e2f1ec; --tag-fg:#0f6b56; --tag-ring:transparent;
+  --font-display:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --font-read:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --font-ui:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e0e10; --surface:#1b1b1f; --soft:#242429;
+    --fg:#ececef; --muted:#9b9ba6; --faint:#5e5e68; --line:#26262c;
+    --focus:#8fa2ff; --brand:#3ccf9f; --love:#ff5d8f; --love-soft:#2e1620; --flash:#13291f; --err:#ff8a80;
+    --tag-bg:#15302a; --tag-fg:#7fe0bf; --tag-ring:rgba(255,255,255,.1);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e0e10; --surface:#1b1b1f; --soft:#242429;
+  --fg:#ececef; --muted:#9b9ba6; --faint:#5e5e68; --line:#26262c;
+  --focus:#8fa2ff; --brand:#3ccf9f; --love:#ff5d8f; --love-soft:#2e1620; --flash:#13291f; --err:#ff8a80;
+  --tag-bg:#15302a; --tag-fg:#7fe0bf; --tag-ring:rgba(255,255,255,.1);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--font-ui); font-size:15px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+svg.i{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+
+.app{max-width:820px; margin:0 auto; padding-inline:20px; padding-block:44px 80px}
+
+/* ---- head ---- */
+.head{display:flex; align-items:center; justify-content:space-between; gap:12px}
+h1{
+  font-family:var(--font-display); font-weight:400;
+  font-size:clamp(38px,8vw,50px); line-height:1; letter-spacing:-.01em; margin:0;
+}
+.sub{margin:6px 0 0; color:var(--muted); font-size:14px}
+.htools{display:flex; align-items:center; gap:6px}
+.mode{
+  width:38px; height:38px; flex:none; display:grid; place-items:center;
+  border:0; border-radius:10px; background:var(--soft); color:var(--muted);
+  transition:background-color .12s, color .12s;
+}
+.mode:hover{color:var(--fg)}
+.mode svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+
+/* Message strip: copy, undo, export and import results, the replace check */
+.panel{
+  margin-top:18px; display:flex; align-items:center; justify-content:space-between; gap:10px 14px; flex-wrap:wrap;
+  padding:9px 9px 9px 14px; border-radius:11px; background:var(--soft); font-size:14px;
+}
+.panel[hidden]{display:none}
+.panel span{min-width:0; overflow-wrap:anywhere}
+.pbtns{display:flex; gap:6px}
+.pbtns button{height:32px; padding:0 14px; border:0; border-radius:8px; font-size:13px; font-weight:500; background:var(--surface); color:var(--fg)}
+.pbtns button.primary{background:var(--fg); color:var(--bg)}
+
+/* ---- add form ---- */
+.add{
+  margin-top:26px; padding:12px 16px 12px; border-radius:14px;
+  background:var(--surface); border:1px solid var(--line);
+  display:flex; flex-direction:column; gap:6px; transition:border-color .15s;
+}
+.add:focus-within{border-color:var(--faint)}
+.add.editing{border-color:var(--brand)}
+.r1{display:flex; align-items:center; gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:8px}
+.r1 input{
+  flex:1 1 200px; min-width:0; border:0; background:transparent; outline:none;
+  font-size:17px; font-weight:500; padding:6px 0;
+}
+.r1 input::placeholder,.add textarea::placeholder,.add .note::placeholder{color:var(--faint); font-weight:400}
+.pick{display:flex; align-items:center; gap:8px; margin-left:auto}
+select{
+  height:34px; border:0; border-radius:9px; background:var(--soft); color:var(--fg);
+  font-size:13px; font-weight:500; padding:0 8px;
+}
+.btn{
+  height:34px; padding:0 14px; border:0; border-radius:9px; flex:none;
+  background:var(--soft); color:var(--fg); font-size:13px; font-weight:500;
+  display:inline-flex; align-items:center; gap:6px;
+}
+.btn.primary{background:var(--fg); color:var(--bg)}
+.btn:disabled{opacity:.4; cursor:default}
+.btn[hidden]{display:none}
+.add textarea{
+  width:100%; min-height:72px; resize:none; overflow:hidden; border:0; background:transparent; outline:none;
+  font-family:var(--font-read); font-size:18px; line-height:1.6; padding:8px 0 4px;
+}
+.add .note{
+  width:100%; border:0; border-top:1px solid var(--line); background:transparent; outline:none;
+  font-size:14px; padding:10px 0 4px;
+}
+.r3{display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; padding-top:4px}
+.hint{flex:1 1 260px; margin:0; font-size:12.5px; color:var(--muted)}
+.hint.err{color:var(--err)}
+.r3 .btns{display:flex; gap:6px; margin-left:auto}
+
+/* ---- search, sort, hearted filter ---- */
+.tools{margin-top:26px; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.search{display:block; position:relative; flex:1 1 220px}
+.search svg{
+  position:absolute; left:11px; top:50%; transform:translateY(-50%);
+  width:15px; height:15px; color:var(--faint); pointer-events:none;
+}
+.search input{
+  width:100%; height:36px; padding:0 10px 0 33px; font-size:14px;
+  background:var(--soft); border:1px solid transparent; border-radius:9px;
+}
+.search input::placeholder{color:var(--faint)}
+.tools select{height:36px}
+.favf{
+  height:36px; padding:0 12px; border:0; border-radius:9px; background:var(--soft); color:var(--muted);
+  display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:500;
+}
+.favf svg{width:16px; height:16px}
+.favf[aria-pressed="true"]{background:var(--love-soft); color:var(--love)}
+.favf[aria-pressed="true"] svg{fill:currentColor}
+
+.count{
+  margin-top:22px; padding-bottom:8px; border-bottom:1px solid var(--fg);
+  display:flex; justify-content:space-between; align-items:baseline;
+  font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.1em; color:var(--muted);
+}
+.count .n{font-family:var(--font-mono); letter-spacing:0; color:var(--faint); font-variant-numeric:tabular-nums}
+
+/* ---- saved verses ---- */
+ul.list{list-style:none; margin:0; padding:0}
+.verse + .verse{border-top:1px solid var(--line)}
+.card{margin-inline:-10px; padding:16px 10px; border-radius:11px; transition:background-color .6s}
+.card.fresh{background:var(--flash); transition:none}
+.vhead{display:flex; align-items:center; gap:10px; min-height:34px}
+.ref{font-size:15px; font-weight:600; letter-spacing:-.005em}
+.ver{
+  flex:none; height:21px; padding:0 6px; display:grid; place-items:center; border-radius:6px;
+  background:var(--tag-bg); color:var(--tag-fg); box-shadow:inset 0 0 0 1px var(--tag-ring);
+  font-family:var(--font-mono); font-size:11px; font-weight:600; letter-spacing:.02em;
+}
+.acts{margin-left:auto; display:flex; gap:2px; flex:none}
+.ib{
+  width:34px; height:34px; flex:none; display:grid; place-items:center;
+  border:0; border-radius:9px; background:none; color:var(--faint);
+  transition:background-color .12s, color .12s;
+}
+.ib:hover{background:var(--soft); color:var(--fg)}
+.ib.fav{color:var(--love)}
+.ib.fav:hover{background:var(--love-soft); color:var(--love)}
+.ib.fav.on svg{fill:currentColor}
+.vtext{margin:6px 0 0; font-family:var(--font-read); font-size:19px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere}
+.vnote{
+  margin:10px 0 0; padding-left:12px; border-left:2px solid var(--line);
+  font-size:13.5px; color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.none{padding:22px 0; font-size:14px; color:var(--faint)}
+
+@media (max-width:540px){
+  .app{padding-block:28px 64px}
+  .pick{margin-left:0; width:100%}
+  .pick select{flex:1}
+  .vtext{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main class="app">
+  <header class="head">
+    <div>
+      <h1>Vera</h1>
+      <p class="sub">Bible verses you want to keep</p>
+    </div>
+    <div class="htools">
+      <a class="mode" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V19a1 1 0 0 0 1 1h3.5v-5.5h4V20h3.5a1 1 0 0 0 1-1V9.5"/></svg></a>
+      <button type="button" class="mode" id="importBtn" aria-label="Import verses" title="Import verses">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4.5M7.8 8.7 12 4.5l4.2 4.2"/><path d="M4.5 14.5v3.3a1.7 1.7 0 0 0 1.7 1.7h11.6a1.7 1.7 0 0 0 1.7-1.7v-3.3"/></svg>
+      </button>
+      <button type="button" class="mode" id="exportBtn" aria-label="Export verses" title="Export verses">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5V15M7.8 10.8 12 15l4.2-4.2"/><path d="M4.5 14.5v3.3a1.7 1.7 0 0 0 1.7 1.7h11.6a1.7 1.7 0 0 0 1.7-1.7v-3.3"/></svg>
+      </button>
+      <button type="button" class="mode" id="modeBtn"></button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <div class="panel" id="panel" role="status" aria-live="polite" hidden>
+    <span id="panelText"></span>
+    <div class="pbtns" id="panelBtns"></div>
+  </div>
+
+  <form class="add" id="addForm" autocomplete="off">
+    <div class="r1">
+      <input type="text" id="ref" placeholder="John 3:16" aria-label="Reference, like John 3:16" enterkeyhint="search">
+      <div class="pick">
+        <select id="ver" aria-label="Translation"></select>
+        <button type="button" class="btn" id="lookBtn">Look up</button>
+      </div>
+    </div>
+    <textarea id="text" rows="2" placeholder="The verse text" aria-label="Verse text"></textarea>
+    <input type="text" class="note" id="note" placeholder="A note, if you want one" aria-label="Note">
+    <div class="r3">
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <div class="btns">
+        <button type="button" class="btn" id="cancelBtn" hidden>Cancel</button>
+        <button type="submit" class="btn primary" id="saveBtn">Save verse</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="tools">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="q" placeholder="Search verses and notes" aria-label="Search verses and notes">
+    </label>
+    <select id="sort" aria-label="Sort">
+      <option value="new">Newest first</option>
+      <option value="bible">Bible order</option>
+    </select>
+    <button type="button" class="favf" id="favFilter" aria-pressed="false">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.3-4.4-9.3-8.9C1.3 7.8 3.4 4.2 7.1 4.2c2 0 3.5 1 4.9 2.9 1.4-1.9 2.9-2.9 4.9-2.9 3.7 0 5.8 3.6 4.4 6.9C19.3 15.6 12 20 12 20z"/></svg>
+      Hearted
+    </button>
+  </div>
+
+  <div class="count"><span id="countLabel">Saved</span><span class="n" id="countN">0</span></div>
+  <section id="out"></section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "vera-verses-v1", VER_KEY = "vera-version", SORT_KEY = "vera-sort", MODE_KEY = "vera-theme";
+  var API = "https://bible-api.com/";
+
+  // [short name, bible-api.com id or "" when it can't be looked up, full name]
+  // The service only carries public-domain translations, so the others take pasted text.
+  var VERSIONS = [
+    ["KJV","kjv","King James Version"],
+    ["WEB","web","World English Bible"],
+    ["BSB","bsb","Berean Standard Bible"],
+    ["ASV","asv","American Standard Version"],
+    ["BBE","bbe","Bible in Basic English"],
+    ["DRA","dra","Douay-Rheims"],
+    ["Darby","darby","Darby Bible"],
+    ["NKJV","","New King James Version"],
+    ["NIV","","New International Version"],
+    ["ESV","","English Standard Version"],
+    ["NLT","","New Living Translation"],
+    ["AMP","","Amplified Bible"],
+    ["NASB","","New American Standard Bible"],
+    ["CSB","","Christian Standard Bible"],
+    ["MSG","","The Message"]
+  ];
+  function verInfo(id){ for(var i=0;i<VERSIONS.length;i++) if(VERSIONS[i][0] === id) return {id:id, api:VERSIONS[i][1], name:VERSIONS[i][2]}; return {id:id, api:"", name:id}; }
+
+  // ---------- books, for tidy references and Bible order ----------
+  // "Name|aliases"; a numbered book's aliases get its number in front (1 Samuel: 1sam, 1sa …)
+  var BOOK_SRC = (
+    "Genesis|gen ge gn;Exodus|exo ex exod;Leviticus|lev le lv;Numbers|num nu nm nb;Deuteronomy|deut deu dt;" +
+    "Joshua|josh jos jsh;Judges|judg jdg jg jdgs;Ruth|rut ru rth;1 Samuel|sam sa sm;2 Samuel|sam sa sm;" +
+    "1 Kings|kgs ki kin;2 Kings|kgs ki kin;1 Chronicles|chr chron ch;2 Chronicles|chr chron ch;Ezra|ezr;" +
+    "Nehemiah|neh ne;Esther|esth est es;Job|jb;Psalms|psalm ps psa pss psm;Proverbs|prov pro prv pr;" +
+    "Ecclesiastes|eccl ecc ec qoh;Song of Solomon|song songofsongs sos sng canticles;Isaiah|isa is;" +
+    "Jeremiah|jer je jr;Lamentations|lam la;Ezekiel|ezek eze ezk;Daniel|dan da dn;Hosea|hos ho;Joel|jl joe;" +
+    "Amos|am;Obadiah|obad ob;Jonah|jon jnh;Micah|mic mc;Nahum|nah na;Habakkuk|hab hb;Zephaniah|zeph zep zp;" +
+    "Haggai|hag hg;Zechariah|zech zec zc;Malachi|mal ml;Matthew|matt mat mt;Mark|mrk mk mr;Luke|luk lk;" +
+    "John|jn jhn joh;Acts|act ac;Romans|rom ro rm;1 Corinthians|cor co;2 Corinthians|cor co;Galatians|gal ga;" +
+    "Ephesians|eph ephes;Philippians|phil php pp;Colossians|col;1 Thessalonians|thess thes th;" +
+    "2 Thessalonians|thess thes th;1 Timothy|tim ti tm;2 Timothy|tim ti tm;Titus|tit;Philemon|philem phm phlm;" +
+    "Hebrews|heb;James|jas jm jam;1 Peter|pet pe pt;2 Peter|pet pe pt;1 John|jn jhn jo joh;2 John|jn jhn jo joh;" +
+    "3 John|jn jhn jo joh;Jude|jud jde;Revelation|rev re rv revelations"
+  ).split(";");
+  var BOOKS = [], ALIAS = {};
+  function bookKey(s){
+    s = String(s).toLowerCase().replace(/\./g, " ").trim();
+    s = s.replace(/^(iii|third|3rd)\s+/, "3").replace(/^(ii|second|2nd)\s+/, "2").replace(/^(i|first|1st)\s+/, "1");
+    return s.replace(/[^a-z0-9]/g, "");
+  }
+  BOOK_SRC.forEach(function(entry, i){
+    var p = entry.split("|"), name = p[0], num = /^[123] /.test(name) ? name.charAt(0) : "";
+    BOOKS.push(name);
+    ALIAS[bookKey(name)] = i;
+    p[1].split(" ").forEach(function(a){ ALIAS[num + a] = i; });
+  });
+  function findBook(raw){
+    var k = bookKey(raw);
+    if(!k) return -1;
+    if(ALIAS.hasOwnProperty(k)) return ALIAS[k];
+    if(k.replace(/^[123]/, "").length < 3) return -1;
+    var hit = -1;
+    for(var i=0;i<BOOKS.length;i++){
+      if(bookKey(BOOKS[i]).indexOf(k) === 0){ if(hit !== -1) return -1; hit = i; }
+    }
+    return hit;
+  }
+  // "jn 3 16", "1 cor 13:4-7", "Ps 23", "John 3:16-4:2" → tidy reference with a sort key
+  var REF_RX = /^\s*((?:[123]|iii|ii|i|1st|2nd|3rd|first|second|third)?\s*\.?\s*[a-z][a-z .]*?)\.?\s*(\d+)(?:(?:\s*[:.]\s*|\s+)(\d+)(?:\s*[-–—]\s*(\d+)(?:\s*[:.]\s*(\d+))?)?)?\s*$/i;
+  function parseRef(s){
+    var m = REF_RX.exec(String(s || ""));
+    if(!m) return null;
+    var b = findBook(m[1]);
+    if(b === -1) return null;
+    var ch = +m[2], v = m[3] ? +m[3] : 0;
+    var name = BOOKS[b] === "Psalms" ? "Psalm" : BOOKS[b];
+    var ref = name + " " + ch;
+    if(v){
+      ref += ":" + v;
+      if(m[5]) ref += "-" + (+m[4]) + ":" + (+m[5]);
+      else if(m[4] && +m[4] !== v) ref += "-" + (+m[4]);
+    }
+    return {ref:ref, key:b * 1e6 + ch * 1e3 + v};
+  }
+  function tidyRef(s){ var p = parseRef(s); return p ? p.ref : String(s || "").replace(/\s+/g, " ").trim(); }
+  function orderKey(it){ var p = parseRef(it.ref); return p ? p.key : 1e9; }
+
+  // ---------- storage ----------
+  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function uid(){ return "v" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function clean(t){ return String(t == null ? "" : t).replace(/[ \t]*\n[ \t]*/g, " ").replace(/\s+/g, " ").trim(); }
+  function normalize(x){
+    if(!x || !x.ref || !x.text) return null;
+    return {
+      id: String(x.id || uid()), ref: tidyRef(x.ref), version: String(x.version || "KJV"),
+      text: String(x.text).trim(), note: x.note ? String(x.note) : "", fav: x.fav === true,
+      added: x.added && !isNaN(Date.parse(x.added)) ? x.added : new Date().toISOString()
+    };
+  }
+  function fromList(p){ return p.map(normalize).filter(Boolean); }
+  function restore(){
+    var raw = get(KEY);
+    if(raw){ try{ var p = JSON.parse(raw); if(Array.isArray(p)) return fromList(p); }catch(e){} }
+    return [];
+  }
+  var items = restore();
+  function store(){ set(KEY, JSON.stringify(items)); }
+
+  // ---------- helpers ----------
+  function $(s){ return document.querySelector(s); }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function byId(id){ for(var i=0;i<items.length;i++) if(items[i].id === id) return items[i]; return null; }
+  function plural(n, w){ return n + " " + w + (n === 1 ? "" : "s"); }
+
+  function svg(d){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'; }
+  var I = {
+    heart:  svg('<path d="M12 20s-7.3-4.4-9.3-8.9C1.3 7.8 3.4 4.2 7.1 4.2c2 0 3.5 1 4.9 2.9 1.4-1.9 2.9-2.9 4.9-2.9 3.7 0 5.8 3.6 4.4 6.9C19.3 15.6 12 20 12 20z"/>'),
+    copy:   svg('<rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8"/>'),
+    edit:   svg('<path d="M4.5 19.5h4l10-10a2.83 2.83 0 0 0-4-4l-10 10z"/><path d="M13 7l4 4"/>'),
+    remove: svg('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6l4.8 4.8M14.4 9.6l-4.8 4.8"/>')
+  };
+
+  // ---------- form ----------
+  var form = $("#addForm"), refEl = $("#ref"), verEl = $("#ver"), textEl = $("#text"), noteEl = $("#note");
+  var lookBtn = $("#lookBtn"), saveBtn = $("#saveBtn"), cancelBtn = $("#cancelBtn"), hintEl = $("#hint");
+  var editingId = null, busy = false;
+
+  verEl.innerHTML =
+    '<optgroup label="Look up the text">' + VERSIONS.filter(function(v){ return v[1]; }).map(opt).join("") + '</optgroup>' +
+    '<optgroup label="Paste the text">' + VERSIONS.filter(function(v){ return !v[1]; }).map(opt).join("") + '</optgroup>';
+  function opt(v){ return '<option value="'+esc(v[0])+'" title="'+esc(v[2])+'">'+esc(v[0])+'</option>'; }
+  // The translation picked last time, or KJV
+  function savedVer(){
+    var v = get(VER_KEY);
+    return VERSIONS.some(function(x){ return x[0] === v; }) ? v : "KJV";
+  }
+  verEl.value = savedVer();
+
+  function hint(msg, isErr){
+    hintEl.textContent = msg;
+    hintEl.classList.toggle("err", !!isErr);
+  }
+  function defaultHint(){
+    var v = verInfo(verEl.value);
+    if(v.api) hint("Look up gets the " + v.id + " text from bible-api.com. Your verses stay in this browser.");
+    else hint(v.name + " can't be looked up, so paste its text in. Your verses stay in this browser.");
+  }
+  function paintLook(){
+    var v = verInfo(verEl.value);
+    lookBtn.hidden = !v.api;
+    lookBtn.disabled = busy;
+    saveBtn.disabled = busy;
+  }
+  function grow(){ textEl.style.height = "auto"; textEl.style.height = textEl.scrollHeight + "px"; }
+
+  verEl.addEventListener("change", function(){ set(VER_KEY, this.value); paintLook(); defaultHint(); });
+  textEl.addEventListener("input", grow);
+  textEl.addEventListener("keydown", function(e){
+    if(e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); save(); }
+  });
+  // Enter in the reference box looks the verse up (or moves on to the text when it can't be looked up)
+  refEl.addEventListener("keydown", function(e){
+    if(e.key !== "Enter") return;
+    e.preventDefault();
+    if(verInfo(verEl.value).api) lookUp(null); else textEl.focus();
+  });
+  refEl.addEventListener("blur", function(){
+    var p = parseRef(refEl.value);
+    if(p) refEl.value = p.ref;
+  });
+  lookBtn.addEventListener("click", function(){ lookUp(null); });
+
+  function setBusy(on){
+    busy = on;
+    lookBtn.textContent = on ? "Looking up…" : "Look up";
+    paintLook();
+  }
+
+  function lookUp(then){
+    if(busy) return;
+    var raw = refEl.value.trim();
+    var v = verInfo(verEl.value);
+    if(!raw){ hint("Type a reference first, like John 3:16.", true); refEl.focus(); return; }
+    if(!v.api){ defaultHint(); textEl.focus(); return; }
+    var q = tidyRef(raw);
+    setBusy(true);
+    hint("Looking up " + q + " (" + v.id + ")…");
+    fetch(API + encodeURIComponent(q) + "?translation=" + v.api, {headers:{"Accept":"application/json"}})
+      .then(function(r){
+        if(r.status === 429) throw {msg:"Too many look-ups in a row. Wait a few seconds and try again."};
+        if(r.status === 404) throw {msg:"Couldn't find " + q + ". Check the book, chapter and verse."};
+        if(!r.ok) throw {msg:"The look-up service had a problem (" + r.status + "). Try again, or paste the text."};
+        return r.json();
+      })
+      .then(function(d){
+        if(!d || !d.text) throw {msg:"Couldn't find " + q + ". Check the book, chapter and verse."};
+        setBusy(false);
+        refEl.value = tidyRef(d.reference || q);
+        textEl.value = clean(d.text);
+        grow();
+        if(then) then();
+        else { defaultHint(); noteEl.focus(); }
+      })
+      .catch(function(err){
+        setBusy(false);
+        hint(err && err.msg ? err.msg : "Couldn't reach the look-up service. Check your connection, or paste the text.", true);
+      });
+  }
+
+  function resetForm(){
+    editingId = null;
+    form.reset();
+    verEl.value = savedVer();
+    form.classList.remove("editing");
+    saveBtn.textContent = "Save verse";
+    cancelBtn.hidden = true;
+    grow(); paintLook(); defaultHint();
+  }
+
+  function save(){
+    if(busy) return;
+    var ref = tidyRef(refEl.value), text = textEl.value.trim(), ver = verEl.value, note = noteEl.value.trim();
+    if(!ref){ hint("Add a reference, like John 3:16.", true); refEl.focus(); return; }
+    if(!text){
+      if(verInfo(ver).api){ lookUp(save); return; }
+      hint("Paste the " + ver + " text of " + ref + " first.", true); textEl.focus(); return;
+    }
+    var it;
+    if(editingId){
+      it = byId(editingId);
+      if(!it){ resetForm(); return; }
+      it.ref = ref; it.version = ver; it.text = text; it.note = note;
+    } else {
+      var dup = items.filter(function(x){ return x.ref.toLowerCase() === ref.toLowerCase() && x.version === ver; })[0];
+      if(dup){
+        hint(ref + " (" + ver + ") is already saved.", true);
+        flash(dup.id, true);
+        return;
+      }
+      it = {id:uid(), ref:ref, version:ver, text:text, note:note, fav:false, added:new Date().toISOString()};
+      items.push(it);
+    }
+    var wasEditing = !!editingId;
+    resetForm();
+    q = ""; $("#q").value = "";
+    if(!wasEditing){ favOnly = false; paintFav(); }
+    store(); render(); flash(it.id, wasEditing);
+    if(!wasEditing) refEl.focus();
+  }
+  form.addEventListener("submit", function(e){ e.preventDefault(); save(); });
+  cancelBtn.addEventListener("click", function(){ var id = editingId; resetForm(); render(); flash(id, true); });
+
+  function startEdit(it){
+    editingId = it.id;
+    refEl.value = it.ref;
+    if(!VERSIONS.some(function(v){ return v[0] === it.version; })){
+      verEl.insertAdjacentHTML("beforeend", '<option value="'+esc(it.version)+'">'+esc(it.version)+'</option>');
+    }
+    verEl.value = it.version;
+    textEl.value = it.text;
+    noteEl.value = it.note || "";
+    form.classList.add("editing");
+    saveBtn.textContent = "Update";
+    cancelBtn.hidden = false;
+    paintLook(); grow();
+    hint("Editing " + it.ref + ". Update saves your changes.");
+    form.scrollIntoView({behavior:"smooth", block:"center"});
+    textEl.focus({preventScroll:true});
+  }
+
+  // ---------- list ----------
+  var out = $("#out"), q = "", favOnly = false, sortBy = get(SORT_KEY) === "bible" ? "bible" : "new";
+  $("#sort").value = sortBy;
+
+  function rowHtml(it){
+    var fav = '<button type="button" class="ib fav'+(it.fav?" on":"")+'" data-a="fav" aria-pressed="'+it.fav+'" aria-label="'+(it.fav?"Hearted, tap to undo":"Heart it")+'" title="'+(it.fav?"Hearted, tap to undo":"Heart it")+'">'+I.heart+'</button>';
+    var b = function(a, label, icon){ return '<button type="button" class="ib" data-a="'+a+'" aria-label="'+label+' '+esc(it.ref)+'" title="'+label+'">'+icon+'</button>'; };
+    return '<li class="verse" data-id="'+esc(it.id)+'"><div class="card">' +
+      '<div class="vhead"><span class="ref">'+esc(it.ref)+'</span><span class="ver" title="'+esc(verInfo(it.version).name)+'">'+esc(it.version)+'</span>' +
+      '<div class="acts">'+fav+b("copy","Copy",I.copy)+b("edit","Edit",I.edit)+b("remove","Remove",I.remove)+'</div></div>' +
+      '<p class="vtext">'+esc(it.text)+'</p>' +
+      (it.note ? '<p class="vnote">'+esc(it.note)+'</p>' : '') +
+      '</div></li>';
+  }
+
+  function render(){
+    var s = q.trim().toLowerCase();
+    var list = items.filter(function(it){
+      if(favOnly && !it.fav) return false;
+      if(!s) return true;
+      return (it.ref + " " + it.version + " " + it.text + " " + it.note).toLowerCase().indexOf(s) !== -1;
+    });
+    if(sortBy === "bible"){
+      list.sort(function(a,b){ return (orderKey(a) - orderKey(b)) || a.ref.localeCompare(b.ref) || a.version.localeCompare(b.version); });
+    } else {
+      list.sort(function(a,b){ return b.added < a.added ? -1 : b.added > a.added ? 1 : 0; });
+    }
+    $("#countLabel").textContent = favOnly ? "Hearted" : "Saved";
+    $("#countN").textContent = list.length === items.length || (!s && !favOnly) ? plural(items.length, "verse") : list.length + " of " + plural(items.length, "verse");
+    if(list.length){ out.innerHTML = '<ul class="list">' + list.map(rowHtml).join("") + '</ul>'; return; }
+    var msg = !items.length ? "No verses yet. Type a reference above, like Psalm 23:1, and press Save verse."
+      : s ? "No verses match “" + q.trim() + "”."
+      : "No hearted verses yet. Tap the heart on a verse to keep it here.";
+    out.innerHTML = '<p class="none">' + esc(msg) + '</p>';
+  }
+
+  function flash(id, scroll){
+    var el = id && out.querySelector('.verse[data-id="'+id+'"] .card');
+    if(!el) return;
+    el.classList.add("fresh");
+    if(scroll) el.scrollIntoView({behavior:"smooth", block:"nearest"});
+    setTimeout(function(){ el.classList.remove("fresh"); }, 1200);
+  }
+
+  function copyText(t){
+    if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    return new Promise(function(ok, fail){
+      var ta = document.createElement("textarea");
+      ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var done = false; try{ done = document.execCommand("copy"); }catch(e){}
+      ta.remove();
+      if(done) ok(); else fail();
+    });
+  }
+
+  out.addEventListener("click", function(e){
+    var b = e.target.closest(".ib");
+    if(!b) return;
+    var li = b.closest(".verse"), it = li && byId(li.getAttribute("data-id"));
+    if(!it) return;
+    var a = b.getAttribute("data-a");
+    if(a === "fav"){
+      it.fav = !it.fav; store(); render();
+      var again = out.querySelector('.verse[data-id="'+it.id+'"] .ib.fav');
+      if(again) again.focus({preventScroll:true});
+    } else if(a === "copy"){
+      copyText("“" + it.text + "” " + it.ref + " (" + it.version + ")")
+        .then(function(){ notify("Copied " + it.ref + "."); }, function(){ notify("Couldn't copy here. Select the text and copy it instead."); });
+    } else if(a === "edit"){
+      startEdit(it);
+    } else if(a === "remove"){
+      var at = items.indexOf(it);
+      var next = li.nextElementSibling || li.previousElementSibling, nextId = next && next.getAttribute("data-id");
+      items.splice(at, 1);
+      if(editingId === it.id) resetForm();
+      store(); render();
+      var f = nextId && out.querySelector('.verse[data-id="'+nextId+'"] .ib');
+      if(f) f.focus({preventScroll:true});
+      ask("Removed " + it.ref + ".", "Undo", function(){
+        items.splice(Math.min(at, items.length), 0, it);
+        store(); render(); flash(it.id, true);
+      }, true);
+    }
+  });
+
+  $("#q").addEventListener("input", function(){ q = this.value; render(); });
+  $("#sort").addEventListener("change", function(){ sortBy = this.value; set(SORT_KEY, sortBy); render(); });
+  var favBtn = $("#favFilter");
+  function paintFav(){ favBtn.setAttribute("aria-pressed", favOnly); }
+  favBtn.addEventListener("click", function(){ favOnly = !favOnly; paintFav(); render(); });
+
+  // ---------- messages ----------
+  var panel = $("#panel"), panelText = $("#panelText"), panelBtns = $("#panelBtns"), panelTimer = null, onYes = null;
+  function notify(msg){
+    clearTimeout(panelTimer); onYes = null;
+    panelText.textContent = msg; panelBtns.innerHTML = ""; panel.hidden = false;
+    panelTimer = setTimeout(function(){ panel.hidden = true; }, 4500);
+  }
+  // A message with one action (Undo, Replace) and Cancel; an undo goes away on its own after a while
+  function ask(msg, yesLabel, yes, timed){
+    clearTimeout(panelTimer); onYes = yes;
+    panelText.textContent = msg;
+    panelBtns.innerHTML = '<button type="button" class="primary" data-p="yes">'+esc(yesLabel)+'</button>' + (timed ? '' : '<button type="button" data-p="no">Cancel</button>');
+    panel.hidden = false;
+    if(timed) panelTimer = setTimeout(function(){ panel.hidden = true; onYes = null; }, 8000);
+    else panelBtns.querySelector("button").focus();
+  }
+  panelBtns.addEventListener("click", function(e){
+    var b = e.target.closest("[data-p]");
+    if(!b) return;
+    var yes = onYes; onYes = null; clearTimeout(panelTimer); panel.hidden = true;
+    if(b.getAttribute("data-p") === "yes" && yes) yes();
+  });
+
+  // ---------- export ----------
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  $("#exportBtn").addEventListener("click", function(){
+    if(!items.length){ notify("There are no verses to export yet."); return; }
+    var d = new Date();
+    var fn = "vera-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + ".json";
+    var payload = JSON.stringify({app:"vera", version:1, exported:d.toISOString(), verses:items}, null, 2);
+    var done = "Exported " + plural(items.length, "verse") + " to " + fn + ".";
+    var askDl = (window.claude && typeof window.claude.use === "function") ? window.claude.use("downloads") : Promise.resolve(null);
+    askDl.then(function(dl){
+      if(dl){
+        dl.save({filename: fn, data: payload}).then(function(){ notify(done); }, function(err){
+          var code = err && err.code;
+          if(code === "declined") return;
+          if(code === "rate_limited"){ notify("A save prompt is already open. Finish that one first."); return; }
+          notify("Export isn't available in this view.");
+        });
+        return;
+      }
+      if(window.top !== window.self){ notify("Export isn't available in this view."); return; }
+      var url = URL.createObjectURL(new Blob([payload], {type:"application/json"}));
+      var a = document.createElement("a");
+      a.href = url; a.download = fn;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+      notify(done);
+    });
+  });
+
+  // ---------- import ----------
+  var importFile = $("#importFile");
+  $("#importBtn").addEventListener("click", function(){ importFile.click(); });
+  importFile.addEventListener("change", function(){
+    var file = importFile.files && importFile.files[0];
+    importFile.value = "";
+    if(!file) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var data;
+      try{ data = JSON.parse(String(r.result)); }catch(e){ data = null; }
+      var list = Array.isArray(data) ? data : (data && Array.isArray(data.verses) ? data.verses : null);
+      if(!list){ notify("That file isn't a Vera export. Pick the .json file you exported."); return; }
+      var incoming = fromList(list);
+      if(!incoming.length){ notify("That file has no verses in it."); return; }
+      function apply(){
+        items = incoming; q = ""; $("#q").value = ""; favOnly = false; paintFav();
+        resetForm(); store(); render();
+        notify("Imported " + plural(incoming.length, "verse") + ".");
+      }
+      if(items.length) ask("Replace your " + plural(items.length, "verse") + " with the " + incoming.length + " in " + file.name + "?", "Replace", apply);
+      else apply();
+    };
+    r.onerror = function(){ notify("That file couldn't be read. Try exporting it again."); };
+    r.readAsText(file);
+  });
+
+  // ---------- light / dark ----------
+  var root = document.documentElement, modeBtn = $("#modeBtn");
+  var darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  var SUN  = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8 8 0 1 1 9.4 4a6.5 6.5 0 0 0 10.6 10.6z"/></svg>';
+  function isDark(){
+    var t = root.getAttribute("data-theme");
+    if(t === "dark") return true;
+    if(t === "light") return false;
+    return !!(darkMQ && darkMQ.matches);
+  }
+  function paintModeBtn(){
+    var d = isDark(), label = d ? "Switch to light mode" : "Switch to dark mode";
+    modeBtn.innerHTML = d ? SUN : MOON;
+    modeBtn.setAttribute("aria-label", label);
+    modeBtn.title = label;
+  }
+  modeBtn.addEventListener("click", function(){
+    var next = isDark() ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    set(MODE_KEY, next);
+    paintModeBtn();
+  });
+  if(darkMQ && darkMQ.addEventListener) darkMQ.addEventListener("change", paintModeBtn);
+  paintModeBtn();
+
+  // ---------- boot ----------
+  paintLook(); defaultHint(); render();
+})();
+</script>
+</body>
+</html>
