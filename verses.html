@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Verses</title>
-<meta name="description" content="Save the Bible verses you want to keep, and read them in KJV, NKJV, ESV or NLT. They stay in your browser.">
+<meta name="description" content="Save the Bible verses you want to keep, and read them in KJV, NKJV, ESV, NLT, CSB or NASB. They stay in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f7b63'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 10.5c-2.2-1.7-5.1-2.3-8.5-1.9v13c3.4-.4 6.3.2 8.5 1.9 2.2-1.7 5.1-2.3 8.5-1.9v-13c-3.4-.4-6.3.2-8.5 1.9z'/%3E%3Cpath d='M16 10.5v13'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap">
@@ -146,6 +146,7 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
 @media (max-width:560px){
   .app{padding:30px 18px 32px}
   h1{font-size:38px}
+  .tr{gap:12px}
   .vtext{font-size:18.5px}
   .foot .src{margin-left:0}
 }
@@ -206,17 +207,22 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
   // Storage keys keep the app's first name (Vera), so verses saved before the rename still load.
   var KEY = "vera-verses-v1", TR_KEY = "vera-version", SORT_KEY = "vera-sort", MODE_KEY = "vera-theme", PICK_KEY = "vera-pick";
 
-  // The four translations a saved verse can be read in. NIV, the bestseller, isn't on any free service
-  // (its publisher had bolls.life take it down), so NKJV, the next one, takes its place.
-  // KJV comes from bible-api.com; bolls.life's KJV carries Strong's numbers and margin notes.
+  // The translations a saved verse can be read in: the bestsellers that can be fetched for free.
+  // NIV, the top one, isn't on any free service (its publisher had bolls.life take it down), and neither
+  // is NIrV; bolls.life only has NRSV's Catholic edition. So: ESV, KJV, NLT, NKJV, CSB and NASB.
+  // KJV comes from bible-api.com (bolls.life's KJV carries Strong's numbers and margin notes);
+  // the rest from bolls.life, where `code` is its name for the translation.
   var TRANS = [
     {id:"KJV",  name:"King James Version"},
-    {id:"NKJV", name:"New King James Version"},
-    {id:"ESV",  name:"English Standard Version"},
-    {id:"NLT",  name:"New Living Translation"}
+    {id:"NKJV", name:"New King James Version",           code:"NKJV"},
+    {id:"ESV",  name:"English Standard Version",         code:"ESV"},
+    {id:"NLT",  name:"New Living Translation",           code:"NLT"},
+    {id:"CSB",  name:"Christian Standard Bible",         code:"CSB17"},
+    {id:"NASB", name:"New American Standard Bible (1995)", code:"NASB"}
   ];
   var KJV_API = "https://bible-api.com/", BOLLS = "https://bolls.life/get-text/";
   function trName(id){ for(var i=0;i<TRANS.length;i++) if(TRANS[i].id === id) return TRANS[i].name; return id; }
+  function trCode(id){ for(var i=0;i<TRANS.length;i++) if(TRANS[i].id === id) return TRANS[i].code || id; return id; }
   function isTr(id){ return TRANS.some(function(t){ return t.id === id; }); }
 
   // ---------- books ----------
@@ -411,13 +417,16 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
 
   // ---------- fetching verse text ----------
   var decoder = document.createElement("textarea");
-  // bolls.life text is HTML: drop Strong's numbers and margin notes, keep the words, decode entities
-  function fromHtml(h){
+  // bolls.life text is HTML: drop Strong's numbers, footnote marks and bold psalm titles, keep the words,
+  // decode entities. NASB marks words the translators supplied with [brackets], which print in italics.
+  function fromHtml(h, tr){
     h = String(h || "")
-      .replace(/<S>[\s\S]*?<\/S>/gi, "").replace(/<sup>[\s\S]*?<\/sup>/gi, "")
+      .replace(/<S>[\s\S]*?<\/S>/gi, "").replace(/<sup>[\s\S]*?<\/sup>/gi, "").replace(/<b>[\s\S]*?<\/b>/gi, "")
       .replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "");
     decoder.innerHTML = h;
-    return clean(decoder.value);
+    var t = decoder.value;
+    if(tr === "NASB") t = t.replace(/\[([^\]]*)\]/g, "$1");
+    return clean(t);
   }
   function getJson(url){
     return fetch(url, {headers:{"Accept":"application/json"}}).then(function(r){
@@ -431,7 +440,7 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
   function bollsChapter(tr, b, ch){
     var k = tr + "/" + b + "/" + ch;
     if(!chapCache[k]){
-      chapCache[k] = getJson(BOLLS + tr + "/" + (b + 1) + "/" + ch + "/").then(function(list){
+      chapCache[k] = getJson(BOLLS + trCode(tr) + "/" + (b + 1) + "/" + ch + "/").then(function(list){
         if(!Array.isArray(list)) throw {msg:"The look-up service sent something unexpected."};
         // A translation taken down from bolls.life comes back as a notice in place of the verses
         if(list.some(function(x){ return /prohibited me from using/i.test(x && x.text); })) throw {msg:tr + " is no longer available from bolls.life.", gone:true};
@@ -460,7 +469,7 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
           if(!p.v) ok = true;
           else if(p.cross) ok = (c > p.ch || n >= p.v) && (c < p.ch2 || n <= p.v2);
           else ok = n >= p.v && n <= (p.to || p.v);
-          if(ok){ var t = fromHtml(x.text); if(t) parts.push(t); }
+          if(ok){ var t = fromHtml(x.text, tr); if(t) parts.push(t); }
         });
       });
       var text = clean(parts.join(" "));
@@ -629,7 +638,7 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
     var same = byRef(ref);
     if(same){ notify(ref + " is already saved."); flash(same.id, true); return; }
     var it = {id:uid(), ref:ref, note:note, added:new Date().toISOString(), texts:{}};
-    // The preview's text goes straight in; the other three load in the background
+    // The preview's text goes straight in; the other translations load in the background
     if(lastPreview.ref === ref && lastPreview.text) it.texts[lastPreview.tr] = lastPreview.text;
     items.push(it);
     noteEl.value = "";
