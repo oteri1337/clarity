@@ -7,35 +7,28 @@
 <meta name="description" content="Save the Bible verses you want to keep, and read them in KJV, NKJV, ESV or NLT. They stay in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f7b63'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 10.5c-2.2-1.7-5.1-2.3-8.5-1.9v13c3.4-.4 6.3.2 8.5 1.9 2.2-1.7 5.1-2.3 8.5-1.9v-13c-3.4-.4-6.3.2-8.5 1.9z'/%3E%3Cpath d='M16 10.5v13'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap">
 <script>try{var t=localStorage.getItem('vera-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style>
-/* Layout: one column. The add form on top (book, chapter and verse dropdowns), then the translation switch,
-   search and sort, then the saved verses as a reading list in the chosen translation. */
+/* Layout: one quiet column. Title, then the translation switch with search, then the verses
+   (text first, reference under it), then the add form at the bottom and a small footer. */
 :root{
-  --bg:#f7f7f8; --surface:#ffffff; --soft:#eeeef1;
-  --fg:#141418; --muted:#6b6b76; --faint:#a3a3ad; --line:#e6e6ea;
-  --focus:#3d5afe; --brand:#0f7b63; --love:#e0245e; --love-soft:#fdeaf0; --flash:#e3f4ee; --err:#c62828;
-  --tag-bg:#e2f1ec; --tag-fg:#0f6b56; --tag-ring:transparent;
+  --bg:#fbfbfa; --fg:#18181b; --muted:#71717a; --faint:#b4b4bb; --line:#ececee; --soft:#f1f1f2;
+  --focus:#3d5afe; --love:#e0245e; --flash:#eaf5f0; --err:#c62828;
   --font-display:'Instrument Serif',Georgia,'Times New Roman',serif;
   --font-read:'Source Serif 4',Georgia,'Times New Roman',serif;
   --font-ui:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --font-mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0e0e10; --surface:#1b1b1f; --soft:#242429;
-    --fg:#ececef; --muted:#9b9ba6; --faint:#5e5e68; --line:#26262c;
-    --focus:#8fa2ff; --brand:#3ccf9f; --love:#ff5d8f; --love-soft:#2e1620; --flash:#13291f; --err:#ff8a80;
-    --tag-bg:#15302a; --tag-fg:#7fe0bf; --tag-ring:rgba(255,255,255,.1);
+    --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
+    --focus:#8fa2ff; --love:#ff5d8f; --flash:#132a21; --err:#ff8a80;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0e0e10; --surface:#1b1b1f; --soft:#242429;
-  --fg:#ececef; --muted:#9b9ba6; --faint:#5e5e68; --line:#26262c;
-  --focus:#8fa2ff; --brand:#3ccf9f; --love:#ff5d8f; --love-soft:#2e1620; --flash:#13291f; --err:#ff8a80;
-  --tag-bg:#15302a; --tag-fg:#7fe0bf; --tag-ring:rgba(255,255,255,.1);
+  --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
+  --focus:#8fa2ff; --love:#ff5d8f; --flash:#132a21; --err:#ff8a80;
   color-scheme:dark;
 }
 
@@ -47,157 +40,132 @@ body{
 }
 button,input,select{font:inherit; color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
-svg.i{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--focus); outline-offset:2px; border-radius:4px}
+svg.i{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
 
-.app{max-width:820px; margin:0 auto; padding-inline:20px; padding-block:44px 80px}
+.app{max-width:680px; margin:0 auto; padding:48px 22px 40px}
 
 /* ---- head ---- */
-.head{display:flex; align-items:center; justify-content:space-between; gap:12px}
-h1{
-  font-family:var(--font-display); font-weight:400;
-  font-size:clamp(38px,8vw,50px); line-height:1; letter-spacing:-.01em; margin:0;
+.head{display:flex; align-items:center; justify-content:space-between}
+h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height:1; letter-spacing:-.01em; margin:0}
+.icon{
+  width:34px; height:34px; display:grid; place-items:center; flex:none;
+  border:0; border-radius:8px; background:none; color:var(--faint); text-decoration:none;
+  transition:color .12s, background-color .12s;
 }
-.sub{margin:6px 0 0; color:var(--muted); font-size:14px}
-.htools{display:flex; align-items:center; gap:6px}
-.mode{
-  width:38px; height:38px; flex:none; display:grid; place-items:center;
-  border:0; border-radius:10px; background:var(--soft); color:var(--muted);
-  transition:background-color .12s, color .12s;
-}
-.mode:hover{color:var(--fg)}
-.mode svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.icon:hover{color:var(--fg); background:var(--soft)}
+.icon[aria-pressed="true"]{color:var(--love)}
+.icon[aria-pressed="true"] svg{fill:currentColor}
+.htools{display:flex; gap:2px}
 
-/* Message strip: copy, undo, export and import results, the replace check */
-.panel{
-  margin-top:18px; display:flex; align-items:center; justify-content:space-between; gap:10px 14px; flex-wrap:wrap;
-  padding:9px 9px 9px 14px; border-radius:11px; background:var(--soft); font-size:14px;
+/* ---- translation switch, search, hearted, order ---- */
+.bar{margin-top:30px; display:flex; align-items:center; gap:4px 14px; flex-wrap:wrap}
+.tr{display:flex; gap:16px; margin-right:auto}
+.tr button{
+  border:0; background:none; padding:4px 0; color:var(--faint);
+  font-size:13px; font-weight:600; letter-spacing:.06em;
+  border-bottom:1.5px solid transparent; transition:color .12s, border-color .12s;
 }
-.panel[hidden]{display:none}
-.panel span{min-width:0; overflow-wrap:anywhere}
-.pbtns{display:flex; gap:6px}
-.pbtns button{height:32px; padding:0 14px; border:0; border-radius:8px; font-size:13px; font-weight:500; background:var(--surface); color:var(--fg)}
-.pbtns button.primary{background:var(--fg); color:var(--bg)}
+.tr button:hover{color:var(--muted)}
+.tr button[aria-checked="true"]{color:var(--fg); border-color:var(--fg)}
+.tools{display:flex; align-items:center; gap:2px}
+.search{position:relative; display:flex; align-items:center}
+.search svg{position:absolute; left:8px; width:15px; height:15px; color:var(--faint); pointer-events:none}
+.search input{
+  width:110px; height:34px; padding:0 8px 0 29px; border:0; border-radius:8px; background:none;
+  font-size:13.5px; outline:none; transition:width .18s, background-color .12s;
+}
+.search input:focus,.search input:not(:placeholder-shown){width:190px; background:var(--soft)}
+.search input::placeholder{color:var(--faint)}
+.order{border:0; background:none; height:34px; padding:0 6px; border-radius:8px; color:var(--faint); font-size:13px}
+.order:hover{color:var(--fg); background:var(--soft)}
 
-/* ---- add form ---- */
-.add{
-  margin-top:26px; padding:14px 16px 12px; border-radius:14px;
-  background:var(--surface); border:1px solid var(--line);
-  display:flex; flex-direction:column; gap:6px; transition:border-color .15s;
+/* ---- verses ---- */
+ul.list{list-style:none; margin:26px 0 0; padding:0}
+.card{margin:0 -12px; padding:16px 12px 14px; border-radius:12px; transition:background-color .6s}
+.card.fresh{background:var(--flash); transition:none}
+.verse + .verse .card{margin-top:6px}
+.vtext{margin:0; font-family:var(--font-read); font-size:19.5px; line-height:1.62; white-space:pre-wrap; overflow-wrap:anywhere}
+.vtext.wait{font-family:var(--font-ui); font-size:14px; color:var(--faint)}
+.meta{margin-top:6px; display:flex; align-items:center; gap:6px; min-height:30px}
+.ref{font-size:13.5px; font-weight:500; color:var(--muted); margin-right:2px}
+.alt{font-size:12px; color:var(--faint)}
+.acts{margin-left:auto; display:flex; gap:0}
+.meta .icon{width:30px; height:30px}
+.meta .icon svg{width:16px; height:16px}
+/* buttons stay out of the way until the verse is hovered or focused; a heart always shows once hearted */
+.meta .icon:not(.on){opacity:0; transition:opacity .15s, color .12s, background-color .12s}
+.card:hover .meta .icon,.card:focus-within .meta .icon{opacity:1}
+@media (hover:none){ .meta .icon:not(.on){opacity:.55} }
+.meta .icon.fav{color:var(--love)}
+.meta .icon.fav:hover{background:none}
+.meta .icon.on svg{fill:currentColor}
+.vmiss{margin:4px 0 0; font-size:12.5px; color:var(--faint)}
+.vmiss button{border:0; background:none; padding:0; margin-left:6px; color:var(--focus); font-size:12.5px; text-decoration:underline; text-underline-offset:2px}
+.vnote{margin:2px 0 0; font-family:var(--font-read); font-style:italic; font-size:15px; color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere}
+.none{margin:44px 0 10px; text-align:center; font-size:14px; color:var(--faint)}
+
+/* ---- add form, at the bottom ---- */
+.add{margin-top:44px; padding-top:22px; border-top:1px solid var(--line)}
+.add.editing{border-top-color:var(--fg)}
+.addhead{font-size:12px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin:0 0 10px}
+/* The dropdowns read as the reference itself: John 3:16–17 */
+.pick{display:flex; align-items:baseline; flex-wrap:wrap; gap:0 2px; font-size:21px; font-weight:500; letter-spacing:-.01em}
+.pick select{
+  -webkit-appearance:none; appearance:none; border:0; background:none; color:var(--fg); padding:0 1px; margin:0;
+  font:inherit; line-height:1.4; cursor:pointer; border-bottom:1.5px dashed var(--faint); border-radius:0;
 }
-.add:focus-within{border-color:var(--faint)}
-.add.editing{border-color:var(--brand)}
-/* Book, chapter, verse and to: each a small caption over its dropdown */
-.pickref{display:grid; grid-template-columns:minmax(0,2.6fr) repeat(3,minmax(0,1fr)); gap:8px}
-.fld{display:flex; flex-direction:column; gap:4px; min-width:0}
-.fld > span{font-size:10.5px; font-weight:500; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
-select{
-  width:100%; height:38px; border:0; border-radius:9px; background:var(--soft); color:var(--fg);
-  font-size:14px; font-weight:500; padding:0 8px;
+.pick select:hover{border-bottom-color:var(--muted)}
+.pick select:focus-visible{outline:none; border-bottom:1.5px solid var(--focus)}
+.pick option,.pick optgroup{font-size:15px; font-weight:400; letter-spacing:0; color:var(--fg); background:var(--bg)}
+.pick .sp{width:.3em}
+.pick .colon[hidden],.pick select[hidden]{display:none}
+.pick #to.none{color:var(--faint)}
+.measure{position:absolute; left:-9999px; top:0; visibility:hidden; white-space:pre; font-family:var(--font-ui); font-size:21px; font-weight:500; letter-spacing:-.01em}
+.preview{margin:10px 0 0; min-height:30px; font-family:var(--font-read); font-size:17.5px; line-height:1.6; color:var(--muted); overflow-wrap:anywhere}
+.preview.wait{font-family:var(--font-ui); font-size:13.5px; color:var(--faint)}
+.preview.bad{font-family:var(--font-ui); font-size:13.5px; color:var(--err)}
+.arow{margin-top:12px; display:flex; align-items:center; gap:10px}
+.note{
+  flex:1; min-width:0; height:38px; border:0; border-bottom:1px solid var(--line); background:none; outline:none;
+  font-size:14px; padding:0;
 }
-select:disabled{opacity:.45}
-/* The picked verse, read-only, in the translation chosen above the list */
-.preview{
-  margin:6px 0 0; padding:12px 0 6px; border-top:1px solid var(--line); min-height:56px;
-  font-family:var(--font-read); font-size:18px; line-height:1.6; overflow-wrap:anywhere;
-}
-.preview .ver{display:inline-grid; vertical-align:2px; margin-right:8px}
-.preview.wait,.preview.bad{font-family:var(--font-ui); font-size:14px; color:var(--muted)}
-.preview.bad{color:var(--err)}
-.add .note{
-  width:100%; border:0; border-top:1px solid var(--line); background:transparent; outline:none;
-  font-size:14px; padding:10px 0 4px;
-}
-.add .note::placeholder{color:var(--faint)}
-.r3{display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; padding-top:4px}
-.hint{flex:1 1 260px; margin:0; font-size:12.5px; color:var(--muted)}
-.hint.err{color:var(--err)}
-.r3 .btns{display:flex; gap:6px; margin-left:auto}
-.btn{
-  height:34px; padding:0 14px; border:0; border-radius:9px; flex:none;
-  background:var(--soft); color:var(--fg); font-size:13px; font-weight:500;
-}
+.note:focus{border-bottom-color:var(--muted)}
+.note::placeholder{color:var(--faint)}
+.btn{height:36px; padding:0 16px; border:0; border-radius:999px; background:var(--soft); color:var(--fg); font-size:13.5px; font-weight:500; flex:none}
 .btn.primary{background:var(--fg); color:var(--bg)}
 .btn[hidden]{display:none}
 
-/* ---- translation switch, search, sort, hearted filter ---- */
-.tools{margin-top:26px; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
-.seg{display:flex; padding:3px; gap:2px; border-radius:10px; background:var(--soft); flex:none}
-.seg button{
-  height:30px; padding:0 11px; border:0; border-radius:7px; background:none; color:var(--muted);
-  font-family:var(--font-mono); font-size:12px; font-weight:600; letter-spacing:.02em;
-  transition:background-color .12s, color .12s;
-}
-.seg button:hover{color:var(--fg)}
-.seg button[aria-checked="true"]{background:var(--surface); color:var(--fg); box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.search{display:block; position:relative; flex:1 1 180px}
-.search svg{
-  position:absolute; left:11px; top:50%; transform:translateY(-50%);
-  width:15px; height:15px; color:var(--faint); pointer-events:none;
-}
-.search input{
-  width:100%; height:36px; padding:0 10px 0 33px; font-size:14px;
-  background:var(--soft); border:1px solid transparent; border-radius:9px;
-}
-.search input::placeholder{color:var(--faint)}
-.tools select{width:auto; height:36px; font-size:13px}
-.favf{
-  height:36px; padding:0 12px; border:0; border-radius:9px; background:var(--soft); color:var(--muted);
-  display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:500;
-}
-.favf svg{width:16px; height:16px}
-.favf[aria-pressed="true"]{background:var(--love-soft); color:var(--love)}
-.favf[aria-pressed="true"] svg{fill:currentColor}
+/* ---- footer ---- */
+.foot{margin-top:48px; display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--faint)}
+.foot button{border:0; background:none; padding:0; color:var(--faint); font-size:12px}
+.foot button:hover{color:var(--fg)}
+.foot .src{margin-left:auto}
 
-.count{
-  margin-top:22px; padding-bottom:8px; border-bottom:1px solid var(--fg);
-  display:flex; justify-content:space-between; align-items:baseline;
-  font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.1em; color:var(--muted);
+/* ---- toast: saved, copied, undo, replace ---- */
+.toast{
+  position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:10;
+  max-width:calc(100% - 32px); display:flex; align-items:center; gap:14px;
+  padding:9px 10px 9px 16px; border-radius:12px; background:var(--fg); color:var(--bg);
+  font-size:13.5px; box-shadow:0 8px 28px rgba(0,0,0,.18);
 }
-.count .n{font-family:var(--font-mono); letter-spacing:0; color:var(--faint); font-variant-numeric:tabular-nums}
+.toast[hidden]{display:none}
+.toast span{min-width:0; overflow-wrap:anywhere}
+.toast .tb{display:flex; gap:4px; flex:none}
+.toast .tb:empty{display:none}
+.toast .tb button{height:28px; padding:0 10px; border:0; border-radius:7px; background:none; color:var(--bg); font-size:13px; font-weight:600; opacity:.85}
+.toast .tb button:hover{opacity:1}
+.toast .tb button.primary{background:var(--bg); color:var(--fg); opacity:1}
 
-/* ---- saved verses ---- */
-ul.list{list-style:none; margin:0; padding:0}
-.verse + .verse{border-top:1px solid var(--line)}
-.card{margin-inline:-10px; padding:16px 10px; border-radius:11px; transition:background-color .6s}
-.card.fresh{background:var(--flash); transition:none}
-.vhead{display:flex; align-items:center; gap:10px; min-height:34px}
-.ref{font-size:15px; font-weight:600; letter-spacing:-.005em}
-.ver{
-  flex:none; height:21px; padding:0 6px; display:grid; place-items:center; border-radius:6px;
-  background:var(--tag-bg); color:var(--tag-fg); box-shadow:inset 0 0 0 1px var(--tag-ring);
-  font-family:var(--font-mono); font-size:11px; font-weight:600; letter-spacing:.02em;
-}
-.acts{margin-left:auto; display:flex; gap:2px; flex:none}
-.ib{
-  width:34px; height:34px; flex:none; display:grid; place-items:center;
-  border:0; border-radius:9px; background:none; color:var(--faint);
-  transition:background-color .12s, color .12s;
-}
-.ib:hover{background:var(--soft); color:var(--fg)}
-.ib.fav{color:var(--love)}
-.ib.fav:hover{background:var(--love-soft); color:var(--love)}
-.ib.fav.on svg{fill:currentColor}
-.vtext{margin:6px 0 0; font-family:var(--font-read); font-size:19px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere}
-.vtext.wait{font-family:var(--font-ui); font-size:14px; color:var(--faint)}
-.vmiss{margin:6px 0 0; font-size:13px; color:var(--muted)}
-.vmiss button{border:0; background:none; padding:0; margin-left:4px; color:var(--focus); font-size:13px; font-weight:500; text-decoration:underline; text-underline-offset:2px}
-.vnote{
-  margin:10px 0 0; padding-left:12px; border-left:2px solid var(--line);
-  font-size:13.5px; color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere;
-}
-.none{padding:22px 0; font-size:14px; color:var(--faint)}
-
-@media (max-width:640px){
-  /* book across the top, then chapter, verse and to */
-  .pickref{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .fld.book{grid-column:1 / -1}
-  .seg{width:100%}
-  .seg button{flex:1}
-}
-@media (max-width:540px){
-  .app{padding-block:28px 64px}
-  .vtext{font-size:18px}
+@media (max-width:560px){
+  .app{padding:30px 18px 32px}
+  h1{font-size:38px}
+  .tr{width:100%; margin-right:0; justify-content:space-between}
+  .tools{width:100%}
+  .search{flex:1}
+  .search input,.search input:focus,.search input:not(:placeholder-shown){width:100%}
+  .vtext{font-size:18.5px}
+  .foot .src{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -206,65 +174,56 @@ ul.list{list-style:none; margin:0; padding:0}
 
 <main class="app">
   <header class="head">
-    <div>
-      <h1>Verses</h1>
-      <p class="sub">Bible verses you want to keep</p>
-    </div>
+    <h1>Verses</h1>
     <div class="htools">
-      <a class="mode" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V19a1 1 0 0 0 1 1h3.5v-5.5h4V20h3.5a1 1 0 0 0 1-1V9.5"/></svg></a>
-      <button type="button" class="mode" id="importBtn" aria-label="Import verses" title="Import verses">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4.5M7.8 8.7 12 4.5l4.2 4.2"/><path d="M4.5 14.5v3.3a1.7 1.7 0 0 0 1.7 1.7h11.6a1.7 1.7 0 0 0 1.7-1.7v-3.3"/></svg>
-      </button>
-      <button type="button" class="mode" id="exportBtn" aria-label="Export verses" title="Export verses">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5V15M7.8 10.8 12 15l4.2-4.2"/><path d="M4.5 14.5v3.3a1.7 1.7 0 0 0 1.7 1.7h11.6a1.7 1.7 0 0 0 1.7-1.7v-3.3"/></svg>
-      </button>
-      <button type="button" class="mode" id="modeBtn"></button>
-      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <a class="icon" href="index.html" aria-label="Home" title="Home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V19a1 1 0 0 0 1 1h3.5v-5.5h4V20h3.5a1 1 0 0 0 1-1V9.5"/></svg></a>
+      <button type="button" class="icon" id="modeBtn"></button>
     </div>
   </header>
 
-  <div class="panel" id="panel" role="status" aria-live="polite" hidden>
-    <span id="panelText"></span>
-    <div class="pbtns" id="panelBtns"></div>
+  <div class="bar">
+    <div class="tr" id="seg" role="radiogroup" aria-label="Read in"></div>
+    <div class="tools">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="q" placeholder="Search" aria-label="Search verses and notes">
+      </label>
+      <button type="button" class="icon" id="favFilter" aria-pressed="false" aria-label="Show hearted verses only" title="Hearted only">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.3-4.4-9.3-8.9C1.3 7.8 3.4 4.2 7.1 4.2c2 0 3.5 1 4.9 2.9 1.4-1.9 2.9-2.9 4.9-2.9 3.7 0 5.8 3.6 4.4 6.9C19.3 15.6 12 20 12 20z"/></svg>
+      </button>
+      <button type="button" class="order" id="order" title="Change the order"></button>
+    </div>
   </div>
 
+  <section id="out"></section>
+
   <form class="add" id="addForm" autocomplete="off">
-    <div class="pickref">
-      <label class="fld book"><span>Book</span><select id="book"></select></label>
-      <label class="fld"><span>Chapter</span><select id="chap"></select></label>
-      <label class="fld"><span>Verse</span><select id="verse"></select></label>
-      <label class="fld"><span>To</span><select id="to"></select></label>
+    <p class="addhead" id="addHead">Add a verse</p>
+    <div class="pick">
+      <select id="book" aria-label="Book" title="Book"></select><span class="sp"></span>
+      <select id="chap" aria-label="Chapter" title="Chapter"></select><span class="colon" id="colon">:</span>
+      <select id="verse" aria-label="Verse" title="Verse"></select>
+      <select id="to" aria-label="Up to verse" title="Up to verse, for a range"></select>
     </div>
     <p class="preview wait" id="preview" aria-live="polite"></p>
-    <input type="text" class="note" id="note" placeholder="A note, if you want one" aria-label="Note">
-    <div class="r3">
-      <p class="hint" id="hint" aria-live="polite"></p>
-      <div class="btns">
-        <button type="button" class="btn" id="cancelBtn" hidden>Cancel</button>
-        <button type="submit" class="btn primary" id="saveBtn">Save verse</button>
-      </div>
+    <div class="arow">
+      <input type="text" class="note" id="note" placeholder="Add a note" aria-label="Note">
+      <button type="button" class="btn" id="cancelBtn" hidden>Cancel</button>
+      <button type="submit" class="btn primary" id="saveBtn">Save</button>
     </div>
   </form>
 
-  <div class="tools">
-    <div class="seg" id="seg" role="radiogroup" aria-label="Read in"></div>
-    <label class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="q" placeholder="Search verses and notes" aria-label="Search verses and notes">
-    </label>
-    <select id="sort" aria-label="Sort">
-      <option value="new">Newest first</option>
-      <option value="bible">Bible order</option>
-    </select>
-    <button type="button" class="favf" id="favFilter" aria-pressed="false">
-      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.3-4.4-9.3-8.9C1.3 7.8 3.4 4.2 7.1 4.2c2 0 3.5 1 4.9 2.9 1.4-1.9 2.9-2.9 4.9-2.9 3.7 0 5.8 3.6 4.4 6.9C19.3 15.6 12 20 12 20z"/></svg>
-      Hearted
-    </button>
-  </div>
-
-  <div class="count"><span id="countLabel">Saved</span><span class="n" id="countN">0</span></div>
-  <section id="out"></section>
+  <footer class="foot">
+    <span id="countN"></span>
+    <button type="button" id="exportBtn">Export</button>
+    <button type="button" id="importBtn">Import</button>
+    <span class="src">Text from bible-api.com and bolls.life. Your verses stay in this browser.</span>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </footer>
 </main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><div class="tb" id="toastBtns"></div></div>
+<span class="measure" id="measure" aria-hidden="true"></span>
 
 <script>
 (function(){
@@ -599,14 +558,15 @@ ul.list{list-style:none; margin:0; padding:0}
   });
   paintSeg();
 
-  // ---------- form: the four reference dropdowns ----------
+  // ---------- add form: dropdowns that read as the reference ----------
   var form = $("#addForm"), bookEl = $("#book"), chapEl = $("#chap"), verseEl = $("#verse"), toEl = $("#to");
-  var noteEl = $("#note"), previewEl = $("#preview"), saveBtn = $("#saveBtn"), cancelBtn = $("#cancelBtn"), hintEl = $("#hint");
+  var colonEl = $("#colon"), noteEl = $("#note"), previewEl = $("#preview"), saveBtn = $("#saveBtn"), cancelBtn = $("#cancelBtn");
+  var addHead = $("#addHead"), measure = $("#measure");
   var editingId = null, keepRef = null;   // keepRef: an edited verse's reference the dropdowns can't show
 
-  function options(from, to, sel){
+  function options(from, to, sel, label){
     var h = "";
-    for(var n=from; n<=to; n++) h += '<option value="'+n+'"'+(n === sel ? " selected" : "")+'>'+n+'</option>';
+    for(var n=from; n<=to; n++) h += '<option value="'+n+'"'+(n === sel ? " selected" : "")+'>'+(label ? label(n) : n)+'</option>';
     return h;
   }
   bookEl.innerHTML =
@@ -616,19 +576,30 @@ ul.list{list-style:none; margin:0; padding:0}
   function fillChapters(ch){ chapEl.innerHTML = options(1, CHAPTERS[+bookEl.value].length, ch || 1); }
   function verseCount(){ return CHAPTERS[+bookEl.value][+chapEl.value - 1]; }
   function fillVerses(v){
-    // "All" is the whole chapter
-    verseEl.innerHTML = '<option value="0"'+(v === 0 ? " selected" : "")+'>All</option>' + options(1, verseCount(), v == null ? 1 : v);
+    // "all" is the whole chapter
+    verseEl.innerHTML = '<option value="0"'+(v === 0 ? " selected" : "")+'>all</option>' + options(1, verseCount(), v == null ? 1 : v);
   }
   function fillTo(to){
     var v = +verseEl.value, max = verseCount();
-    toEl.innerHTML = '<option value="0">–</option>' + (v && v < max ? options(v + 1, max, to || 0) : "");
-    toEl.disabled = !v || v >= max;
+    toEl.innerHTML = '<option value="0">–</option>' + (v && v < max ? options(v + 1, max, to || 0, function(n){ return "–" + n; }) : "");
+    toEl.hidden = !v || v >= max;
+  }
+  // Each dropdown is as wide as what it shows, so the line reads "John 3:16"
+  function fit(){
+    [bookEl, chapEl, verseEl, toEl].forEach(function(s){
+      var o = s.options[s.selectedIndex];
+      measure.textContent = o ? o.text : "";
+      s.style.width = (measure.offsetWidth + 4) + "px";
+    });
+    colonEl.hidden = +verseEl.value === 0;
+    toEl.classList.toggle("none", +toEl.value === 0);
   }
   function setPick(b, ch, v, to){
     bookEl.value = String(b);
     fillChapters(ch);
     fillVerses(v);
     fillTo(to);
+    fit();
   }
   function pickRef(){
     var b = +bookEl.value, ch = +chapEl.value, v = +verseEl.value, to = +toEl.value;
@@ -645,14 +616,8 @@ ul.list{list-style:none; margin:0; padding:0}
     if(!(v >= 0 && v <= CHAPTERS[b][ch - 1])) v = 1;
     setPick(b, ch, v, to);
   })();
-
-  function hint(msg, isErr){
-    hintEl.textContent = msg;
-    hintEl.classList.toggle("err", !!isErr);
-  }
-  function defaultHint(){
-    hint("Switch any saved verse between KJV, NKJV, ESV and NLT above the list. Text comes from bible-api.com and bolls.life; your verses stay in this browser.");
-  }
+  // Webfonts change the widths once they arrive
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   // The picked verse, read-only, in the translation the list is read in.
   // lastPreview is what it last showed, so saving doesn't fetch that text again.
@@ -663,7 +628,7 @@ ul.list{list-style:none; margin:0; padding:0}
     var have = byRef(ref);
     if(have && have.texts[tr]){ paintPreview(have.texts[tr], tr); return; }
     previewEl.className = "preview wait";
-    previewEl.textContent = "Loading " + ref + " (" + tr + ")…";
+    previewEl.textContent = "Loading…";
     previewTimer = setTimeout(function(){
       fetchText(ref, tr).then(function(text){
         if(seq === previewSeq) paintPreview(text, tr);
@@ -677,13 +642,13 @@ ul.list{list-style:none; margin:0; padding:0}
   function paintPreview(text, tr){
     lastPreview = {ref:currentRef(), tr:tr, text:text};
     previewEl.className = "preview";
-    previewEl.innerHTML = '<span class="ver" title="'+esc(trName(tr))+'">'+tr+'</span>' + esc(text);
+    previewEl.textContent = text;
   }
 
   function pickChanged(){
     keepRef = null;
     rememberPick();
-    defaultHint();
+    fit();
     showPreview();
   }
   bookEl.addEventListener("change", function(){ fillChapters(1); fillVerses(1); fillTo(0); pickChanged(); });
@@ -696,7 +661,8 @@ ul.list{list-style:none; margin:0; padding:0}
     editingId = null; keepRef = null;
     noteEl.value = "";
     form.classList.remove("editing");
-    saveBtn.textContent = "Save verse";
+    addHead.textContent = "Add a verse";
+    saveBtn.textContent = "Save";
     cancelBtn.hidden = true;
   }
 
@@ -705,12 +671,12 @@ ul.list{list-style:none; margin:0; padding:0}
     var same = byRef(ref);
     if(editingId){
       it = byId(editingId);
-      if(!it){ clearForm(); defaultHint(); return; }
-      if(same && same !== it){ hint(ref + " is already saved.", true); flash(same.id, true); return; }
+      if(!it){ clearForm(); return; }
+      if(same && same !== it){ notify(ref + " is already saved."); flash(same.id, true); return; }
       if(it.ref !== ref){ it.ref = ref; it.texts = {}; }
       it.note = note;
     } else {
-      if(same){ hint(ref + " is already saved.", true); flash(same.id, true); return; }
+      if(same){ notify(ref + " is already saved."); flash(same.id, true); return; }
       it = {id:uid(), ref:ref, note:note, fav:false, added:new Date().toISOString(), texts:{}};
       // The preview's text goes straight in; the other three load in the background
       if(lastPreview.ref === ref && lastPreview.text) it.texts[lastPreview.tr] = lastPreview.text;
@@ -722,10 +688,10 @@ ul.list{list-style:none; margin:0; padding:0}
     q = ""; $("#q").value = "";
     if(!wasEditing){ favOnly = false; paintFav(); }
     store(); render(); needAll(it); flash(it.id, wasEditing);
-    hint((wasEditing ? "Updated " : "Saved ") + it.ref + ". Pick another verse to add it.");
+    notify((wasEditing ? "Updated " : "Saved ") + it.ref + ".");
   }
   form.addEventListener("submit", function(e){ e.preventDefault(); save(); });
-  cancelBtn.addEventListener("click", function(){ var id = editingId; clearForm(); defaultHint(); showPreview(); flash(id, true); });
+  cancelBtn.addEventListener("click", function(){ var id = editingId; clearForm(); showPreview(); flash(id, true); });
 
   function startEdit(it){
     editingId = it.id;
@@ -738,18 +704,23 @@ ul.list{list-style:none; margin:0; padding:0}
     }
     noteEl.value = it.note || "";
     form.classList.add("editing");
+    addHead.textContent = keepRef ? "Editing " + it.ref + " (pick a verse only to change it)" : "Editing " + it.ref;
     saveBtn.textContent = "Update";
     cancelBtn.hidden = false;
     showPreview();
-    hint(keepRef ? "Editing " + it.ref + ". Pick a book, chapter and verse only if you want to change its reference."
-                 : "Editing " + it.ref + ". Change the verse or the note, then press Update.");
     form.scrollIntoView({behavior:"smooth", block:"center"});
     noteEl.focus({preventScroll:true});
   }
 
   // ---------- list ----------
   var out = $("#out"), q = "", favOnly = false, sortBy = get(SORT_KEY) === "bible" ? "bible" : "new";
-  $("#sort").value = sortBy;
+  var orderBtn = $("#order");
+  function paintOrder(){
+    orderBtn.textContent = sortBy === "bible" ? "Bible order" : "Newest";
+    orderBtn.setAttribute("aria-label", "Order: " + orderBtn.textContent + ". Tap to change.");
+  }
+  orderBtn.addEventListener("click", function(){ sortBy = sortBy === "bible" ? "new" : "bible"; set(SORT_KEY, sortBy); paintOrder(); render(); });
+  paintOrder();
 
   // Any text this verse has in another version, for when the chosen one can't be had
   function otherText(it){
@@ -765,21 +736,22 @@ ul.list{list-style:none; margin:0; padding:0}
   }
 
   function rowHtml(it){
-    var favLabel = it.fav ? "Hearted, tap to undo" : "Heart it";
-    var fav = '<button type="button" class="ib fav'+(it.fav?" on":"")+'" data-a="fav" aria-pressed="'+it.fav+'" aria-label="'+favLabel+'" title="'+favLabel+'">'+I.heart+'</button>';
-    var b = function(a, label, icon){ return '<button type="button" class="ib" data-a="'+a+'" aria-label="'+label+' '+esc(it.ref)+'" title="'+label+'">'+icon+'</button>'; };
-    var t = textOf(it), body, tag = t.tr;
+    var t = textOf(it), body, alt = "", miss = "";
     if(t.text) body = '<p class="vtext">'+esc(t.text)+'</p>';
-    else if(t.wait) body = '<p class="vtext wait">Loading the '+esc(cur)+' text…</p>';
+    else if(t.wait) body = '<p class="vtext wait">Loading…</p>';
     else {
       var retry = /reach|problem|Too many|unexpected/.test(t.err) ? '<button type="button" data-a="retry">Try again</button>' : '';
-      body = '<p class="vmiss">No '+esc(cur)+' text: '+esc(t.err)+retry+'</p>';
-      if(t.other){ tag = t.other.tr; body = '<p class="vtext">'+esc(t.other.text)+'</p>' + body; }
+      miss = '<p class="vmiss">No '+esc(cur)+': '+esc(t.err)+retry+'</p>';
+      if(t.other){ body = '<p class="vtext">'+esc(t.other.text)+'</p>'; alt = '<span class="alt">'+esc(t.other.tr)+'</span>'; }
+      else body = '';
     }
-    return '<li class="verse" data-id="'+esc(it.id)+'"><div class="card">' +
-      '<div class="vhead"><span class="ref">'+esc(it.ref)+'</span><span class="ver" title="'+esc(trName(tag))+'">'+esc(tag)+'</span>' +
-      '<div class="acts">'+fav+b("copy","Copy",I.copy)+b("edit","Edit",I.edit)+b("remove","Remove",I.remove)+'</div></div>' +
-      body + (it.note ? '<p class="vnote">'+esc(it.note)+'</p>' : '') +
+    var favLabel = it.fav ? "Hearted, tap to undo" : "Heart it";
+    var btn = function(a, label, icon, cls){ return '<button type="button" class="icon'+(cls||"")+'" data-a="'+a+'" aria-label="'+label+' '+esc(it.ref)+'" title="'+label+'">'+icon+'</button>'; };
+    // The heart sits by the reference (always there once hearted); the rest wait at the right
+    return '<li class="verse" data-id="'+esc(it.id)+'"><div class="card">' + body +
+      '<div class="meta"><span class="ref">'+esc(it.ref)+'</span>'+alt + btn("fav", favLabel, I.heart, it.fav ? " fav on" : " fav") +
+      '<div class="acts">' + btn("copy","Copy",I.copy) + btn("edit","Edit",I.edit) + btn("remove","Remove",I.remove) + '</div></div>' +
+      miss + (it.note ? '<p class="vnote">'+esc(it.note)+'</p>' : '') +
       '</div></li>';
   }
 
@@ -796,16 +768,15 @@ ul.list{list-style:none; margin:0; padding:0}
     } else {
       list.sort(function(a,b){ return b.added < a.added ? -1 : b.added > a.added ? 1 : 0; });
     }
-    $("#countLabel").textContent = (favOnly ? "Hearted" : "Saved") + " · " + trName(cur);
-    $("#countN").textContent = (!s && !favOnly) ? plural(items.length, "verse") : list.length + " of " + plural(items.length, "verse");
+    $("#countN").textContent = plural(items.length, "verse");
     if(list.length){
       out.innerHTML = '<ul class="list">' + list.map(rowHtml).join("") + '</ul>';
       list.forEach(function(it){ need(it, cur); });
       return;
     }
-    var msg = !items.length ? "No verses yet. Pick a book, chapter and verse above, then press Save verse."
-      : s ? "No verses match “" + q.trim() + "”."
-      : "No hearted verses yet. Tap the heart on a verse to keep it here.";
+    var msg = !items.length ? "No verses yet. Pick one below and save it."
+      : s ? "Nothing matches “" + q.trim() + "”."
+      : "No hearted verses yet.";
     out.innerHTML = '<p class="none">' + esc(msg) + '</p>';
   }
   // One card again, when its text arrives
@@ -846,7 +817,7 @@ ul.list{list-style:none; margin:0; padding:0}
     var a = b.getAttribute("data-a");
     if(a === "fav"){
       it.fav = !it.fav; store(); render();
-      var again = out.querySelector('.verse[data-id="'+it.id+'"] .ib.fav');
+      var again = out.querySelector('.verse[data-id="'+it.id+'"] [data-a="fav"]');
       if(again) again.focus({preventScroll:true});
     } else if(a === "retry"){
       delete failed[it.id + "|" + cur];
@@ -862,9 +833,9 @@ ul.list{list-style:none; margin:0; padding:0}
       var at = items.indexOf(it);
       var next = li.nextElementSibling || li.previousElementSibling, nextId = next && next.getAttribute("data-id");
       items.splice(at, 1);
-      if(editingId === it.id){ clearForm(); defaultHint(); }
+      if(editingId === it.id) clearForm();
       store(); render();
-      var f = nextId && out.querySelector('.verse[data-id="'+nextId+'"] .ib');
+      var f = nextId && out.querySelector('.verse[data-id="'+nextId+'"] [data-a]');
       if(f) f.focus({preventScroll:true});
       ask("Removed " + it.ref + ".", "Undo", function(){
         items.splice(Math.min(at, items.length), 0, it);
@@ -874,31 +845,30 @@ ul.list{list-style:none; margin:0; padding:0}
   });
 
   $("#q").addEventListener("input", function(){ q = this.value; render(); });
-  $("#sort").addEventListener("change", function(){ sortBy = this.value; set(SORT_KEY, sortBy); render(); });
   var favBtn = $("#favFilter");
   function paintFav(){ favBtn.setAttribute("aria-pressed", favOnly); }
   favBtn.addEventListener("click", function(){ favOnly = !favOnly; paintFav(); render(); });
 
-  // ---------- messages ----------
-  var panel = $("#panel"), panelText = $("#panelText"), panelBtns = $("#panelBtns"), panelTimer = null, onYes = null;
+  // ---------- toast ----------
+  var toast = $("#toast"), toastText = $("#toastText"), toastBtns = $("#toastBtns"), toastTimer = null, onYes = null;
   function notify(msg){
-    clearTimeout(panelTimer); onYes = null;
-    panelText.textContent = msg; panelBtns.innerHTML = ""; panel.hidden = false;
-    panelTimer = setTimeout(function(){ panel.hidden = true; }, 4500);
+    clearTimeout(toastTimer); onYes = null;
+    toastText.textContent = msg; toastBtns.innerHTML = ""; toast.hidden = false;
+    toastTimer = setTimeout(function(){ toast.hidden = true; }, 3000);
   }
-  // A message with one action (Undo, Replace) and Cancel; an undo goes away on its own after a while
+  // A message with one action (Undo, Replace); an undo goes away on its own, a question waits
   function ask(msg, yesLabel, yes, timed){
-    clearTimeout(panelTimer); onYes = yes;
-    panelText.textContent = msg;
-    panelBtns.innerHTML = '<button type="button" class="primary" data-p="yes">'+esc(yesLabel)+'</button>' + (timed ? '' : '<button type="button" data-p="no">Cancel</button>');
-    panel.hidden = false;
-    if(timed) panelTimer = setTimeout(function(){ panel.hidden = true; onYes = null; }, 8000);
-    else panelBtns.querySelector("button").focus();
+    clearTimeout(toastTimer); onYes = yes;
+    toastText.textContent = msg;
+    toastBtns.innerHTML = '<button type="button" class="primary" data-p="yes">'+esc(yesLabel)+'</button>' + (timed ? '' : '<button type="button" data-p="no">Cancel</button>');
+    toast.hidden = false;
+    if(timed) toastTimer = setTimeout(function(){ toast.hidden = true; onYes = null; }, 7000);
+    else toastBtns.querySelector("button").focus();
   }
-  panelBtns.addEventListener("click", function(e){
+  toastBtns.addEventListener("click", function(e){
     var b = e.target.closest("[data-p]");
     if(!b) return;
-    var yes = onYes; onYes = null; clearTimeout(panelTimer); panel.hidden = true;
+    var yes = onYes; onYes = null; clearTimeout(toastTimer); toast.hidden = true;
     if(b.getAttribute("data-p") === "yes" && yes) yes();
   });
 
@@ -909,7 +879,7 @@ ul.list{list-style:none; margin:0; padding:0}
     var d = new Date();
     var fn = "verses-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + ".json";
     var payload = JSON.stringify({app:"verses", version:2, exported:d.toISOString(), verses:items}, null, 2);
-    var done = "Exported " + plural(items.length, "verse") + " to " + fn + ".";
+    var done = "Exported " + plural(items.length, "verse") + ".";
     var askDl = (window.claude && typeof window.claude.use === "function") ? window.claude.use("downloads") : Promise.resolve(null);
     askDl.then(function(dl){
       if(dl){
@@ -944,26 +914,26 @@ ul.list{list-style:none; margin:0; padding:0}
       var data;
       try{ data = JSON.parse(String(r.result)); }catch(e){ data = null; }
       var list = Array.isArray(data) ? data : (data && Array.isArray(data.verses) ? data.verses : null);
-      if(!list){ notify("That file isn't a Verses export. Pick the .json file you exported."); return; }
+      if(!list){ notify("That file isn't a Verses export."); return; }
       var incoming = fromList(list);
       if(!incoming.length){ notify("That file has no verses in it."); return; }
       function apply(){
         items = incoming; failed = {}; q = ""; $("#q").value = ""; favOnly = false; paintFav();
-        clearForm(); defaultHint(); store(); render();
+        clearForm(); store(); render();
         notify("Imported " + plural(incoming.length, "verse") + ".");
       }
       if(items.length) ask("Replace your " + plural(items.length, "verse") + " with the " + incoming.length + " in " + file.name + "?", "Replace", apply);
       else apply();
     };
-    r.onerror = function(){ notify("That file couldn't be read. Try exporting it again."); };
+    r.onerror = function(){ notify("That file couldn't be read."); };
     r.readAsText(file);
   });
 
   // ---------- light / dark ----------
   var root = document.documentElement, modeBtn = $("#modeBtn");
   var darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
-  var SUN  = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></svg>';
-  var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8 8 0 1 1 9.4 4a6.5 6.5 0 0 0 10.6 10.6z"/></svg>';
+  var SUN  = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></svg>';
+  var MOON = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8 8 0 1 1 9.4 4a6.5 6.5 0 0 0 10.6 10.6z"/></svg>';
   function isDark(){
     var t = root.getAttribute("data-theme");
     if(t === "dark") return true;
@@ -987,7 +957,7 @@ ul.list{list-style:none; margin:0; padding:0}
 
   // ---------- boot ----------
   store();   // writes any older saves back in the new shape
-  defaultHint(); render(); showPreview();
+  render(); showPreview();
 })();
 </script>
 </body>
