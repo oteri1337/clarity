@@ -10,12 +10,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif&display=swap">
 <script>try{var t=localStorage.getItem('contacts-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style>
-/* Layout: one quiet column, the whole width on larger screens. Title, then search, then My numbers
-   (your own lines, how many contacts have each, most public first), then contacts A to Z with a pill
-   per line of yours to mark who has it (tap a name to see everything about them), then a small footer. */
+/* Layout: one screen tall. Title with the total, search, a line on your most public and private numbers,
+   then a board of columns, each scrolling on its own: All contacts first (A to Z, with a pill per number of
+   yours to mark who has it), then a column per number of yours with the contacts who have it, most public
+   first. Each contact's initials show its color, green or red, and switch it. On a phone the columns sit side by side and you swipe between them. A small footer at the bottom. */
 :root{
   --bg:#fbfbfa; --fg:#18181b; --muted:#71717a; --faint:#b4b4bb; --line:#ececee; --soft:#f1f1f2;
   --focus:#3d5afe; --flash:#eaf5f0; --link:#1d4ed8;
+  --green-bg:#dff3e6; --green-fg:#1b7a43; --red-bg:#fde4e2; --red-fg:#b42318;
   --font-display:'Instrument Serif',Georgia,'Times New Roman',serif;
   --font-ui:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -23,12 +25,14 @@
   :root:not([data-theme="light"]){
     --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
     --focus:#8fa2ff; --flash:#132a21; --link:#8fb0ff;
+    --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
   --focus:#8fa2ff; --flash:#132a21; --link:#8fb0ff;
+  --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85;
   color-scheme:dark;
 }
 
@@ -45,9 +49,8 @@ svg.i{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7;
 a{color:var(--link); text-decoration:none}
 a:hover{text-decoration:underline; text-underline-offset:2px}
 
-/* At least one screen tall, with the list taking the spare room, so the footer sits at the bottom */
-.app{max-width:680px; margin:0 auto; padding:48px 22px 40px; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column}
-#out{flex:1 0 auto}
+/* One screen tall: the board takes the room between the top and the footer, and its columns scroll */
+.app{max-width:680px; margin:0 auto; padding:48px 22px 18px; height:100vh; height:100dvh; display:flex; flex-direction:column}
 
 /* ---- head ---- */
 .head{display:flex; align-items:center; justify-content:space-between}
@@ -74,33 +77,23 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .search input::placeholder{color:var(--faint)}
 
 /* ---- contacts, A to Z ---- */
-.group{margin-top:26px}
+.group{margin-top:20px}
 .letter{
   margin:0 0 4px; font-size:12px; font-weight:600; letter-spacing:.08em; color:var(--faint);
   padding-bottom:6px; border-bottom:1px solid var(--line);
 }
-/* ---- my numbers ---- */
-.mine{margin-top:24px}
+/* ---- my numbers: the ranking line, or the editor ---- */
+.mine{margin-top:16px; flex:none}
 .mine[hidden]{display:none}
-.minehead{display:flex; align-items:baseline; gap:14px; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--faint)}
-.minehead button{border:0; background:none; padding:0; color:var(--faint); font-size:12.5px; font-weight:500; letter-spacing:0; text-transform:none}
-.minehead button:hover{color:var(--fg)}
-.intro{margin:8px 0 0; font-size:14px; color:var(--muted)}
-.chips{margin-top:10px; display:flex; flex-wrap:wrap; gap:8px}
-.chip{
-  min-height:34px; padding:4px 12px; border:1px solid var(--line); border-radius:999px; background:none;
-  font-size:13.5px; display:inline-flex; align-items:center; gap:7px; text-align:left;
-}
-.chip:hover{border-color:var(--faint)}
-.chip b{font-weight:600}
-.chip .num{color:var(--muted)}
-.chip .n{color:var(--faint); font-variant-numeric:tabular-nums}
-.chip[aria-pressed="true"]{background:var(--fg); color:var(--bg); border-color:var(--fg)}
-.chip[aria-pressed="true"] .num,.chip[aria-pressed="true"] .n{color:inherit; opacity:.7}
-.chip.add{border-style:dashed; color:var(--muted)}
-.rank{margin:10px 0 0; font-size:12.5px; color:var(--muted)}
+.minehead{font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--faint)}
+.intro,.rank{margin:0; font-size:13.5px; color:var(--muted)}
 .rank b{font-weight:500; color:var(--fg)}
-.edit{margin-top:8px; max-width:520px}
+.link{border:0; background:none; padding:0; color:var(--link); font-size:inherit}
+.link:hover{text-decoration:underline; text-underline-offset:2px}
+.rank .link{color:var(--faint)}
+.rank .link.after{margin-left:6px}
+.rank .link:hover{color:var(--fg)}
+.edit{margin-top:4px; max-width:520px}
 .edrow{display:flex; align-items:center; gap:10px; margin-top:4px}
 .edrow input{height:38px; border:0; border-bottom:1px solid var(--line); background:none; outline:none; font-size:14.5px; padding:0}
 .edrow input:focus{border-bottom-color:var(--muted)}
@@ -113,10 +106,31 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .edbtns button{border:0; background:none; padding:0; color:var(--muted); font-size:13.5px}
 .edbtns .done{height:34px; padding:0 16px; border-radius:999px; background:var(--fg); color:var(--bg); font-weight:500}
 
+/* ---- the board: a column for all contacts, then one per number of yours ---- */
+.board{
+  flex:1 1 auto; min-height:0; margin-top:18px;
+  display:grid; grid-auto-flow:column; grid-auto-columns:minmax(290px,1fr); gap:0 32px;
+  overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory;
+}
+.col{min-width:0; min-height:0; display:flex; flex-direction:column; scroll-snap-align:start}
+.colhead{flex:none; min-height:40px; display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; padding:2px 2px 6px; border-bottom:1.5px solid var(--fg)}
+.colhead .t{margin:0; font-size:15px; font-weight:600}
+.colhead .sub{font-size:13px; color:var(--muted)}
+.colhead .n{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
+.nm{
+  margin-left:auto; height:26px; padding:0 10px; border:1px solid var(--line); border-radius:999px;
+  background:none; color:var(--muted); font-size:12px; font-weight:500; white-space:nowrap;
+}
+.nm:hover{border-color:var(--faint)}
+.nm[aria-pressed="true"]{background:var(--fg); color:var(--bg); border-color:var(--fg)}
+.colbody{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior-y:contain; padding-bottom:24px}
+.colbody .group:first-child{margin-top:10px}
+.empty{margin:18px 2px; font-size:13.5px; color:var(--faint)}
+
 ul.list{list-style:none; margin:0; padding:0}
 .person{border-bottom:1px solid var(--line)}
 .person.fresh{background:var(--flash)}
-.row{display:flex; align-items:center; gap:8px}
+.row{display:flex; align-items:center; gap:12px}
 .row .who{flex:1; min-width:0}
 /* a pill per number of yours: filled when this contact has it */
 .marks{display:flex; gap:4px; flex:none}
@@ -127,13 +141,18 @@ ul.list{list-style:none; margin:0; padding:0}
 .mark:hover{border-color:var(--faint); color:var(--muted)}
 .mark[aria-pressed="true"]{background:var(--fg); color:var(--bg); border-color:var(--fg)}
 .who{
-  width:100%; display:flex; align-items:center; gap:12px; padding:11px 2px; border:0; background:none; text-align:left;
+  width:100%; display:flex; align-items:center; gap:12px; padding:11px 2px 11px 0; border:0; background:none; text-align:left;
 }
 .who:hover .name{text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--faint)}
+/* The initials show the contact's color, green unless you made it red; tap to switch */
 .initials{
-  width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:50%;
-  background:var(--soft); color:var(--muted); font-size:13px; font-weight:600; letter-spacing:.02em;
+  width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:50%; border:0; padding:0; margin-left:2px;
+  background:var(--green-bg); color:var(--green-fg); font-size:13px; font-weight:600; letter-spacing:.02em;
+  transition:background-color .15s, color .15s, transform .1s;
 }
+.initials.red{background:var(--red-bg); color:var(--red-fg)}
+.initials:hover{box-shadow:0 0 0 2px var(--line)}
+.initials:active{transform:scale(.94)}
 .who .txt{min-width:0; display:flex; flex-direction:column}
 .name{font-size:15.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .line2{font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -147,13 +166,13 @@ ul.list{list-style:none; margin:0; padding:0}
 .more .acts{margin-top:12px; display:flex; gap:14px}
 .more .acts button{border:0; background:none; padding:0; color:var(--faint); font-size:13px}
 .more .acts button:hover{color:var(--fg)}
-.none{margin:60px auto 10px; max-width:420px; text-align:center; color:var(--muted); font-size:14.5px}
+.none{grid-column:1 / -1; margin:60px auto 10px; max-width:420px; text-align:center; color:var(--muted); font-size:14.5px}
 .none p{margin:0 0 6px}
 .none .small{font-size:13px; color:var(--faint)}
 .btn{height:38px; padding:0 18px; border:0; border-radius:999px; background:var(--fg); color:var(--bg); font-size:14px; font-weight:500; margin:14px 0 12px}
 
 /* ---- footer ---- */
-.foot{margin-top:40px; display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--faint)}
+.foot{flex:none; margin-top:12px; padding-top:10px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--faint)}
 .foot button{border:0; background:none; padding:0; color:var(--faint); font-size:12px}
 .foot button:hover{color:var(--fg)}
 .foot .src{margin-left:auto}
@@ -173,17 +192,22 @@ ul.list{list-style:none; margin:0; padding:0}
 .toast .tb button:hover{opacity:1}
 .toast .tb button.primary{background:var(--bg); color:var(--fg); opacity:1}
 
-/* Larger screens use the whole width, with the contacts under each letter in as many columns as fit */
+/* Larger screens use the whole width. With no numbers of yours yet, All contacts is the only column,
+   and its contacts spread into as many columns as fit. */
 @media (min-width:700px){
-  .app{--gap:clamp(36px,5vw,80px); max-width:none; padding:56px var(--gap) 44px}
+  .app{--gap:clamp(36px,5vw,80px); max-width:none; padding:56px var(--gap) 22px}
   .search{max-width:520px}
 }
 @media (min-width:900px){
-  ul.list{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); column-gap:40px; align-items:start}
+  .board.solo ul.list{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); column-gap:40px; align-items:start}
 }
+/* Phones: each column nearly the screen's width, the next one peeking in to swipe to */
 @media (max-width:560px){
-  .app{padding:30px 18px 32px}
+  .app{padding:26px 18px 12px}
   h1{font-size:38px}
+  .board{grid-auto-columns:88%; gap:0 18px; margin-right:-18px; padding-right:18px; scroll-padding-left:0}
+  .board.solo{grid-auto-columns:100%; margin-right:0; padding-right:0}
+  .search{margin-top:20px}
   .foot .src{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -226,10 +250,13 @@ ul.list{list-style:none; margin:0; padding:0}
   var KEY = "contacts-v1", MINE_KEY = "contacts-mine-v1", MODE_KEY = "contacts-theme";
   // In exports, the numbers of yours a contact has go in a custom field with this name, as "0803 123 4567 (MTN)"
   var MINE_FIELD = "My numbers they have";
+  // …and a red contact gets a custom field with this name, saying Red
+  var COLOR_FIELD = "Clarity color";
 
   // ---------- storage ----------
   // A contact: {id, first, middle, last, prefix, suffix, nickname, full, org, title, birthday, notes,
-  //   labels:[…], starred, phones/emails/addresses/websites/others:[{label, value}], has:[ids of my numbers], added}
+  //   labels:[…], starred, phones/emails/addresses/websites/others:[{label, value}], has:[ids of my numbers],
+  //   color:"red" (no color means green, the default), added}
   // My numbers: [{id, label, number}], your own lines
   function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function set(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
@@ -395,8 +422,10 @@ ul.list{list-style:none; margin:0; padding:0}
     return nameOf(c).toLowerCase() + "|" + (d || e);
   }
 
-  // ---------- list ----------
-  var out = $("#out"), q = "", open = {};
+  // ---------- columns ----------
+  // All contacts on the left, then a column per number of yours (most public first) with the contacts who have it.
+  // You mark contacts in All contacts; the number columns follow.
+  var out = $("#out"), q = "", open = {}, notMarkedOnly = false;
   var searchBox = $("#searchBox"), qEl = $("#q");
 
   function matches(c, s, digits){
@@ -448,19 +477,147 @@ ul.list{list-style:none; margin:0; padding:0}
     }).join("") + '</div>';
   }
 
-  function personHtml(c){
-    var isOpen = !!open[c.id], l2 = lineTwo(c);
-    return '<li class="person" data-id="'+esc(c.id)+'"><div class="row">' +
+  function isRed(c){ return c.color === "red"; }
+  function colorLabel(c){ return nameOf(c) + (isRed(c) ? " is red. Tap to make green." : " is green. Tap to make red."); }
+  function colorBtn(c){
+    return '<button type="button" class="initials'+(isRed(c) ? " red" : "")+'" data-a="color" aria-label="'+esc(colorLabel(c))+'" ' +
+      'title="'+(isRed(c) ? "Red · tap for green" : "Green · tap for red")+'">'+esc(initials(c))+'</button>';
+  }
+
+  // col is "all" or the id of one of your numbers; the marking pills are only in All contacts
+  function personHtml(c, col){
+    var isOpen = !!open[col + "|" + c.id], l2 = lineTwo(c);
+    return '<li class="person" data-id="'+esc(c.id)+'"><div class="row">' + colorBtn(c) +
       '<button type="button" class="who" data-a="toggle" aria-expanded="'+isOpen+'">' +
-        '<span class="initials" aria-hidden="true">'+esc(initials(c))+'</span>' +
         '<span class="txt"><span class="name">'+esc(nameOf(c))+'</span>'+(l2 ? '<span class="line2">'+esc(l2)+'</span>' : '')+'</span>' +
-      '</button>' + marksHtml(c) + '</div>' +
+      '</button>' + (col === "all" ? marksHtml(c) : "") + '</div>' +
       '<div class="more"'+(isOpen ? '' : ' hidden')+'>'+(isOpen ? details(c) : '')+'</div>' +
     '</li>';
   }
 
+  function searchNow(){ var s = q.trim().toLowerCase(); return {s:s, digits:s.replace(/\D/g, "")}; }
+  function byName(a, b){ return nameOf(a).localeCompare(nameOf(b), undefined, {sensitivity:"base"}); }
+  function listFor(col, st){
+    return people.filter(function(c){
+      if(col === "all"){ if(notMarkedOnly && hasOf(c).length) return false; }
+      else if(hasOf(c).indexOf(col) === -1) return false;
+      return !st.s || matches(c, st.s, st.digits);
+    }).sort(byName);
+  }
+  function groupsHtml(list, col){
+    var groups = [], g = null;
+    list.forEach(function(c){
+      var L = letterOf(nameOf(c));
+      if(!g || g.L !== L){ g = {L:L, list:[]}; groups.push(g); }
+      g.list.push(c);
+    });
+    // "#" (names that start with a number or symbol) goes last
+    groups.sort(function(a, b){ return (a.L === "#") - (b.L === "#"); });
+    return groups.map(function(x){
+      return '<section class="group"><h3 class="letter">'+esc(x.L)+'</h3><ul class="list">'+x.list.map(function(c){ return personHtml(c, col); }).join("")+'</ul></section>';
+    }).join("");
+  }
+  function headHtml(col, list, st){
+    var n;
+    if(col === "all"){
+      n = st.s || notMarkedOnly ? list.length.toLocaleString() + " of " + people.length.toLocaleString() : people.length.toLocaleString();
+      return '<div class="colhead"><h2 class="t">All contacts</h2><span class="n">'+n+'</span>' +
+        (mine.length ? '<button type="button" class="nm" data-a="notmarked" aria-pressed="'+notMarkedOnly+'">Not marked ' + unmarked().toLocaleString() + '</button>' : '') +
+        '</div>';
+    }
+    var m = mineById(col), all = countFor(col);
+    n = st.s ? list.length.toLocaleString() + " of " + all.toLocaleString() : all.toLocaleString();
+    return '<div class="colhead"><h2 class="t">'+esc(m.label || m.number || "Unnamed number")+'</h2>' +
+      (m.label && m.number ? '<span class="sub">'+esc(m.number)+'</span>' : '') + '<span class="n">'+n+'</span></div>';
+  }
+  function colInner(col){
+    var st = searchNow(), list = listFor(col, st), body;
+    if(list.length) body = groupsHtml(list, col);
+    else {
+      var why = col === "all"
+        ? (st.s ? "No one matches “" + q.trim() + "”." : "Everyone is marked.")
+        : (st.s ? "No one here matches “" + q.trim() + "”." : "No one yet. Tap " + shortName(mineById(col)) + " on a contact in All contacts to add them here.");
+      body = '<p class="empty">' + esc(why) + '</p>';
+    }
+    return headHtml(col, list, st) + '<div class="colbody">' + body + '</div>';
+  }
+  // Your numbers, most public (most contacts have it) first
+  function rankedMine(){
+    return mine.map(function(m){ return {m:m, n:countFor(m.id)}; })
+      .sort(function(a, b){ return b.n - a.n || shortName(a.m).localeCompare(shortName(b.m)); });
+  }
+
+  function paintTotal(){
+    var totalEl = $("#total"), st = searchNow();
+    totalEl.hidden = !people.length;
+    if(st.s || notMarkedOnly){
+      var n = listFor("all", st).length;
+      totalEl.textContent = n.toLocaleString() + " of " + people.length.toLocaleString();
+      totalEl.setAttribute("aria-label", n.toLocaleString() + " of " + plural(people.length, "contact"));
+    } else {
+      totalEl.textContent = people.length.toLocaleString();
+      totalEl.setAttribute("aria-label", plural(people.length, "contact"));
+    }
+  }
+
+  function render(){
+    paintTotal();
+    searchBox.hidden = !people.length;
+    $("#exportBtn").hidden = !people.length;
+    if(!people.length){
+      out.className = "board";
+      out.innerHTML = '<div class="none"><p>No contacts yet.</p>' +
+        '<button type="button" class="btn" data-a="import">Import Google CSV</button>' +
+        '<p class="small">In Google Contacts, choose Export, then Google CSV, and pick that file here.</p></div>';
+      return;
+    }
+    // Each column keeps its place in the list when the board is drawn again
+    var kept = {};
+    [].forEach.call(out.querySelectorAll(".col"), function(el){ kept[el.getAttribute("data-col")] = el.querySelector(".colbody").scrollTop; });
+    var cols = ["all"].concat(rankedMine().map(function(r){ return r.m.id; }));
+    out.className = "board" + (cols.length === 1 ? " solo" : "");
+    out.innerHTML = cols.map(function(col){
+      var label = col === "all" ? "All contacts" : "Contacts who have " + fullName(mineById(col));
+      return '<section class="col" data-col="'+esc(col)+'" aria-label="'+esc(label)+'">' + colInner(col) + '</section>';
+    }).join("");
+    cols.forEach(function(col){
+      var b = out.querySelector('.col[data-col="'+col+'"] .colbody');
+      if(b && kept[col]) b.scrollTop = kept[col];
+    });
+  }
+  // Number columns stay in most-public-first order; CSS order moves them without losing anyone's scroll
+  function orderCols(){
+    rankedMine().forEach(function(r, i){
+      var el = out.querySelector('.col[data-col="'+r.m.id+'"]');
+      if(el) el.style.order = i + 1;
+    });
+  }
+  // One column again (its own scroll kept), when marking changes who's in it
+  function renderCol(col){
+    var el = out.querySelector('.col[data-col="'+col+'"]');
+    if(!el) return;
+    var top = el.querySelector(".colbody").scrollTop;
+    el.innerHTML = colInner(col);
+    el.querySelector(".colbody").scrollTop = top;
+  }
+  // Only the head of All contacts (its count and Not marked), leaving its list where it is
+  function paintAllHead(){
+    var el = out.querySelector('.col[data-col="all"] .colhead');
+    if(!el) return;
+    var st = searchNow();
+    el.outerHTML = headHtml("all", listFor("all", st), st);
+  }
+
+  function flash(id){
+    var el = out.querySelector('.col[data-col="all"] .person[data-id="'+id+'"]');
+    if(!el) return;
+    el.classList.add("fresh");
+    el.scrollIntoView({behavior:"smooth", block:"nearest"});
+    setTimeout(function(){ el.classList.remove("fresh"); }, 1200);
+  }
+
   // ---------- my numbers ----------
-  var mineEl = $("#mine"), filterMine = null, editingMine = false;   // filterMine: an id, "none", or null
+  var mineEl = $("#mine"), editingMine = false;
   function renderMine(){
     mineEl.hidden = !people.length;
     if(!people.length) return;
@@ -476,41 +633,23 @@ ul.list{list-style:none; margin:0; padding:0}
       return;
     }
     if(!mine.length){
-      mineEl.innerHTML = '<div class="minehead">My numbers</div>' +
-        '<p class="intro">Add your own numbers, then mark which ones each contact has, to see your most public and most private lines.</p>' +
-        '<div class="chips"><button type="button" class="chip add" data-a="addmine">+ Add your number</button></div>';
+      mineEl.innerHTML = '<p class="intro">Add your own numbers, then mark which ones each contact has, to see your most public and most private lines. ' +
+        '<button type="button" class="link" data-a="addmine">Add your number</button></p>';
       return;
     }
-    // Most public (most contacts have it) first
-    var ranked = mine.map(function(m){ return {m:m, n:countFor(m.id)}; })
-      .sort(function(a, b){ return b.n - a.n || shortName(a.m).localeCompare(shortName(b.m)); });
-    var none = unmarked();
-    var chips = ranked.map(function(r){
-      return '<button type="button" class="chip" data-a="filter" data-m="'+esc(r.m.id)+'" aria-pressed="'+(filterMine === r.m.id)+'" ' +
-        'aria-label="Show the '+r.n+' contacts who have '+esc(fullName(r.m))+'">' +
-        (r.m.label ? '<b>'+esc(r.m.label)+'</b>' : '') + (r.m.number ? '<span class="num">'+esc(r.m.number)+'</span>' : '') +
-        '<span class="n">'+r.n.toLocaleString()+'</span></button>';
-    }).join("") +
-      '<button type="button" class="chip" data-a="filter" data-m="none" aria-pressed="'+(filterMine === "none")+'" aria-label="Show the '+none+' contacts not marked yet">' +
-      'Not marked<span class="n">'+none.toLocaleString()+'</span></button>';
-    var rank = "";
+    var ranked = rankedMine(), rank = "";
     if(ranked.length > 1 && ranked[0].n !== ranked[ranked.length - 1].n){
       var top = ranked[0], low = ranked[ranked.length - 1];
-      rank = '<p class="rank">Most public: <b>'+esc(shortName(top.m))+'</b> ('+plural(top.n, "contact")+') · Most private: <b>'+esc(shortName(low.m))+'</b> ('+plural(low.n, "contact")+')</p>';
+      rank = 'Most public: <b>'+esc(shortName(top.m))+'</b> ('+plural(top.n, "contact")+') · Most private: <b>'+esc(shortName(low.m))+'</b> ('+plural(low.n, "contact")+') ';
     }
-    mineEl.innerHTML = '<div class="minehead">My numbers<button type="button" data-a="editmine">Edit</button></div>' +
-      '<div class="chips">'+chips+'</div>' + rank;
+    mineEl.innerHTML = '<p class="rank">' + rank + '<button type="button" class="link'+(rank ? " after" : "")+'" data-a="editmine">Edit my numbers</button></p>';
   }
 
   mineEl.addEventListener("click", function(e){
     var b = e.target.closest("[data-a]");
     if(!b) return;
     var a = b.getAttribute("data-a");
-    if(a === "filter"){
-      var m = b.getAttribute("data-m");
-      filterMine = filterMine === m ? null : m;
-      renderMine(); render();
-    } else if(a === "editmine"){
+    if(a === "editmine"){
       editingMine = true; renderMine();
       var first = mineEl.querySelector("input"); if(first) first.focus();
     } else if(a === "addmine"){
@@ -526,7 +665,6 @@ ul.list{list-style:none; margin:0; padding:0}
         mine.splice(at, 1);
         var had = people.filter(function(c){ return hasOf(c).indexOf(mid) !== -1; });
         had.forEach(function(c){ c.has.splice(c.has.indexOf(mid), 1); });
-        if(filterMine === mid) filterMine = null;
         storeMine(); store(); renderMine(); render();
         if(n) ask("Removed " + fullName(it) + ".", [["Undo", function(){
           mine.splice(Math.min(at, mine.length), 0, it);
@@ -555,84 +693,47 @@ ul.list{list-style:none; margin:0; padding:0}
     if(e.key === "Enter" && e.target.matches("input")){ e.preventDefault(); var d = mineEl.querySelector('[data-a="done"]'); if(d) d.click(); }
   });
 
-  function render(){
-    var totalEl = $("#total");
-    totalEl.hidden = !people.length;
-    totalEl.textContent = people.length.toLocaleString();
-    totalEl.setAttribute("aria-label", plural(people.length, "contact"));
-    searchBox.hidden = !people.length;
-    $("#exportBtn").hidden = !people.length;
-    if(!people.length){
-      out.innerHTML = '<div class="none"><p>No contacts yet.</p>' +
-        '<button type="button" class="btn" data-a="import">Import Google CSV</button>' +
-        '<p class="small">In Google Contacts, choose Export, then Google CSV, and pick that file here.</p></div>';
-      return;
-    }
-    var s = q.trim().toLowerCase(), digits = s.replace(/\D/g, "");
-    if(filterMine && filterMine !== "none" && !mineById(filterMine)) filterMine = null;
-    var list = people.filter(function(c){
-      if(filterMine === "none" && hasOf(c).length) return false;
-      if(filterMine && filterMine !== "none" && hasOf(c).indexOf(filterMine) === -1) return false;
-      return !s || matches(c, s, digits);
-    });
-    list.sort(function(a, b){ return nameOf(a).localeCompare(nameOf(b), undefined, {sensitivity:"base"}); });
-    if(s || filterMine){
-      totalEl.textContent = list.length.toLocaleString() + " of " + people.length.toLocaleString();
-      totalEl.setAttribute("aria-label", list.length.toLocaleString() + " of " + plural(people.length, "contact"));
-    }
-    if(!list.length){
-      var why = s ? "No one matches “" + esc(q.trim()) + "”" + (filterMine ? " here" : "") + "."
-        : filterMine === "none" ? "Everyone is marked."
-        : "No one is marked as having " + esc(fullName(mineById(filterMine))) + " yet.";
-      out.innerHTML = '<div class="none"><p>' + why + '</p></div>';
-      return;
-    }
-    var groups = [], cur = null;
-    list.forEach(function(c){
-      var L = letterOf(nameOf(c));
-      if(!cur || cur.L !== L){ cur = {L:L, list:[]}; groups.push(cur); }
-      cur.list.push(c);
-    });
-    // "#" (names that start with a number or symbol) goes last
-    groups.sort(function(a, b){ return (a.L === "#") - (b.L === "#"); });
-    out.innerHTML = groups.map(function(g){
-      return '<section class="group"><h2 class="letter">'+esc(g.L)+'</h2><ul class="list">'+g.list.map(personHtml).join("")+'</ul></section>';
-    }).join("");
-  }
-
-  function flash(id){
-    var el = out.querySelector('.person[data-id="'+id+'"]');
-    if(!el) return;
-    el.classList.add("fresh");
-    el.scrollIntoView({behavior:"smooth", block:"nearest"});
-    setTimeout(function(){ el.classList.remove("fresh"); }, 1200);
-  }
-
   out.addEventListener("click", function(e){
     var b = e.target.closest("[data-a]");
     if(!b) return;
     var a = b.getAttribute("data-a");
     if(a === "import"){ importFile.click(); return; }
-    var li = b.closest(".person"), c = li && byId(li.getAttribute("data-id"));
+    if(a === "notmarked"){
+      notMarkedOnly = !notMarkedOnly;
+      renderCol("all"); paintTotal();
+      return;
+    }
+    var li = b.closest(".person"), c = li && byId(li.getAttribute("data-id")), col = b.closest(".col");
+    col = col && col.getAttribute("data-col");
     if(!c) return;
+    if(a === "color"){
+      if(isRed(c)) delete c.color; else c.color = "red";
+      store();
+      // The same contact can be in several columns
+      [].forEach.call(out.querySelectorAll('.person[data-id="'+c.id+'"] .initials'), function(el){ el.outerHTML = colorBtn(c); });
+      var again = li.querySelector(".initials"); if(again) again.focus({preventScroll:true});
+      return;
+    }
     if(a === "mark"){
-      // The list stays put while you mark; it's filtered again on the next search or filter change
+      // All contacts stays put while you mark (it's filtered again on the next search or Not marked);
+      // the number's own column, the counts and the ranking follow at once
       var mid = b.getAttribute("data-m"), has = hasOf(c), at0 = has.indexOf(mid);
       if(at0 === -1) has.push(mid); else has.splice(at0, 1);
       b.setAttribute("aria-pressed", at0 === -1);
-      store(); renderMine();
+      store(); renderCol(mid); paintAllHead(); renderMine(); orderCols();
       return;
     }
     if(a === "toggle"){
-      var now = !open[c.id];
-      if(now) open[c.id] = true; else delete open[c.id];
+      var key = col + "|" + c.id, now = !open[key];
+      if(now) open[key] = true; else delete open[key];
       var more = li.querySelector(".more");
       more.innerHTML = now ? details(c) : "";
       more.hidden = !now;
       b.setAttribute("aria-expanded", now);
     } else if(a === "remove"){
       var at = people.indexOf(c);
-      people.splice(at, 1); delete open[c.id];
+      people.splice(at, 1);
+      Object.keys(open).forEach(function(k){ if(k.split("|")[1] === c.id) delete open[k]; });
       store(); renderMine(); render();
       ask("Removed " + nameOf(c) + ".", [["Undo", function(){
         people.splice(Math.min(at, people.length), 0, c);
@@ -675,6 +776,7 @@ ul.list{list-style:none; margin:0; padding:0}
     list.forEach(function(c){
       var keep = [];
       c.others.forEach(function(o){
+        if(o.label === COLOR_FIELD){ if(/red/i.test(o.value)) c.color = "red"; return; }
         if(o.label !== MINE_FIELD){ keep.push(o); return; }
         var mm = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(o.value), number = mm ? mm[1] : o.value, label = mm ? mm[2] : "";
         var d = digitsOf(number), m = null;
@@ -698,11 +800,12 @@ ul.list{list-style:none; margin:0; padding:0}
       if(!incoming){ notify("That file doesn't look like a Google Contacts CSV. In Google Contacts, choose Export, then Google CSV."); return; }
       if(!incoming.length){ notify("That file has no contacts in it."); return; }
       function replace(){
-        // Marks carry over to the same people in the new file
-        var kept = {};
-        people.forEach(function(c){ if(hasOf(c).length) kept[sameKey(c)] = c.has; });
+        // Marks and colors carry over to the same people in the new file
+        var kept = {}, red = {};
+        people.forEach(function(c){ if(hasOf(c).length) kept[sameKey(c)] = c.has; if(isRed(c)) red[sameKey(c)] = true; });
         incoming.forEach(function(c){
           (kept[sameKey(c)] || []).forEach(function(id){ if(hasOf(c).indexOf(id) === -1) c.has.push(id); });
+          if(red[sameKey(c)]) c.color = "red";
         });
         claimMine(incoming);
         people = incoming; open = {}; q = ""; qEl.value = "";
@@ -733,7 +836,7 @@ ul.list{list-style:none; margin:0; padding:0}
   function othersOut(c){
     return c.others.concat(hasOf(c).map(mineById).filter(Boolean).map(function(m){
       return {label:MINE_FIELD, value:m.number ? m.number + (m.label ? " (" + m.label + ")" : "") : "(" + m.label + ")"};
-    }));
+    }), isRed(c) ? [{label:COLOR_FIELD, value:"Red"}] : []);
   }
   function toGoogleCSV(list){
     var n = {email:0, phone:0, address:0, website:0, other:0};
