@@ -318,6 +318,7 @@ ul.list{list-style:none; margin:0; padding:0}
         <div class="menu" id="expMenu" role="menu" aria-label="Export" hidden>
           <button type="button" role="menuitem" data-x="backup"><b>Backup</b><span>Everything here, to bring back with Import</span></button>
           <button type="button" role="menuitem" data-x="google"><b>For Google Contacts</b><span>A Google CSV of the contacts, to import there</span></button>
+          <button type="button" role="menuitem" data-x="iphone"><b>For iPhone</b><span>A vCard for iPhone, iCloud or Mac Contacts</span></button>
         </div>
       </div>
       <button type="button" class="icon" id="modeBtn"></button>
@@ -1327,7 +1328,7 @@ ul.list{list-style:none; margin:0; padding:0}
     r.readAsText(file);
   });
 
-  // ---------- export: a backup of everything, or a Google CSV that Google Contacts can import ----------
+  // ---------- export: a backup of everything, a Google CSV for Google Contacts, or a vCard for iPhone ----------
   function csvCell(v){ v = String(v == null ? "" : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   // A backup keeps everything as it is here. The Google CSV has the contact details only:
   // nothing of this app's (your numbers, colors, WhatsApp) goes into Google. Exports made here before
@@ -1371,6 +1372,111 @@ ul.list{list-style:none; margin:0; padding:0}
     download("contacts-for-google-" + today() + ".csv", "\uFEFF" + toGoogleCSV(people), "text/csv;charset=utf-8",
       "Exported " + plural(people.length, "contact") + " for Google Contacts. There, choose Import and pick this file.");
   }
+
+  // A vCard 3.0 (.vcf) file, which iPhone, iCloud.com and Mac Contacts import. Like the Google CSV it has
+  // the contact details only. Labels Apple has (mobile, home, work…) become its own; any other label stays
+  // as a custom one. Dates and relations become Apple's date and related-name fields; other extra fields
+  // (chat names, custom fields) go at the end of the notes so nothing is lost.
+  function own(map, k){ return Object.prototype.hasOwnProperty.call(map, k) ? map[k] : null; }
+  function vEsc(v){
+    return String(v == null ? "" : v).replace(/\\/g, "\\\\").replace(/\r\n?|\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+  }
+  // A line over 75 bytes carries on in the next line after a space, never splitting a character or an escape
+  var enc = new TextEncoder();
+  function vFold(line){
+    var out = "", used = 0;
+    (line.match(/\\[\s\S]|[\s\S]/gu) || []).forEach(function(t){
+      var b = enc.encode(t).length;
+      if(used + b > 75){ out += "\r\n "; used = 1; }
+      out += t; used += b;
+    });
+    return out;
+  }
+  // "1990-05-14", "--05-14" (from Google) or "14 May 1990", "14 May" (how dates are kept here)
+  function dateParts(s){
+    s = String(s || "").trim();
+    var y = "", mo = 0, d = 0, m = /^(\d{4}|-)-(\d{1,2})-(\d{1,2})$/.exec(s);
+    if(m){ y = m[1] === "-" ? "" : m[1]; mo = +m[2]; d = +m[3]; }
+    else if((m = /^(\d{1,2}) ([A-Za-z]+)(?: (\d{4}))?$/.exec(s))){
+      y = m[3] || ""; d = +m[1];
+      mo = MONTHS.map(function(x){ return x.toLowerCase(); }).indexOf(m[2].toLowerCase()) + 1;
+    }
+    return mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? {y:y, m:mo, d:d} : null;
+  }
+  // Apple marks a date with no year this way
+  function vDate(prop, p){
+    var md = pad(p.m) + "-" + pad(p.d);
+    return p.y ? prop + ":" + p.y + "-" + md : prop + ";X-APPLE-OMIT-YEAR=1604:1604-" + md;
+  }
+  var V_PHONE = {"":[], mobile:["CELL","VOICE"], cell:["CELL","VOICE"], iphone:["IPHONE","CELL","VOICE"],
+                 home:["HOME","VOICE"], work:["WORK","VOICE"], business:["WORK","VOICE"], other:["OTHER","VOICE"],
+                 main:["MAIN"], "company main":["MAIN"], pager:["PAGER"],
+                 fax:["OTHER","FAX"], "other fax":["OTHER","FAX"], "home fax":["HOME","FAX"], "work fax":["WORK","FAX"], "business fax":["WORK","FAX"]};
+  var V_PLACE = {"":[], home:["HOME"], work:["WORK"], business:["WORK"], other:["OTHER"]};
+  // Apple's own labels for dates, related names and websites
+  var V_DATE = {anniversary:"_$!<Anniversary>!$_", other:"_$!<Other>!$_", date:"_$!<Other>!$_"};
+  var V_REL = {father:1, mother:1, parent:1, brother:1, sister:1, child:1, friend:1, spouse:1, partner:1, assistant:1, manager:1};
+  var V_REL_CUSTOM = {relation:1, relative:1, "domestic partner":1, "referred by":1};
+  var V_SITE = {"home page":"_$!<HomePage>!$_", homepage:"_$!<HomePage>!$_"};
+
+  function toVCard(list){
+    var cards = list.map(function(c){
+      var L = ["BEGIN:VCARD", "VERSION:3.0", "PRODID:-//Clarity//Contacts//EN"], item = 0, extra = [];
+      function labelled(prop, label, value){
+        var g = "item" + (++item) + ".";
+        L.push(g + prop + ":" + value, g + "X-ABLabel:" + vEsc(label));
+      }
+      function typed(prop, base, types, label, value){
+        if(types) L.push(prop + base.concat(types).map(function(t){ return ";type=" + t; }).join("") + ":" + value);
+        else labelled(prop + base.map(function(t){ return ";type=" + t; }).join(""), label, value);
+      }
+      function key(label){ return String(label || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+
+      // A contact with no first or last name (just "File As", or a nickname) gets that as the first name;
+      // one with only a company shows as the company
+      var named = c.first || c.middle || c.last || c.prefix || c.suffix, first = c.first;
+      if(!named) first = c.full || c.nickname || "";
+      L.push("N:" + [c.last, first, c.middle, c.prefix, c.suffix].map(vEsc).join(";"));
+      L.push("FN:" + vEsc(nameOf(c)));
+      if(c.nickname && first !== c.nickname) L.push("NICKNAME:" + vEsc(c.nickname));
+      if(c.org) L.push("ORG:" + vEsc(c.org) + ";");
+      if(c.title) L.push("TITLE:" + vEsc(c.title));
+      if(!named && !first && c.org) L.push("X-ABShowAs:COMPANY");
+
+      c.phones.forEach(function(p){ var k = key(p.label); typed("TEL", [], own(V_PHONE, k), p.label, vEsc(p.value)); });
+      c.emails.forEach(function(e){ var k = key(e.label); typed("EMAIL", ["INTERNET"], own(V_PLACE, k), e.label, vEsc(e.value)); });
+      c.addresses.forEach(function(a){
+        var k = key(a.label);
+        typed("ADR", [], own(V_PLACE, k), a.label, ";;" + vEsc(a.value) + ";;;;");
+      });
+      c.websites.forEach(function(w){
+        var k = key(w.label), url = String(w.value).replace(/[\r\n]+/g, " ").trim(), apple = own(V_SITE, k);
+        if(apple) labelled("URL", apple, url); else typed("URL", [], own(V_PLACE, k), w.label, url);
+      });
+
+      if(c.birthday){
+        var bd = dateParts(c.birthday);
+        if(bd) L.push(vDate("BDAY", bd)); else extra.push("Birthday: " + c.birthday);
+      }
+      c.others.forEach(function(o){
+        var k = key(o.label), dp = dateParts(o.value);
+        if(dp){ var g = "item" + (++item) + "."; L.push(g + vDate("X-ABDATE", dp), g + "X-ABLabel:" + vEsc(own(V_DATE, k) || o.label)); }
+        else if(own(V_REL, k)) labelled("X-ABRELATEDNAMES", "_$!<" + k.charAt(0).toUpperCase() + k.slice(1) + ">!$_", vEsc(o.value));
+        else if(own(V_REL_CUSTOM, k)) labelled("X-ABRELATEDNAMES", o.label, vEsc(o.value));
+        else extra.push((o.label ? o.label + ": " : "") + o.value);
+      });
+      var note = [c.notes].concat(extra.length ? [extra.join("\n")] : []).filter(Boolean).join("\n\n");
+      if(note) L.push("NOTE:" + vEsc(note));
+      L.push("END:VCARD");
+      return L.map(vFold).join("\r\n");
+    });
+    return cards.join("\r\n") + "\r\n";
+  }
+  function exportVCard(){
+    if(!people.length){ notify("There are no contacts to export yet."); return; }
+    download("contacts-for-iphone-" + today() + ".vcf", toVCard(people), "text/vcard;charset=utf-8",
+      "Exported " + plural(people.length, "contact") + " for iPhone. Open the file on your iPhone and add them to Contacts.");
+  }
   function download(fn, payload, type, done){
     var askDl = (window.claude && typeof window.claude.use === "function") ? window.claude.use("downloads") : Promise.resolve(null);
     askDl.then(function(dl){
@@ -1393,7 +1499,7 @@ ul.list{list-style:none; margin:0; padding:0}
     });
   }
 
-  // The export icon opens a menu of the two
+  // The export icon opens a menu of the three
   var expBtn = $("#exportBtn"), expMenu = $("#expMenu");
   function menuOpen(on){
     expMenu.hidden = !on;
@@ -1405,7 +1511,8 @@ ul.list{list-style:none; margin:0; padding:0}
     var b = e.target.closest("[data-x]");
     if(!b) return;
     menuOpen(false); expBtn.focus();
-    if(b.getAttribute("data-x") === "backup") exportBackup(); else exportGoogle();
+    var x = b.getAttribute("data-x");
+    if(x === "backup") exportBackup(); else if(x === "iphone") exportVCard(); else exportGoogle();
   });
   document.addEventListener("click", function(e){ if(!expMenu.hidden && !e.target.closest(".exp")) menuOpen(false); });
   document.addEventListener("keydown", function(e){
