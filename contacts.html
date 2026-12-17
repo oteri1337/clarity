@@ -1360,6 +1360,18 @@ ul.list{list-style:none; margin:0; padding:0}
     });
     return lines.join("\r\n") + "\r\n";
   }
+  // The Google and iPhone exports are simpler than what's kept here: the whole name goes in First name
+  // ("Adam" "Johnson" becomes First name "Adam Johnson"), and numbers, emails, addresses and websites lose
+  // their labels (Mobile, Work…), as do groups like Family. Labels on dates, relations and custom fields stay,
+  // since without them those make no sense. The contacts here aren't changed, and a backup keeps everything.
+  function simple(c){
+    var s = Object.assign({}, c), whole = [c.prefix, c.first, c.middle, c.last, c.suffix].filter(Boolean).join(" ") || c.full;
+    if(whole){ s.first = whole; s.middle = ""; s.last = ""; s.prefix = ""; s.suffix = ""; s.full = ""; }
+    function bare(list){ return list.map(function(x){ return {label:"", value:x.value}; }); }
+    s.phones = bare(c.phones); s.emails = bare(c.emails); s.addresses = bare(c.addresses); s.websites = bare(c.websites);
+    s.labels = [];
+    return s;
+  }
   function pad(x){ return (x < 10 ? "0" : "") + x; }
   function today(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
   function exportBackup(){
@@ -1369,13 +1381,13 @@ ul.list{list-style:none; margin:0; padding:0}
   }
   function exportGoogle(){
     if(!people.length){ notify("There are no contacts to export yet."); return; }
-    download("contacts-for-google-" + today() + ".csv", "\uFEFF" + toGoogleCSV(people), "text/csv;charset=utf-8",
+    download("contacts-for-google-" + today() + ".csv", "\uFEFF" + toGoogleCSV(people.map(simple)), "text/csv;charset=utf-8",
       "Exported " + plural(people.length, "contact") + " for Google Contacts. There, choose Import and pick this file.");
   }
 
   // A vCard 3.0 (.vcf) file, which iPhone, iCloud.com and Mac Contacts import. Like the Google CSV it has
-  // the contact details only. Labels Apple has (mobile, home, work…) become its own; any other label stays
-  // as a custom one. Dates and relations become Apple's date and related-name fields; other extra fields
+  // the contact details only, made simple first (see simple). Any label left that Apple has (mobile, home,
+  // work…) becomes its own; any other stays as a custom one. Dates and relations become Apple's date and related-name fields; other extra fields
   // (chat names, custom fields) go at the end of the notes so nothing is lost.
   function own(map, k){ return Object.prototype.hasOwnProperty.call(map, k) ? map[k] : null; }
   function vEsc(v){
@@ -1474,7 +1486,7 @@ ul.list{list-style:none; margin:0; padding:0}
   }
   function exportVCard(){
     if(!people.length){ notify("There are no contacts to export yet."); return; }
-    download("contacts-for-iphone-" + today() + ".vcf", toVCard(people), "text/vcard;charset=utf-8",
+    download("contacts-for-iphone-" + today() + ".vcf", toVCard(people.map(simple)), "text/vcard;charset=utf-8",
       "Exported " + plural(people.length, "contact") + " for iPhone. Open the file on your iPhone and add them to Contacts.");
   }
   function download(fn, payload, type, done){
