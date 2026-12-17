@@ -17,7 +17,7 @@
 :root{
   --bg:#fbfbfa; --fg:#18181b; --muted:#71717a; --faint:#b4b4bb; --line:#ececee; --soft:#f1f1f2;
   --focus:#3d5afe; --flash:#eaf5f0; --link:#1d4ed8;
-  --green-bg:#dff3e6; --green-fg:#1b7a43; --red-bg:#fde4e2; --red-fg:#b42318; --blue-bg:#e1ebff; --blue-fg:#1d4ed8; --pink-bg:#fce4f2; --pink-fg:#be185d; --wa:#1a8f4c;
+  --green-bg:#dff3e6; --green-fg:#1b7a43; --red-bg:#fde4e2; --red-fg:#b42318; --blue-bg:#e1ebff; --blue-fg:#1d4ed8; --pink-bg:#fce4f2; --pink-fg:#be185d; --dupe-bg:#fdefd3; --dupe-fg:#9a5b00; --wa:#1a8f4c;
   --font-display:'Instrument Serif',Georgia,'Times New Roman',serif;
   --font-ui:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -25,14 +25,14 @@
   :root:not([data-theme="light"]){
     --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
     --focus:#8fa2ff; --flash:#132a21; --link:#8fb0ff;
-    --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --pink-bg:#3a1530; --pink-fg:#ff8ac8; --wa:#1f9d57;
+    --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --pink-bg:#3a1530; --pink-fg:#ff8ac8; --dupe-bg:#3a2a0e; --dupe-fg:#f4b955; --wa:#1f9d57;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
   --focus:#8fa2ff; --flash:#132a21; --link:#8fb0ff;
-  --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --pink-bg:#3a1530; --pink-fg:#ff8ac8; --wa:#1f9d57;
+  --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --pink-bg:#3a1530; --pink-fg:#ff8ac8; --dupe-bg:#3a2a0e; --dupe-fg:#f4b955; --wa:#1f9d57;
   color-scheme:dark;
 }
 
@@ -89,6 +89,24 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
   margin:0 0 4px; font-size:12px; font-weight:600; letter-spacing:.08em; color:var(--faint);
   padding-bottom:6px; border-bottom:1px solid var(--line);
 }
+/* ---- the two forms up top: add a contact, add a number of yours ---- */
+.adds{flex:none; margin-top:14px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px}
+.addf{min-width:0}
+.addh{margin:0; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--faint)}
+.addrow{display:flex; align-items:center; gap:12px}
+.addrow input{
+  flex:1 1 0; width:0; min-width:0; height:38px; padding:0; border:0; border-bottom:1px solid var(--line); border-radius:0;
+  background:none; outline:none; font-size:16px; color:var(--fg);
+}
+.addrow input:focus{border-bottom-color:var(--muted)}
+.addrow input::placeholder{color:var(--faint)}
+.addrow button{flex:none; height:34px; padding:0 16px; border:0; border-radius:999px; background:var(--fg); color:var(--bg); font-size:13.5px; font-weight:500}
+.addrow button:hover{opacity:.86}
+@media (min-width:700px){
+  .adds{grid-template-columns:repeat(2, minmax(0,1fr)); gap:32px}
+  .addrow input{font-size:14.5px}
+}
+
 /* ---- my numbers: the ranking line, or the editor ---- */
 .mine{margin-top:16px; flex:none}
 .mine[hidden]{display:none}
@@ -187,6 +205,12 @@ ul.list{list-style:none; margin:0; padding:0}
 .more2.plain{color:var(--faint)}
 .name{font-size:15.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .line2{font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+/* someone who looks like another contact here: the same number, email or name */
+.dupe{
+  display:inline-block; margin-right:6px; padding:0 7px; border-radius:999px; vertical-align:1px;
+  background:var(--dupe-bg); color:var(--dupe-fg); font-size:11px; font-weight:600; line-height:17px; letter-spacing:.01em;
+}
+.more dd.dupes{color:var(--dupe-fg)}
 /* everything about one contact, shown when it's opened */
 .more{padding:2px 2px 16px 50px}
 .more[hidden]{display:none}
@@ -276,6 +300,25 @@ ul.list{list-style:none; margin:0; padding:0}
   </header>
 
 
+  <section class="adds" aria-label="Add">
+    <form class="addf" id="addContact" autocomplete="off">
+      <h2 class="addh">Add a contact</h2>
+      <div class="addrow">
+        <input id="acName" placeholder="Name" aria-label="Their name" spellcheck="false">
+        <input id="acPhone" placeholder="Phone number" inputmode="tel" aria-label="Their phone number">
+        <button type="submit">Add</button>
+      </div>
+    </form>
+    <form class="addf" id="addMine" autocomplete="off">
+      <h2 class="addh">Add my number</h2>
+      <div class="addrow">
+        <input id="amLabel" placeholder="Name, like MTN" aria-label="A name for your number" spellcheck="false">
+        <input id="amNumber" placeholder="Your number" inputmode="tel" aria-label="Your number">
+        <button type="submit">Add</button>
+      </div>
+    </form>
+  </section>
+
   <section class="mine" id="mine" hidden aria-label="My numbers"></section>
 
   <section id="out"></section>
@@ -323,7 +366,50 @@ ul.list{list-style:none; margin:0; padding:0}
   }
   var people = restore();
   function store(){
+    dupeMap = null;
     if(!set(KEY, JSON.stringify(people))) notify("This browser is out of room, so the latest changes weren't kept.");
+  }
+
+  // ---------- duplicates: contacts sharing a number (last 9 digits), an email, or the same name ----------
+  var dupeMap = null;
+  function plainName(c){
+    // The name as shown, or the business name when that's all there is (not an email or number standing in for one)
+    var n = [c.prefix, c.first, c.middle, c.last, c.suffix].filter(Boolean).join(" ") || c.full || c.nickname || c.org || "";
+    return n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+  function dupeKeys(c){
+    var k = [];
+    c.phones.forEach(function(p){ var d = p.value.replace(/\D/g, ""); if(d.length >= 7) k.push("number|" + d.slice(-9)); });
+    c.emails.forEach(function(e){ var v = e.value.trim().toLowerCase(); if(v) k.push("email|" + v); });
+    var n = plainName(c); if(n) k.push("name|" + n);
+    return k.filter(function(x, i){ return k.indexOf(x) === i; });
+  }
+  function dupes(){
+    if(dupeMap) return dupeMap;
+    var byKey = {};
+    dupeMap = {};
+    people.forEach(function(c){ dupeKeys(c).forEach(function(k){ (byKey[k] = byKey[k] || []).push(c); }); });
+    Object.keys(byKey).forEach(function(k){
+      var list = byKey[k], why = k.split("|")[0];
+      if(list.length < 2) return;
+      list.forEach(function(c){
+        var d = dupeMap[c.id] = dupeMap[c.id] || [];
+        list.forEach(function(o){
+          if(o === c) return;
+          var hit = d.filter(function(x){ return x.c === o; })[0];
+          if(!hit){ hit = {c:o, why:[]}; d.push(hit); }
+          if(hit.why.indexOf(why) === -1) hit.why.push(why);
+        });
+      });
+    });
+    return dupeMap;
+  }
+  // "Same number and name as Zee Copy; same email as Ada Okafor"
+  function dupeText(c){
+    var d = dupes()[c.id];
+    if(!d) return "";
+    var t = d.map(function(x){ return "same " + x.why.join(" and ") + " as " + nameOf(x.c); }).join("; ");
+    return t.charAt(0).toUpperCase() + t.slice(1);
   }
   var mine = (function(){
     try{ var p = JSON.parse(get(MINE_KEY) || "[]"); if(Array.isArray(p)) return p.filter(function(m){ return m && m.id; }); }catch(e){}
@@ -355,7 +441,8 @@ ul.list{list-style:none; margin:0; padding:0}
   function initials(c){
     var a = c.first || c.full || c.nickname || c.org || nameOf(c), b = c.last || "";
     if(!b && !/@/.test(a)){ var w = a.trim().split(/\s+/); a = w[0] || ""; b = w.length > 1 ? w[w.length - 1] : ""; }
-    var s = (a.charAt(0) + b.charAt(0)).toUpperCase();
+    var first = function(w){ var m = /\p{L}|\p{N}/u.exec(w); return m ? m[0] : ""; };
+    var s = (first(a) + first(b)).toUpperCase();
     return /\p{L}/u.test(s) ? s : "#";
   }
   function letterOf(name){
@@ -476,7 +563,7 @@ ul.list{list-style:none; margin:0; padding:0}
     return d || (c.emails[0] ? c.emails[0].value.toLowerCase() : "");
   }
   function sameKey(c){ return nameOf(c).toLowerCase() + "|" + reachKey(c); }
-  // …or, for someone you renamed here, the same first number or email alone
+  // …or, for someone you renamed or added here, the same first number or email alone
   function findOld(c, byKey, byReach){
     var k = sameKey(c), r = reachKey(c);
     return byKey[k] || (r && byReach[r]) || null;
@@ -505,7 +592,8 @@ ul.list{list-style:none; margin:0; padding:0}
     }).join("");
   }
   function details(c){
-    var d = "";
+    var d = "", dt = dupeText(c);
+    if(dt) d += '<dt>Duplicate</dt><dd class="dupes">'+esc(dt)+'</dd>';
     d += rows("Phone", c.phones, "phone") + rows("Email", c.emails, "email");
     if(c.org || c.title) d += '<dt>Work</dt><dd>'+esc([c.title, c.org].filter(Boolean).join(", "))+'</dd>';
     d += rows("Address", c.addresses);
@@ -548,15 +636,16 @@ ul.list{list-style:none; margin:0; padding:0}
   // col is "all" or the id of one of your numbers. In All contacts the name is a field to edit and the line
   // under it opens the details; the marking pills are only there. Elsewhere tapping the name opens the details.
   function personHtml(c, col){
-    var isOpen = !!open[col + "|" + c.id], l2 = lineTwo(c);
+    var isOpen = !!open[col + "|" + c.id], l2 = lineTwo(c), dt = dupeText(c);
+    var tag = dt ? '<span class="dupe" title="'+esc(dt)+'">Duplicate</span>' : '';
     var who = col === "all"
       ? '<div class="txt ed"><input class="namein" data-a="name" value="'+esc(nameOf(c))+'" aria-label="Name" spellcheck="false" autocomplete="off">' +
-          '<button type="button" class="more2'+(l2 ? '' : ' plain')+'" data-a="toggle" aria-expanded="'+isOpen+'">'+esc(l2 || (isOpen ? "Hide details" : "Details"))+'</button></div>'
+          '<button type="button" class="more2'+(l2 ? '' : ' plain')+'" data-a="toggle" aria-expanded="'+isOpen+'">'+tag+'<span class="t2">'+esc(l2 || (isOpen ? "Hide details" : "Details"))+'</span></button></div>'
       : '<button type="button" class="who" data-a="toggle" aria-expanded="'+isOpen+'">' +
-          '<span class="txt"><span class="name">'+esc(nameOf(c))+'</span>'+(l2 ? '<span class="line2">'+esc(l2)+'</span>' : '')+'</span></button>';
+          '<span class="txt"><span class="name">'+esc(nameOf(c))+'</span>'+(l2 || tag ? '<span class="line2">'+tag+esc(l2)+'</span>' : '')+'</span></button>';
     var del = col === "all" ? '<button type="button" class="del" data-a="remove" aria-label="Delete '+esc(nameOf(c))+'" title="Delete">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2a1.2 1.2 0 0 1 1.2-1.2h2.6a1.2 1.2 0 0 1 1.2 1.2V7M6.5 7l.8 11.6a1.6 1.6 0 0 0 1.6 1.4h6.2a1.6 1.6 0 0 0 1.6-1.4L17.5 7M10.2 11v5.5M13.8 11v5.5"/></svg></button>' : '';
-    return '<li class="person" data-id="'+esc(c.id)+'"><div class="row">' + colorBtn(c) + who +
+    return '<li class="person" data-id="'+esc(c.id)+'" data-dupe="'+esc(dt)+'"><div class="row">' + colorBtn(c) + who +
       waBtn(c) + (col === "all" ? marksHtml(c) : "") + del + '</div>' +
       '<div class="more"'+(isOpen ? '' : ' hidden')+'>'+(isOpen ? details(c) : '')+'</div>' +
     '</li>';
@@ -616,7 +705,7 @@ ul.list{list-style:none; margin:0; padding:0}
     $("#exp").hidden = !people.length && !mine.length;
     if(!people.length){
       out.className = "board";
-      out.innerHTML = '<div class="none"><p>No contacts yet.</p>' +
+      out.innerHTML = '<div class="none"><p>No contacts yet. Add one above, or bring them in from Google.</p>' +
         '<button type="button" class="btn" data-a="import">Import Google CSV</button>' +
         '<p class="small">In Google Contacts, choose Export, then Google CSV, and pick that file here. A backup from here works too.</p></div>';
       return;
@@ -661,8 +750,8 @@ ul.list{list-style:none; margin:0; padding:0}
   // ---------- my numbers ----------
   var mineEl = $("#mine"), editingMine = false;
   function renderMine(){
-    mineEl.hidden = !people.length;
-    if(!people.length) return;
+    mineEl.hidden = !people.length && !mine.length;
+    if(mineEl.hidden) return;
     if(editingMine){
       mineEl.innerHTML = '<div class="minehead">My numbers</div><div class="edit">' +
         mine.map(function(m){
@@ -671,12 +760,11 @@ ul.list{list-style:none; margin:0; padding:0}
             '<input class="numin" data-f="number" value="'+esc(m.number)+'" placeholder="The number" inputmode="tel" aria-label="Your number">' +
             '<button type="button" class="x" data-a="unmine">Remove</button></div>';
         }).join("") +
-        '<div class="edbtns"><button type="button" class="done" data-a="done">Done</button><button type="button" data-a="addmine">Add another</button></div></div>';
+        '<div class="edbtns"><button type="button" class="done" data-a="done">Done</button></div></div>';
       return;
     }
     if(!mine.length){
-      mineEl.innerHTML = '<p class="intro">Add your own numbers, then mark which ones each contact has, to see your most public and most private lines. ' +
-        '<button type="button" class="link" data-a="addmine">Add your number</button></p>';
+      mineEl.innerHTML = '<p class="intro">Add your own numbers, then mark which ones each contact has, to see your most public and most private lines.</p>';
       return;
     }
     var ranked = rankedMine(), rank = "";
@@ -694,12 +782,6 @@ ul.list{list-style:none; margin:0; padding:0}
     if(a === "editmine"){
       editingMine = true; renderMine();
       var first = mineEl.querySelector("input"); if(first) first.focus();
-    } else if(a === "addmine"){
-      editingMine = true;
-      var id = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
-      mine.push({id:id, label:"", number:""});
-      renderMine(); render();
-      var row = mineEl.querySelector('.edrow[data-m="'+id+'"] input'); if(row) row.focus();
     } else if(a === "unmine"){
       var mid = b.closest(".edrow").getAttribute("data-m"), it = mineById(mid), n = countFor(mid);
       var drop = function(){
@@ -733,6 +815,47 @@ ul.list{list-style:none; margin:0; padding:0}
   });
   mineEl.addEventListener("keydown", function(e){
     if(e.key === "Enter" && e.target.matches("input")){ e.preventDefault(); var d = mineEl.querySelector('[data-a="done"]'); if(d) d.click(); }
+  });
+
+  // ---------- the two forms up top ----------
+  function last9(s){ return String(s || "").replace(/\D/g, "").slice(-9); }
+  function squash(s){ return s.replace(/\s+/g, " ").trim(); }
+
+  // A contact added here is marked local, so a Replace from Google keeps them if they aren't in the file
+  $("#addContact").addEventListener("submit", function(e){
+    e.preventDefault();
+    var nameIn = $("#acName"), phoneIn = $("#acPhone");
+    var name = squash(nameIn.value), phone = squash(phoneIn.value), d = last9(phone);
+    if(!name && !phone){ nameIn.focus(); return; }
+    function add(){
+      var c = {id:uid(), first:"", middle:"", last:"", prefix:"", suffix:"", nickname:"", full:"", org:"", title:"",
+               birthday:"", notes:"", labels:[], starred:false, phones:phone ? [{label:"Mobile", value:phone}] : [],
+               emails:[], addresses:[], websites:[], others:[], added:new Date().toISOString(), local:true};
+      if(name) setName(c, name);
+      people.push(c);
+      store(); renderMine(); render(); flash(c.id, true);
+      nameIn.value = ""; phoneIn.value = ""; nameIn.focus();
+      notify("Added " + nameOf(c) + ".");
+    }
+    var same = d && people.filter(function(c){ return c.phones.some(function(p){ return last9(p.value) === d; }); })[0];
+    if(same) ask(nameOf(same) + " already has " + phone + ".", [["Add anyway", add]]);
+    else add();
+  });
+
+  $("#addMine").addEventListener("submit", function(e){
+    e.preventDefault();
+    var labelIn = $("#amLabel"), numIn = $("#amNumber");
+    var label = squash(labelIn.value), number = squash(numIn.value), d = last9(number);
+    if(!label && !number){ labelIn.focus(); return; }
+    var dup = mine.filter(function(m){
+      return d ? last9(m.number) === d : !last9(m.number) && m.label.toLowerCase() === label.toLowerCase();
+    })[0];
+    if(dup){ notify("You've already added " + fullName(dup) + "."); return; }
+    var m = {id:"m" + Date.now().toString(36) + Math.random().toString(36).slice(2,5), label:label, number:number};
+    mine.push(m);
+    storeMine(); renderMine(); render();
+    labelIn.value = ""; numIn.value = ""; labelIn.focus();
+    notify("Added " + fullName(m) + (people.length ? ". Tap " + shortName(m) + " on a contact who has it." : "."));
   });
 
   function setName(c, name){
@@ -811,6 +934,11 @@ ul.list{list-style:none; margin:0; padding:0}
     return null;
   }
   // The contact moves, but the lists don't scroll: whatever you were looking at stays where it was
+  function refocus(fresh, had){
+    if(!had) return;
+    var f = fresh.querySelector('[data-a="'+had+'"]');
+    if(f) f.focus({preventScroll:true});
+  }
   function resortRow(id){
     var c = byId(id);
     if(!c) return;
@@ -825,9 +953,24 @@ ul.list{list-style:none; margin:0; padding:0}
       if(!ul.children.length) ul.closest(".group").remove();
       placeRow(body, fresh, c);
       if(anchor) body.scrollTop += anchor.getBoundingClientRect().top - was;
-      if(had){ var f = fresh.querySelector('[data-a="'+had+'"]'); if(f) f.focus({preventScroll:true}); }
+      refocus(fresh, had);
     });
+    refreshDupes();
     flash(id, true);
+  }
+  // Rows whose duplicate tag is now wrong are drawn again where they are
+  function refreshDupes(){
+    var ids = {};
+    people.forEach(function(c){ ids[c.id] = c; });
+    [].forEach.call(out.querySelectorAll(".person"), function(li){
+      var c = ids[li.getAttribute("data-id")];
+      if(!c || (li.getAttribute("data-dupe") || "") === dupeText(c)) return;
+      var ae = document.activeElement, had = li.contains(ae) && ae.getAttribute("data-a");
+      var fresh = rowNode(personHtml(c, li.closest(".col").getAttribute("data-col")));
+      if(li.classList.contains("fresh")) fresh.classList.add("fresh");
+      li.parentNode.replaceChild(fresh, li);
+      refocus(fresh, had);
+    });
   }
   out.addEventListener("keydown", function(e){
     var t = e.target;
@@ -888,7 +1031,7 @@ ul.list{list-style:none; margin:0; padding:0}
       more.innerHTML = now ? details(c) : "";
       more.hidden = !now;
       b.setAttribute("aria-expanded", now);
-      if(b.classList.contains("plain")) b.textContent = now ? "Hide details" : "Details";
+      if(b.classList.contains("plain")) b.querySelector(".t2").textContent = now ? "Hide details" : "Details";
     } else if(a === "remove"){
       var marked = hasOf(c).map(mineById).filter(Boolean).map(shortName);
       sure("Delete " + nameOf(c) + "?",
@@ -987,6 +1130,7 @@ ul.list{list-style:none; margin:0; padding:0}
     if(COLORS.indexOf(c.color) > 0) t.color = c.color;
     if(c.whatsapp === true) t.whatsapp = true;
     if(c.edited === true) t.edited = true;
+    if(c.local === true) t.local = true;
     t.added = typeof c.added === "string" ? c.added : new Date().toISOString();
     return t;
   }
@@ -1022,25 +1166,28 @@ ul.list{list-style:none; margin:0; padding:0}
       if(!incoming.length){ notify("That file has no contacts in it."); return; }
       function replace(){
         // Marks, colors, WhatsApp and names you changed carry over to the same people in the new file
-        var byKey = {}, byReach = {};
-        people.forEach(function(c){ byKey[sameKey(c)] = c; if(c.edited && reachKey(c)) byReach[reachKey(c)] = c; });
+        var byKey = {}, byReach = {}, used = {};
+        people.forEach(function(c){ byKey[sameKey(c)] = c; if((c.edited || c.local) && reachKey(c)) byReach[reachKey(c)] = c; });
         incoming.forEach(function(c){
           var old = findOld(c, byKey, byReach);
           if(!old) return;
+          used[old.id] = true;
           hasOf(old).forEach(function(id){ if(hasOf(c).indexOf(id) === -1) c.has.push(id); });
           if(colorOf(old) !== "green") c.color = old.color;
           if(old.whatsapp) c.whatsapp = true;
           if(old.edited){ ["first","middle","last","prefix","suffix","full"].forEach(function(f){ c[f] = old[f]; }); c.edited = true; }
         });
         claimMine(incoming);
-        people = incoming; open = {};
+        // Contacts you added here that the file doesn't have stay
+        var kept = people.filter(function(c){ return c.local && !used[c.id]; });
+        people = incoming.concat(kept); open = {};
         store(); renderMine(); render();
-        notify("Imported " + plural(incoming.length, "contact") + ".");
+        notify("Imported " + plural(incoming.length, "contact") + (kept.length ? ", and kept " + plural(kept.length, "contact") + " you added here" : "") + ".");
       }
       // Adding skips anyone already here (same name and number or email, or the same number as someone you renamed)
       function add(){
         var byKey = {}, byReach = {};
-        people.forEach(function(c){ byKey[sameKey(c)] = c; if(c.edited && reachKey(c)) byReach[reachKey(c)] = c; });
+        people.forEach(function(c){ byKey[sameKey(c)] = c; if((c.edited || c.local) && reachKey(c)) byReach[reachKey(c)] = c; });
         var fresh = incoming.filter(function(c){
           if(findOld(c, byKey, byReach)) return false;
           byKey[sameKey(c)] = c;
