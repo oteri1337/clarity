@@ -208,6 +208,19 @@ ul.list{list-style:none; margin:0; padding:0}
 .foot button:hover{color:var(--fg)}
 .foot .src{margin-left:auto}
 
+/* ---- are you sure: before deleting a contact ---- */
+.confirm{
+  width:min(360px, calc(100% - 32px)); margin:auto; padding:22px 22px 18px; border:0; border-radius:16px;
+  background:var(--bg); color:var(--fg); box-shadow:0 20px 60px rgba(0,0,0,.25);
+}
+.confirm::backdrop{background:rgba(10,10,12,.45)}
+.confirm h2{margin:0; font-size:17px; font-weight:600; letter-spacing:-.005em; overflow-wrap:anywhere}
+.confirm p{margin:6px 0 0; font-size:14px; color:var(--muted)}
+.cbtns{margin-top:20px; display:flex; justify-content:flex-end; gap:8px}
+.cbtns button{height:38px; padding:0 18px; border:0; border-radius:999px; font-size:14px; font-weight:500; background:var(--soft); color:var(--fg)}
+.cbtns .danger{background:#c62828; color:#fff}
+.cbtns .danger:hover{background:#b71c1c}
+
 /* ---- toast: imported, removed (undo), add or replace ---- */
 .toast{
   position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:10;
@@ -274,6 +287,13 @@ ul.list{list-style:none; margin:0; padding:0}
   </footer>
 </main>
 
+<dialog class="confirm" id="confirm" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+  <form method="dialog">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmText"></p>
+    <div class="cbtns"><button value="cancel" autofocus>Cancel</button><button value="ok" class="danger" id="confirmOk">Delete</button></div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><div class="tb" id="toastBtns"></div></div>
 
 <script>
@@ -798,16 +818,42 @@ ul.list{list-style:none; margin:0; padding:0}
       b.setAttribute("aria-expanded", now);
       if(b.classList.contains("plain")) b.textContent = now ? "Hide details" : "Details";
     } else if(a === "remove"){
-      var at = people.indexOf(c);
-      people.splice(at, 1);
-      Object.keys(open).forEach(function(k){ if(k.split("|")[1] === c.id) delete open[k]; });
-      store(); renderMine(); render();
-      ask("Deleted " + nameOf(c) + ".", [["Undo", function(){
-        people.splice(Math.min(at, people.length), 0, c);
-        store(); renderMine(); render(); flash(c.id);
-      }]], true);
+      var marked = hasOf(c).map(mineById).filter(Boolean).map(shortName);
+      sure("Delete " + nameOf(c) + "?",
+        "They'll be gone from this page" + (marked.length ? ", and from " + marked.join(" and ") : "") + ". Google Contacts isn't touched.",
+        "Delete", function(){
+          var at = people.indexOf(c);
+          if(at === -1) return;
+          people.splice(at, 1);
+          Object.keys(open).forEach(function(k){ if(k.split("|")[1] === c.id) delete open[k]; });
+          store(); renderMine(); render();
+          ask("Deleted " + nameOf(c) + ".", [["Undo", function(){
+            people.splice(Math.min(at, people.length), 0, c);
+            store(); renderMine(); render(); flash(c.id);
+          }]], true);
+        });
     }
   });
+
+  // ---------- are you sure ----------
+  // Cancel is the button that starts focused, so Enter or Escape keeps the contact
+  var confirmEl = $("#confirm"), confirmAct = null, confirmFrom = null;
+  function sure(title, text, okLabel, act){
+    if(typeof confirmEl.showModal !== "function"){ if(window.confirm(title + "\n\n" + text)) act(); return; }
+    confirmAct = act; confirmFrom = document.activeElement;
+    $("#confirmTitle").textContent = title;
+    $("#confirmText").textContent = text;
+    $("#confirmOk").textContent = okLabel;
+    confirmEl.returnValue = "";
+    confirmEl.showModal();
+  }
+  confirmEl.addEventListener("close", function(){
+    var act = confirmAct; confirmAct = null;
+    if(confirmEl.returnValue === "ok" && act) act();
+    else if(confirmFrom && document.contains(confirmFrom)) confirmFrom.focus({preventScroll:true});
+  });
+  // A tap on the dimmed backdrop cancels
+  confirmEl.addEventListener("click", function(e){ if(e.target === confirmEl) confirmEl.close("cancel"); });
 
   // ---------- toast ----------
   var toast = $("#toast"), toastText = $("#toastText"), toastBtns = $("#toastBtns"), toastTimer = null, actions = [];
