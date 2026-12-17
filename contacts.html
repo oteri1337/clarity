@@ -124,7 +124,7 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .colhead .t{margin:0; font-size:15px; font-weight:600}
 .colhead .sub{font-size:13px; color:var(--muted)}
 .colhead .n{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
-.colbody{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior-y:contain; padding-bottom:24px}
+.colbody{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior-y:contain; overflow-anchor:none; padding-bottom:24px}
 .colbody .group:first-child{margin-top:10px}
 .empty{margin:18px 2px; font-size:13.5px; color:var(--faint)}
 
@@ -650,11 +650,11 @@ ul.list{list-style:none; margin:0; padding:0}
     el.innerHTML = colInner(col);
     el.querySelector(".colbody").scrollTop = top;
   }
-  function flash(id){
+  function flash(id, stay){
     var el = out.querySelector('.col[data-col="all"] .person[data-id="'+id+'"]');
     if(!el) return;
     el.classList.add("fresh");
-    el.scrollIntoView({behavior:"smooth", block:"nearest"});
+    if(!stay) el.scrollIntoView({behavior:"smooth", block:"nearest"});
     setTimeout(function(){ el.classList.remove("fresh"); }, 1200);
   }
 
@@ -802,26 +802,32 @@ ul.list{list-style:none; margin:0; padding:0}
     })[0];
     ul.insertBefore(node, next || null);
   }
+  // The first row you can see in a column, other than the one that's moving
+  function topRow(body, skip){
+    var edge = body.getBoundingClientRect().top, rows = body.querySelectorAll(".person");
+    for(var i = 0; i < rows.length; i++){
+      if(rows[i] !== skip && rows[i].getBoundingClientRect().bottom > edge) return rows[i];
+    }
+    return null;
+  }
+  // The contact moves, but the lists don't scroll: whatever you were looking at stays where it was
   function resortRow(id){
     var c = byId(id);
     if(!c) return;
-    var moved = null;
     [].forEach.call(out.querySelectorAll(".col"), function(colEl){
       var li = colEl.querySelector('.person[data-id="'+id+'"]');
       if(!li) return;
+      var body = colEl.querySelector(".colbody"), anchor = topRow(body, li), was = anchor && anchor.getBoundingClientRect().top;
       var col = colEl.getAttribute("data-col"), ae = document.activeElement;
       var had = li.contains(ae) && ae.getAttribute("data-a");
       var fresh = rowNode(personHtml(c, col)), ul = li.parentNode;
       ul.removeChild(li);
       if(!ul.children.length) ul.closest(".group").remove();
-      placeRow(colEl.querySelector(".colbody"), fresh, c);
+      placeRow(body, fresh, c);
+      if(anchor) body.scrollTop += anchor.getBoundingClientRect().top - was;
       if(had){ var f = fresh.querySelector('[data-a="'+had+'"]'); if(f) f.focus({preventScroll:true}); }
-      if(col === "all") moved = fresh;
     });
-    // You're shown where they went, unless you've already moved on to someone else in the lists
-    var now = document.activeElement;
-    var elsewhere = now && now !== document.body && out.contains(now) && !(moved && moved.contains(now));
-    if(moved && !elsewhere) flash(id);
+    flash(id, true);
   }
   out.addEventListener("keydown", function(e){
     var t = e.target;
