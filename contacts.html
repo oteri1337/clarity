@@ -10,14 +10,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif&display=swap">
 <script>try{var t=localStorage.getItem('contacts-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style>
-/* Layout: one screen tall. Title with the total, search, a line on your most public and private numbers,
+/* Layout: one screen tall. Title with the total, a line on your most public and private numbers,
    then a board of columns, each scrolling on its own: All contacts first (A to Z, with a pill per number of
    yours to mark who has it), then a column per number of yours with the contacts who have it, most public
-   first. Each contact's initials show its color, green or red, and switch it; a WA pill marks who's on WhatsApp. On a phone the columns sit side by side and you swipe between them. A small footer at the bottom. */
+   first. Each contact's initials show its color, green, red or blue, and tapping them steps through; a WA pill marks who's on WhatsApp. On a phone the columns sit side by side and you swipe between them. A small footer at the bottom. */
 :root{
   --bg:#fbfbfa; --fg:#18181b; --muted:#71717a; --faint:#b4b4bb; --line:#ececee; --soft:#f1f1f2;
   --focus:#3d5afe; --flash:#eaf5f0; --link:#1d4ed8;
-  --green-bg:#dff3e6; --green-fg:#1b7a43; --red-bg:#fde4e2; --red-fg:#b42318; --wa:#1a8f4c;
+  --green-bg:#dff3e6; --green-fg:#1b7a43; --red-bg:#fde4e2; --red-fg:#b42318; --blue-bg:#e1ebff; --blue-fg:#1d4ed8; --wa:#1a8f4c;
   --font-display:'Instrument Serif',Georgia,'Times New Roman',serif;
   --font-ui:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -25,14 +25,14 @@
   :root:not([data-theme="light"]){
     --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
     --focus:#8fa2ff; --flash:#132a21; --link:#8fb0ff;
-    --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --wa:#1f9d57;
+    --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --wa:#1f9d57;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
   --focus:#8fa2ff; --flash:#132a21; --link:#8fb0ff;
-  --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --wa:#1f9d57;
+  --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --wa:#1f9d57;
   color-scheme:dark;
 }
 
@@ -66,15 +66,6 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .icon:hover{color:var(--fg); background:var(--soft); text-decoration:none}
 .htools{display:flex; gap:2px}
 
-/* ---- search ---- */
-.search{margin-top:28px; position:relative; display:flex; align-items:center}
-.search[hidden]{display:none}
-.search svg{position:absolute; left:12px; width:16px; height:16px; color:var(--faint); pointer-events:none}
-.search input{
-  width:100%; height:42px; padding:0 12px 0 38px; border:0; border-radius:10px; background:var(--soft);
-  font-size:15px; outline:none;
-}
-.search input::placeholder{color:var(--faint)}
 
 /* ---- contacts, A to Z ---- */
 .group{margin-top:20px}
@@ -148,20 +139,42 @@ ul.list{list-style:none; margin:0; padding:0}
 }
 .wa:hover{border-color:var(--faint); color:var(--muted)}
 .wa[aria-pressed="true"]{background:var(--wa); color:#fff; border-color:var(--wa)}
+/* delete, at the end of each row in All contacts */
+.del{
+  width:30px; height:30px; flex:none; display:grid; place-items:center; margin-left:-4px;
+  border:0; border-radius:8px; background:none; color:var(--faint); transition:color .12s, background-color .12s;
+}
+.del svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.del:hover{color:var(--red-fg); background:var(--red-bg)}
 .who{
   width:100%; display:flex; align-items:center; gap:12px; padding:11px 2px 11px 0; border:0; background:none; text-align:left;
 }
 .who:hover .name{text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--faint)}
-/* The initials show the contact's color, green unless you made it red; tap to switch */
+/* The initials show the contact's color: green to start with; tapping goes to red, then blue, then back to green */
 .initials{
   width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:50%; border:0; padding:0; margin-left:2px;
   background:var(--green-bg); color:var(--green-fg); font-size:13px; font-weight:600; letter-spacing:.02em;
   transition:background-color .15s, color .15s, transform .1s;
 }
 .initials.red{background:var(--red-bg); color:var(--red-fg)}
+.initials.blue{background:var(--blue-bg); color:var(--blue-fg)}
 .initials:hover{box-shadow:0 0 0 2px var(--line)}
 .initials:active{transform:scale(.94)}
 .who .txt{min-width:0; display:flex; flex-direction:column}
+/* In All contacts the name is a field you tap to edit, and the line under it opens the details */
+.txt.ed{flex:1; min-width:0; display:flex; flex-direction:column; padding:9px 0}
+.namein{
+  width:100%; min-width:0; margin:0; padding:1px 0; border:0; border-bottom:1px dashed transparent; border-radius:0;
+  background:none; outline:none; font-size:15.5px; font-weight:500; text-overflow:ellipsis; cursor:text;
+}
+.namein:hover{border-bottom-color:var(--line)}
+.namein:focus{border-bottom:1px solid var(--muted)}
+.more2{
+  align-self:flex-start; max-width:100%; margin:0; padding:1px 0 0; border:0; background:none; text-align:left;
+  font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.more2:hover{color:var(--fg)}
+.more2.plain{color:var(--faint)}
 .name{font-size:15.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .line2{font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 /* everything about one contact, shown when it's opened */
@@ -204,7 +217,6 @@ ul.list{list-style:none; margin:0; padding:0}
    and its contacts spread into as many columns as fit. */
 @media (min-width:700px){
   .app{--gap:clamp(36px,5vw,80px); max-width:none; padding:56px var(--gap) 22px}
-  .search{max-width:520px}
 }
 @media (min-width:900px){
   .board.solo ul.list{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); column-gap:40px; align-items:start}
@@ -219,7 +231,6 @@ ul.list{list-style:none; margin:0; padding:0}
   .nm .long{display:none}
   .nm .short{display:inline}
   .nm{padding:0 8px}
-  .search{margin-top:20px}
   .foot .src{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -236,10 +247,6 @@ ul.list{list-style:none; margin:0; padding:0}
     </div>
   </header>
 
-  <label class="search" id="searchBox" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input type="search" id="q" placeholder="Search" aria-label="Search names, numbers, emails and notes" autocomplete="off">
-  </label>
 
   <section class="mine" id="mine" hidden aria-label="My numbers"></section>
 
@@ -262,15 +269,16 @@ ul.list{list-style:none; margin:0; padding:0}
   var KEY = "contacts-v1", MINE_KEY = "contacts-mine-v1", MODE_KEY = "contacts-theme";
   // In exports, the numbers of yours a contact has go in a custom field with this name, as "0803 123 4567 (MTN)"
   var MINE_FIELD = "My numbers they have";
-  // …and a red contact gets a custom field with this name, saying Red
-  var COLOR_FIELD = "Clarity color";
+  // …and a red or blue contact gets a custom field with this name, saying Red or Blue
+  var COLOR_FIELD = "Clarity color";   // Red or Blue (green, the default, isn't written)
   // …and a contact on WhatsApp one with this name, saying Yes
   var WA_FIELD = "On WhatsApp";
 
   // ---------- storage ----------
   // A contact: {id, first, middle, last, prefix, suffix, nickname, full, org, title, birthday, notes,
   //   labels:[…], starred, phones/emails/addresses/websites/others:[{label, value}], has:[ids of my numbers],
-  //   color:"red" (no color means green, the default), whatsapp:true when they're on WhatsApp, added}
+  //   color:"red" or "blue" (no color means green, the default), whatsapp:true when they're on WhatsApp,
+  //   edited:true once you've renamed them here, added}
   // My numbers: [{id, label, number}], your own lines
   function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function set(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
@@ -430,25 +438,21 @@ ul.list{list-style:none; margin:0; padding:0}
   }
 
   // Same person: same name and the same first number (last 9 digits) or first email
-  function sameKey(c){
+  function reachKey(c){
     var d = c.phones[0] ? c.phones[0].value.replace(/\D/g, "").slice(-9) : "";
-    var e = c.emails[0] ? c.emails[0].value.toLowerCase() : "";
-    return nameOf(c).toLowerCase() + "|" + (d || e);
+    return d || (c.emails[0] ? c.emails[0].value.toLowerCase() : "");
+  }
+  function sameKey(c){ return nameOf(c).toLowerCase() + "|" + reachKey(c); }
+  // …or, for someone you renamed here, the same first number or email alone
+  function findOld(c, byKey, byReach){
+    var k = sameKey(c), r = reachKey(c);
+    return byKey[k] || (r && byReach[r]) || null;
   }
 
   // ---------- columns ----------
   // All contacts on the left, then a column per number of yours (most public first) with the contacts who have it.
   // You mark contacts in All contacts; the number columns follow.
-  var out = $("#out"), q = "", open = {}, notMarkedOnly = false, waOnly = false;
-  var searchBox = $("#searchBox"), qEl = $("#q");
-
-  function matches(c, s, digits){
-    var hay = [nameOf(c), c.nickname, c.org, c.title, c.notes, c.labels.join(" ")]
-      .concat(c.emails.map(function(e){ return e.value; }), c.addresses.map(function(a){ return a.value; }))
-      .join(" ").toLowerCase();
-    if(hay.indexOf(s) !== -1) return true;
-    return digits.length >= 3 && c.phones.some(function(p){ return p.value.replace(/\D/g, "").indexOf(digits) !== -1; });
-  }
+  var out = $("#out"), open = {}, notMarkedOnly = false, waOnly = false;
 
   // Under the name: the first number (or email) and where they work, leaving out whatever is already the name
   function lineTwo(c){
@@ -478,7 +482,7 @@ ul.list{list-style:none; margin:0; padding:0}
     c.others.forEach(function(o){ d += '<dt>'+esc(o.label)+'</dt><dd>'+esc(o.value)+'</dd>'; });
     if(c.labels.length) d += '<dt>Labels</dt><dd>'+esc(c.labels.join(" · "))+'</dd>';
     if(c.notes) d += '<dt>Notes</dt><dd>'+esc(c.notes)+'</dd>';
-    return '<dl>'+d+'</dl><div class="acts"><button type="button" data-a="remove">Remove</button></div>';
+    return '<dl>'+d+'</dl><div class="acts"><button type="button" data-a="remove">Delete</button></div>';
   }
 
   function marksHtml(c){
@@ -491,11 +495,15 @@ ul.list{list-style:none; margin:0; padding:0}
     }).join("") + '</div>';
   }
 
-  function isRed(c){ return c.color === "red"; }
-  function colorLabel(c){ return nameOf(c) + (isRed(c) ? " is red. Tap to make green." : " is green. Tap to make red."); }
+  // green (the default, stored as no color) → red → blue → green
+  var COLORS = ["green", "red", "blue"];
+  function colorOf(c){ return c.color === "red" || c.color === "blue" ? c.color : "green"; }
+  function nextColor(col){ return COLORS[(COLORS.indexOf(col) + 1) % COLORS.length]; }
+  function colorLabel(c){ var col = colorOf(c); return nameOf(c) + " is " + col + ". Tap to make " + nextColor(col) + "."; }
   function colorBtn(c){
-    return '<button type="button" class="initials'+(isRed(c) ? " red" : "")+'" data-a="color" aria-label="'+esc(colorLabel(c))+'" ' +
-      'title="'+(isRed(c) ? "Red · tap for green" : "Green · tap for red")+'">'+esc(initials(c))+'</button>';
+    var col = colorOf(c), cap = col.charAt(0).toUpperCase() + col.slice(1);
+    return '<button type="button" class="initials'+(col === "green" ? "" : " " + col)+'" data-a="color" aria-label="'+esc(colorLabel(c))+'" ' +
+      'title="'+cap+' · tap for '+nextColor(col)+'">'+esc(initials(c))+'</button>';
   }
 
   function waBtn(c){
@@ -504,27 +512,32 @@ ul.list{list-style:none; margin:0; padding:0}
       'title="'+(on ? "On WhatsApp · tap to unmark" : "Tap if they're on WhatsApp")+'">WA</button>';
   }
 
-  // col is "all" or the id of one of your numbers; the marking pills are only in All contacts
+  // col is "all" or the id of one of your numbers. In All contacts the name is a field to edit and the line
+  // under it opens the details; the marking pills are only there. Elsewhere tapping the name opens the details.
   function personHtml(c, col){
     var isOpen = !!open[col + "|" + c.id], l2 = lineTwo(c);
-    return '<li class="person" data-id="'+esc(c.id)+'"><div class="row">' + colorBtn(c) +
-      '<button type="button" class="who" data-a="toggle" aria-expanded="'+isOpen+'">' +
-        '<span class="txt"><span class="name">'+esc(nameOf(c))+'</span>'+(l2 ? '<span class="line2">'+esc(l2)+'</span>' : '')+'</span>' +
-      '</button>' + waBtn(c) + (col === "all" ? marksHtml(c) : "") + '</div>' +
+    var who = col === "all"
+      ? '<div class="txt ed"><input class="namein" data-a="name" value="'+esc(nameOf(c))+'" aria-label="Name" spellcheck="false" autocomplete="off">' +
+          '<button type="button" class="more2'+(l2 ? '' : ' plain')+'" data-a="toggle" aria-expanded="'+isOpen+'">'+esc(l2 || (isOpen ? "Hide details" : "Details"))+'</button></div>'
+      : '<button type="button" class="who" data-a="toggle" aria-expanded="'+isOpen+'">' +
+          '<span class="txt"><span class="name">'+esc(nameOf(c))+'</span>'+(l2 ? '<span class="line2">'+esc(l2)+'</span>' : '')+'</span></button>';
+    var del = col === "all" ? '<button type="button" class="del" data-a="remove" aria-label="Delete '+esc(nameOf(c))+'" title="Delete">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2a1.2 1.2 0 0 1 1.2-1.2h2.6a1.2 1.2 0 0 1 1.2 1.2V7M6.5 7l.8 11.6a1.6 1.6 0 0 0 1.6 1.4h6.2a1.6 1.6 0 0 0 1.6-1.4L17.5 7M10.2 11v5.5M13.8 11v5.5"/></svg></button>' : '';
+    return '<li class="person" data-id="'+esc(c.id)+'"><div class="row">' + colorBtn(c) + who +
+      waBtn(c) + (col === "all" ? marksHtml(c) : "") + del + '</div>' +
       '<div class="more"'+(isOpen ? '' : ' hidden')+'>'+(isOpen ? details(c) : '')+'</div>' +
     '</li>';
   }
 
-  function searchNow(){ var s = q.trim().toLowerCase(); return {s:s, digits:s.replace(/\D/g, "")}; }
   function byName(a, b){ return nameOf(a).localeCompare(nameOf(b), undefined, {sensitivity:"base"}); }
-  function listFor(col, st){
+  function listFor(col){
     return people.filter(function(c){
       if(col === "all"){
         if(notMarkedOnly && hasOf(c).length) return false;
         if(waOnly && !c.whatsapp) return false;
       }
       else if(hasOf(c).indexOf(col) === -1) return false;
-      return !st.s || matches(c, st.s, st.digits);
+      return true;
     }).sort(byName);
   }
   function groupsHtml(list, col){
@@ -540,11 +553,11 @@ ul.list{list-style:none; margin:0; padding:0}
       return '<section class="group"><h3 class="letter">'+esc(x.L)+'</h3><ul class="list">'+x.list.map(function(c){ return personHtml(c, col); }).join("")+'</ul></section>';
     }).join("");
   }
-  function headHtml(col, list, st){
+  function headHtml(col, list){
     var n;
     if(col === "all"){
       var onWa = 0; people.forEach(function(c){ if(c.whatsapp) onWa++; });
-      n = st.s || notMarkedOnly || waOnly ? list.length.toLocaleString() + " of " + people.length.toLocaleString() : people.length.toLocaleString();
+      n = notMarkedOnly || waOnly ? list.length.toLocaleString() + " of " + people.length.toLocaleString() : people.length.toLocaleString();
       return '<div class="colhead"><h2 class="t">All contacts</h2><span class="n">'+n+'</span><div class="filters">' +
         '<button type="button" class="nm" data-a="waonly" aria-pressed="'+waOnly+'" aria-label="Only contacts on WhatsApp, '+onWa+'">' +
           '<span class="long">WhatsApp</span><span class="short">WA</span> ' + onWa.toLocaleString() + '</button>' +
@@ -552,21 +565,21 @@ ul.list{list-style:none; margin:0; padding:0}
           '<span class="long">Not marked</span><span class="short">Unmarked</span> ' + unmarked().toLocaleString() + '</button>' : '') +
         '</div></div>';
     }
-    var m = mineById(col), all = countFor(col);
-    n = st.s ? list.length.toLocaleString() + " of " + all.toLocaleString() : all.toLocaleString();
+    var m = mineById(col);
+    n = countFor(col).toLocaleString();
     return '<div class="colhead"><h2 class="t">'+esc(m.label || m.number || "Unnamed number")+'</h2>' +
       (m.label && m.number ? '<span class="sub">'+esc(m.number)+'</span>' : '') + '<span class="n">'+n+'</span></div>';
   }
   function colInner(col){
-    var st = searchNow(), list = listFor(col, st), body;
+    var list = listFor(col), body;
     if(list.length) body = groupsHtml(list, col);
     else {
       var why = col === "all"
-        ? (st.s ? "No one matches “" + q.trim() + "”." : notMarkedOnly ? "Everyone " + (waOnly ? "on WhatsApp " : "") + "is marked." : "No one is marked as on WhatsApp yet. Tap WA on a contact.")
-        : (st.s ? "No one here matches “" + q.trim() + "”." : "No one yet. Tap " + shortName(mineById(col)) + " on a contact in All contacts to add them here.");
+        ? (notMarkedOnly ? "Everyone " + (waOnly ? "on WhatsApp " : "") + "is marked." : "No one is marked as on WhatsApp yet. Tap WA on a contact.")
+        : "No one yet. Tap " + shortName(mineById(col)) + " on a contact in All contacts to add them here.";
       body = '<p class="empty">' + esc(why) + '</p>';
     }
-    return headHtml(col, list, st) + '<div class="colbody">' + body + '</div>';
+    return headHtml(col, list) + '<div class="colbody">' + body + '</div>';
   }
   // Your numbers, most public (most contacts have it) first
   function rankedMine(){
@@ -575,10 +588,10 @@ ul.list{list-style:none; margin:0; padding:0}
   }
 
   function paintTotal(){
-    var totalEl = $("#total"), st = searchNow();
+    var totalEl = $("#total");
     totalEl.hidden = !people.length;
-    if(st.s || notMarkedOnly || waOnly){
-      var n = listFor("all", st).length;
+    if(notMarkedOnly || waOnly){
+      var n = listFor("all").length;
       totalEl.textContent = n.toLocaleString() + " of " + people.length.toLocaleString();
       totalEl.setAttribute("aria-label", n.toLocaleString() + " of " + plural(people.length, "contact"));
     } else {
@@ -589,7 +602,6 @@ ul.list{list-style:none; margin:0; padding:0}
 
   function render(){
     paintTotal();
-    searchBox.hidden = !people.length;
     $("#exportBtn").hidden = !people.length;
     if(!people.length){
       out.className = "board";
@@ -631,8 +643,7 @@ ul.list{list-style:none; margin:0; padding:0}
   function paintAllHead(){
     var el = out.querySelector('.col[data-col="all"] .colhead');
     if(!el) return;
-    var st = searchNow();
-    el.outerHTML = headHtml("all", listFor("all", st), st);
+    el.outerHTML = headHtml("all", listFor("all"));
   }
 
   function flash(id){
@@ -720,6 +731,46 @@ ul.list{list-style:none; margin:0; padding:0}
     if(e.key === "Enter" && e.target.matches("input")){ e.preventDefault(); var d = mineEl.querySelector('[data-a="done"]'); if(d) d.click(); }
   });
 
+  function setName(c, name){
+    var w = name.trim().split(/\s+/);
+    c.prefix = ""; c.suffix = ""; c.middle = ""; c.full = "";
+    c.first = w.length > 1 ? w.slice(0, -1).join(" ") : w[0];
+    c.last = w.length > 1 ? w[w.length - 1] : "";
+    c.edited = true;   // a re-import from Google keeps your name for them
+  }
+  function saveName(input){
+    var li = input.closest(".person"), c = li && byId(li.getAttribute("data-id"));
+    if(!c) return;
+    var v = input.value.replace(/\s+/g, " ").trim();
+    if(!v || v === nameOf(c)){ input.value = nameOf(c); return; }
+    setName(c, v);
+    store();
+    // Its other columns get the new name and initials; All contacts is sorted again on its next drawing
+    [].forEach.call(out.querySelectorAll('.col:not([data-col="all"]) .person[data-id="'+c.id+'"]'), function(el){
+      var col = el.closest(".col").getAttribute("data-col");
+      el.outerHTML = personHtml(c, col);
+    });
+    [].forEach.call(out.querySelectorAll('.person[data-id="'+c.id+'"] .initials'), function(el){ el.outerHTML = colorBtn(c); });
+    notify("Renamed to " + nameOf(c) + ".");
+  }
+  out.addEventListener("keydown", function(e){
+    var t = e.target;
+    if(!t.classList || !t.classList.contains("namein")) return;
+    if(e.key === "Enter"){ e.preventDefault(); t.blur(); }
+    else if(e.key === "Escape"){
+      var c = byId(t.closest(".person").getAttribute("data-id"));
+      if(c) t.value = nameOf(c);
+      t.blur();
+    }
+  });
+  out.addEventListener("focusout", function(e){
+    if(e.target.classList && e.target.classList.contains("namein")) saveName(e.target);
+  });
+  // Tapping a name selects it all, ready to type over or to place the cursor
+  out.addEventListener("focusin", function(e){
+    if(e.target.classList && e.target.classList.contains("namein")) e.target.select();
+  });
+
   out.addEventListener("click", function(e){
     var b = e.target.closest("[data-a]");
     if(!b) return;
@@ -733,8 +784,10 @@ ul.list{list-style:none; margin:0; padding:0}
     var li = b.closest(".person"), c = li && byId(li.getAttribute("data-id")), col = b.closest(".col");
     col = col && col.getAttribute("data-col");
     if(!c) return;
+    if(a === "name") return;
     if(a === "color"){
-      if(isRed(c)) delete c.color; else c.color = "red";
+      var nx = nextColor(colorOf(c));
+      if(nx === "green") delete c.color; else c.color = nx;
       store();
       // The same contact can be in several columns
       [].forEach.call(out.querySelectorAll('.person[data-id="'+c.id+'"] .initials'), function(el){ el.outerHTML = colorBtn(c); });
@@ -751,7 +804,7 @@ ul.list{list-style:none; margin:0; padding:0}
       return;
     }
     if(a === "mark"){
-      // All contacts stays put while you mark (it's filtered again on the next search or Not marked);
+      // All contacts stays put while you mark (it's filtered again on the next Not marked or WhatsApp);
       // the number's own column, the counts and the ranking follow at once
       var mid = b.getAttribute("data-m"), has = hasOf(c), at0 = has.indexOf(mid);
       if(at0 === -1) has.push(mid); else has.splice(at0, 1);
@@ -766,18 +819,18 @@ ul.list{list-style:none; margin:0; padding:0}
       more.innerHTML = now ? details(c) : "";
       more.hidden = !now;
       b.setAttribute("aria-expanded", now);
+      if(b.classList.contains("plain")) b.textContent = now ? "Hide details" : "Details";
     } else if(a === "remove"){
       var at = people.indexOf(c);
       people.splice(at, 1);
       Object.keys(open).forEach(function(k){ if(k.split("|")[1] === c.id) delete open[k]; });
       store(); renderMine(); render();
-      ask("Removed " + nameOf(c) + ".", [["Undo", function(){
+      ask("Deleted " + nameOf(c) + ".", [["Undo", function(){
         people.splice(Math.min(at, people.length), 0, c);
         store(); renderMine(); render(); flash(c.id);
       }]], true);
     }
   });
-  qEl.addEventListener("input", function(){ q = this.value; render(); });
 
   // ---------- toast ----------
   var toast = $("#toast"), toastText = $("#toastText"), toastBtns = $("#toastBtns"), toastTimer = null, actions = [];
@@ -812,7 +865,7 @@ ul.list{list-style:none; margin:0; padding:0}
     list.forEach(function(c){
       var keep = [];
       c.others.forEach(function(o){
-        if(o.label === COLOR_FIELD){ if(/red/i.test(o.value)) c.color = "red"; return; }
+        if(o.label === COLOR_FIELD){ if(/red/i.test(o.value)) c.color = "red"; else if(/blue/i.test(o.value)) c.color = "blue"; return; }
         if(o.label === WA_FIELD){ if(/^(yes|true|1)$/i.test(o.value.trim())) c.whatsapp = true; return; }
         if(o.label !== MINE_FIELD){ keep.push(o); return; }
         var mm = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(o.value), number = mm ? mm[1] : o.value, label = mm ? mm[2] : "";
@@ -837,32 +890,33 @@ ul.list{list-style:none; margin:0; padding:0}
       if(!incoming){ notify("That file doesn't look like a Google Contacts CSV. In Google Contacts, choose Export, then Google CSV."); return; }
       if(!incoming.length){ notify("That file has no contacts in it."); return; }
       function replace(){
-        // Marks and colors carry over to the same people in the new file
-        var kept = {}, red = {}, wa = {};
-        people.forEach(function(c){
-          var k = sameKey(c);
-          if(hasOf(c).length) kept[k] = c.has;
-          if(isRed(c)) red[k] = true;
-          if(c.whatsapp) wa[k] = true;
-        });
+        // Marks, colors, WhatsApp and names you changed carry over to the same people in the new file
+        var byKey = {}, byReach = {};
+        people.forEach(function(c){ byKey[sameKey(c)] = c; if(c.edited && reachKey(c)) byReach[reachKey(c)] = c; });
         incoming.forEach(function(c){
-          var k = sameKey(c);
-          (kept[k] || []).forEach(function(id){ if(hasOf(c).indexOf(id) === -1) c.has.push(id); });
-          if(red[k]) c.color = "red";
-          if(wa[k]) c.whatsapp = true;
+          var old = findOld(c, byKey, byReach);
+          if(!old) return;
+          hasOf(old).forEach(function(id){ if(hasOf(c).indexOf(id) === -1) c.has.push(id); });
+          if(colorOf(old) !== "green") c.color = old.color;
+          if(old.whatsapp) c.whatsapp = true;
+          if(old.edited){ ["first","middle","last","prefix","suffix","full"].forEach(function(f){ c[f] = old[f]; }); c.edited = true; }
         });
         claimMine(incoming);
-        people = incoming; open = {}; q = ""; qEl.value = "";
+        people = incoming; open = {};
         store(); renderMine(); render();
         notify("Imported " + plural(incoming.length, "contact") + ".");
       }
-      // Adding skips anyone already here (same name and number or email)
+      // Adding skips anyone already here (same name and number or email, or the same number as someone you renamed)
       function add(){
-        var seen = {};
-        people.forEach(function(c){ seen[sameKey(c)] = true; });
-        var fresh = incoming.filter(function(c){ var k = sameKey(c); if(seen[k]) return false; seen[k] = true; return true; });
+        var byKey = {}, byReach = {};
+        people.forEach(function(c){ byKey[sameKey(c)] = c; if(c.edited && reachKey(c)) byReach[reachKey(c)] = c; });
+        var fresh = incoming.filter(function(c){
+          if(findOld(c, byKey, byReach)) return false;
+          byKey[sameKey(c)] = c;
+          return true;
+        });
         claimMine(fresh);
-        people = people.concat(fresh); q = ""; qEl.value = "";
+        people = people.concat(fresh);
         store(); renderMine(); render();
         var skipped = incoming.length - fresh.length;
         notify("Added " + plural(fresh.length, "contact") + (skipped ? ", skipped " + skipped.toLocaleString() + " already here" : "") + ".");
@@ -880,7 +934,7 @@ ul.list{list-style:none; margin:0; padding:0}
   function othersOut(c){
     return c.others.concat(hasOf(c).map(mineById).filter(Boolean).map(function(m){
       return {label:MINE_FIELD, value:m.number ? m.number + (m.label ? " (" + m.label + ")" : "") : "(" + m.label + ")"};
-    }), isRed(c) ? [{label:COLOR_FIELD, value:"Red"}] : [], c.whatsapp ? [{label:WA_FIELD, value:"Yes"}] : []);
+    }), colorOf(c) !== "green" ? [{label:COLOR_FIELD, value:colorOf(c) === "red" ? "Red" : "Blue"}] : [], c.whatsapp ? [{label:WA_FIELD, value:"Yes"}] : []);
   }
   function toGoogleCSV(list){
     var n = {email:0, phone:0, address:0, website:0, other:0};
