@@ -218,6 +218,16 @@ ul.list{list-style:none; margin:0; padding:0}
 .more dt{color:var(--faint); font-size:12.5px; padding-top:1px; white-space:nowrap}
 .more dd{margin:0; min-width:0; overflow-wrap:anywhere; white-space:pre-line}
 .more dd .lbl{color:var(--muted); font-size:12.5px; margin-left:6px}
+/* Work: job title and company, tapped to edit */
+.more dd.work{display:flex; gap:14px; white-space:normal}
+.workin{
+  flex:1 1 0; width:0; min-width:0; margin:-2px 0 0; padding:1px 0; border:0; border-bottom:1px dashed var(--line); border-radius:0;
+  background:none; outline:none; font-size:14px; color:var(--fg); text-overflow:ellipsis; cursor:text;
+}
+.workin:hover{border-bottom-color:var(--faint)}
+.workin:focus{border-bottom:1px solid var(--muted)}
+.workin::placeholder{color:var(--faint)}
+@media (max-width:699px){ .workin{font-size:16px} }
 .more .acts{margin-top:12px; display:flex; gap:14px}
 .more .acts button{border:0; background:none; padding:0; color:var(--faint); font-size:13px}
 .more .acts button:hover{color:var(--fg)}
@@ -595,7 +605,9 @@ ul.list{list-style:none; margin:0; padding:0}
     var d = "", dt = dupeText(c);
     if(dt) d += '<dt>Duplicate</dt><dd class="dupes">'+esc(dt)+'</dd>';
     d += rows("Phone", c.phones, "phone") + rows("Email", c.emails, "email");
-    if(c.org || c.title) d += '<dt>Work</dt><dd>'+esc([c.title, c.org].filter(Boolean).join(", "))+'</dd>';
+    d += '<dt>Work</dt><dd class="work">' +
+      '<input class="workin" data-a="worktitle" data-f="title" value="'+esc(c.title)+'" placeholder="Job title" aria-label="Job title" spellcheck="false" autocomplete="off">' +
+      '<input class="workin" data-a="workorg" data-f="org" value="'+esc(c.org)+'" placeholder="Company" aria-label="Company" spellcheck="false" autocomplete="off"></dd>';
     d += rows("Address", c.addresses);
     if(c.birthday) d += '<dt>Birthday</dt><dd>'+esc(niceDate(c.birthday))+'</dd>';
     if(c.nickname && nameOf(c) !== c.nickname) d += '<dt>Nickname</dt><dd>'+esc(c.nickname)+'</dd>';
@@ -874,12 +886,13 @@ ul.list{list-style:none; margin:0; padding:0}
     store();
     input.value = nameOf(c);
     notify("Renamed to " + nameOf(c) + ".");
+    flashIds[c.id] = true;
     resortSoon(c.id);
   }
 
   // ---------- after a rename the contact moves to its place in every list it's in ----------
   // It waits for any click or tap in progress to land first, so rows don't slide out from under it
-  var pressing = false, resortIds = [], resortTimer = 0;
+  var pressing = false, resortIds = [], resortTimer = 0, flashIds = {};
   function resortSoon(id){
     if(resortIds.indexOf(id) === -1) resortIds.push(id);
     if(!pressing) flushResort();
@@ -956,7 +969,7 @@ ul.list{list-style:none; margin:0; padding:0}
       refocus(fresh, had);
     });
     refreshDupes();
-    flash(id, true);
+    if(flashIds[id]){ delete flashIds[id]; flash(id, true); }
   }
   // Rows whose duplicate tag is now wrong are drawn again where they are
   function refreshDupes(){
@@ -972,22 +985,38 @@ ul.list{list-style:none; margin:0; padding:0}
       refocus(fresh, had);
     });
   }
+  // A job title or company: saved the same way; the work line under the name follows
+  function saveWork(input){
+    var li = input.closest(".person"), c = li && byId(li.getAttribute("data-id")), f = input.getAttribute("data-f");
+    if(!c || !f) return;
+    var v = input.value.replace(/\s+/g, " ").trim();
+    input.value = v;
+    if(v === c[f]) return;
+    c[f] = v;
+    c.workEdited = true;   // a re-import from Google keeps the work you set here
+    store();
+    notify("Saved " + nameOf(c) + "'s work.");
+    resortSoon(c.id);
+  }
+  function editable(t){ return t.classList && (t.classList.contains("namein") || t.classList.contains("workin")); }
   out.addEventListener("keydown", function(e){
     var t = e.target;
-    if(!t.classList || !t.classList.contains("namein")) return;
+    if(!editable(t)) return;
     if(e.key === "Enter"){ e.preventDefault(); t.blur(); }
     else if(e.key === "Escape"){
       var c = byId(t.closest(".person").getAttribute("data-id"));
-      if(c) t.value = nameOf(c);
+      if(c) t.value = t.classList.contains("namein") ? nameOf(c) : c[t.getAttribute("data-f")];
       t.blur();
     }
   });
   out.addEventListener("focusout", function(e){
-    if(e.target.classList && e.target.classList.contains("namein")) saveName(e.target);
+    if(!e.target.classList) return;
+    if(e.target.classList.contains("namein")) saveName(e.target);
+    else if(e.target.classList.contains("workin")) saveWork(e.target);
   });
-  // Tapping a name selects it all, ready to type over or to place the cursor
+  // Tapping a name or work field selects it all, ready to type over or to place the cursor
   out.addEventListener("focusin", function(e){
-    if(e.target.classList && e.target.classList.contains("namein")) e.target.select();
+    if(editable(e.target)) e.target.select();
   });
 
   out.addEventListener("click", function(e){
@@ -998,7 +1027,7 @@ ul.list{list-style:none; margin:0; padding:0}
     var li = b.closest(".person"), c = li && byId(li.getAttribute("data-id")), col = b.closest(".col");
     col = col && col.getAttribute("data-col");
     if(!c) return;
-    if(a === "name") return;
+    if(a === "name" || a === "worktitle" || a === "workorg") return;
     if(a === "color"){
       var nx = nextColor(colorOf(c));
       if(nx === "green") delete c.color; else c.color = nx;
@@ -1131,6 +1160,7 @@ ul.list{list-style:none; margin:0; padding:0}
     if(c.whatsapp === true) t.whatsapp = true;
     if(c.edited === true) t.edited = true;
     if(c.local === true) t.local = true;
+    if(c.workEdited === true) t.workEdited = true;
     t.added = typeof c.added === "string" ? c.added : new Date().toISOString();
     return t;
   }
@@ -1165,7 +1195,7 @@ ul.list{list-style:none; margin:0; padding:0}
       if(!incoming){ notify("That file doesn't look like a Google Contacts CSV. In Google Contacts, choose Export, then Google CSV."); return; }
       if(!incoming.length){ notify("That file has no contacts in it."); return; }
       function replace(){
-        // Marks, colors, WhatsApp and names you changed carry over to the same people in the new file
+        // Marks, colors, WhatsApp, and names and work you changed carry over to the same people in the new file
         var byKey = {}, byReach = {}, used = {};
         people.forEach(function(c){ byKey[sameKey(c)] = c; if((c.edited || c.local) && reachKey(c)) byReach[reachKey(c)] = c; });
         incoming.forEach(function(c){
@@ -1176,6 +1206,7 @@ ul.list{list-style:none; margin:0; padding:0}
           if(colorOf(old) !== "green") c.color = old.color;
           if(old.whatsapp) c.whatsapp = true;
           if(old.edited){ ["first","middle","last","prefix","suffix","full"].forEach(function(f){ c[f] = old[f]; }); c.edited = true; }
+          if(old.workEdited){ c.title = old.title; c.org = old.org; c.workEdited = true; }
         });
         claimMine(incoming);
         // Contacts you added here that the file doesn't have stay
