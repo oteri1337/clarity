@@ -142,6 +142,21 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .colhead .t{margin:0; font-size:15px; font-weight:600}
 .colhead .sub{font-size:13px; color:var(--muted)}
 .colhead .n{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
+/* search, in All contacts only */
+.search{
+  margin-left:auto; position:relative; display:flex; align-items:center; flex:1 1 110px; max-width:220px; height:30px;
+  border-radius:999px; background:var(--soft); color:var(--faint);
+}
+.search:focus-within{box-shadow:inset 0 0 0 1.5px var(--muted); color:var(--muted)}
+.search svg{position:absolute; left:10px; width:14px; height:14px; pointer-events:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round}
+.search input{
+  width:100%; height:100%; padding:0 10px 0 30px; border:0; border-radius:999px; background:none; outline:none;
+  -webkit-appearance:none; appearance:none; font-size:13.5px; color:var(--fg);
+}
+.search input::placeholder{color:var(--faint)}
+.search input::-webkit-search-decoration{display:none}
+@media (max-width:699px){ .search input{font-size:16px} }
+.person[hidden],.group[hidden]{display:none}
 .colbody{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior-y:contain; overflow-anchor:none; padding-bottom:24px}
 .colbody .group:first-child{margin-top:10px}
 .empty{margin:18px 2px; font-size:13.5px; color:var(--faint)}
@@ -376,7 +391,7 @@ ul.list{list-style:none; margin:0; padding:0}
   }
   var people = restore();
   function store(){
-    dupeMap = null;
+    dupeMap = null; searchCache = null;
     if(!set(KEY, JSON.stringify(people))) notify("This browser is out of room, so the latest changes weren't kept.");
   }
 
@@ -584,6 +599,74 @@ ul.list{list-style:none; margin:0; padding:0}
   // You mark contacts in All contacts; the number columns follow.
   var out = $("#out"), open = {};
 
+  // ---------- search (All contacts only) ----------
+  // Every word must be found in the name, nickname, job, company, emails, labels or numbers.
+  // A number is matched however it's written: 0803 123, +234 803 123 and 803123 all find the same people.
+  var query = "", searchCache = null;
+  function fold(s){ return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function searchText(c){
+    if(!searchCache) searchCache = {};
+    if(!(c.id in searchCache)){
+      searchCache[c.id] = fold([nameOf(c), c.nickname, c.org, c.title].concat(
+        c.emails.map(function(e){ return e.value; }), c.labels,
+        c.phones.map(function(p){ return p.value + " " + p.value.replace(/\D/g, ""); })).join(" "));
+    }
+    return searchCache[c.id];
+  }
+  function phoneCore(s){ return s.replace(/\D/g, "").replace(/^(234|0)/, ""); }
+  function matcher(q){
+    q = fold(q).trim();
+    if(!q) return null;
+    if(/^[\d\s()+\-.]+$/.test(q) && q.replace(/\D/g, "").length >= 3){
+      var core = phoneCore(q);
+      return function(c){ return c.phones.some(function(p){ return p.value.replace(/\D/g, "").indexOf(core) !== -1; }); };
+    }
+    var words = q.split(/\s+/);
+    return function(c){ var t = searchText(c); return words.every(function(w){ return t.indexOf(w) !== -1; }); };
+  }
+  function applySearch(){
+    var col = out.querySelector('.col[data-col="all"]');
+    if(!col) return;
+    var body = col.querySelector(".colbody"), test = matcher(query), shown = 0, ids = {};
+    if(test) people.forEach(function(c){ ids[c.id] = c; });
+    [].forEach.call(body.querySelectorAll(".group"), function(g){
+      var any = false;
+      [].forEach.call(g.querySelectorAll(".person"), function(li){
+        var ok = !test || test(ids[li.getAttribute("data-id")] || {phones:[], emails:[], labels:[], id:""});
+        li.hidden = !ok;
+        if(ok){ any = true; shown++; }
+      });
+      g.hidden = !any;
+    });
+    var none = body.querySelector(".nomatch");
+    if(test && !shown){
+      if(!none){ none = document.createElement("p"); none.className = "empty nomatch"; body.appendChild(none); }
+      none.textContent = "No one matches \u201c" + query.trim() + "\u201d.";
+    } else if(none) none.remove();
+    col.querySelector(".colhead .n").textContent = test
+      ? shown.toLocaleString() + " of " + people.length.toLocaleString()
+      : people.length.toLocaleString();
+  }
+  out.addEventListener("input", function(e){
+    if(e.target.id !== "q") return;
+    query = e.target.value;
+    applySearch();
+    out.querySelector('.col[data-col="all"] .colbody').scrollTop = 0;
+  });
+  out.addEventListener("keydown", function(e){
+    if(e.target.id !== "q") return;
+    if(e.key === "Escape" && e.target.value){ e.preventDefault(); e.target.value = ""; query = ""; applySearch(); }
+    else if(e.key === "Enter"){ e.preventDefault(); e.target.blur(); }
+  });
+  // "/" jumps to the search from anywhere that isn't a field
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if(t.closest && t.closest("input, textarea, select, [contenteditable], dialog")) return;
+    var q = $("#q");
+    if(q){ e.preventDefault(); q.focus(); q.select(); }
+  });
+
   // Under the name: the first number (or email) and where they work, leaving out whatever is already the name
   function lineTwo(c){
     var name = nameOf(c), bits = [];
@@ -683,7 +766,9 @@ ul.list{list-style:none; margin:0; padding:0}
   function headHtml(col, list){
     var n;
     if(col === "all"){
-      return '<div class="colhead"><h2 class="t">All contacts</h2><span class="n">'+people.length.toLocaleString()+'</span></div>';
+      return '<div class="colhead"><h2 class="t">All contacts</h2><span class="n">'+people.length.toLocaleString()+'</span>' +
+        '<label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>' +
+        '<input type="search" id="q" value="'+esc(query)+'" placeholder="Search" aria-label="Search all contacts" autocomplete="off" spellcheck="false" enterkeyhint="search"></label></div>';
     }
     var m = mineById(col);
     n = countFor(col).toLocaleString();
@@ -722,7 +807,8 @@ ul.list{list-style:none; margin:0; padding:0}
         '<p class="small">In Google Contacts, choose Export, then Google CSV, and pick that file here. A backup from here works too.</p></div>';
       return;
     }
-    // Each column keeps its place in the list when the board is drawn again
+    // Each column keeps its place in the list when the board is drawn again, and the search keeps its cursor
+    var qEl = $("#q"), qAt = qEl && document.activeElement === qEl ? [qEl.selectionStart, qEl.selectionEnd] : null;
     var kept = {};
     [].forEach.call(out.querySelectorAll(".col"), function(el){ kept[el.getAttribute("data-col")] = el.querySelector(".colbody").scrollTop; });
     var cols = ["all"].concat(rankedMine().map(function(r){ return r.m.id; }));
@@ -731,10 +817,12 @@ ul.list{list-style:none; margin:0; padding:0}
       var label = col === "all" ? "All contacts" : "Contacts who have " + fullName(mineById(col));
       return '<section class="col" data-col="'+esc(col)+'" aria-label="'+esc(label)+'">' + colInner(col) + '</section>';
     }).join("");
+    applySearch();
     cols.forEach(function(col){
       var b = out.querySelector('.col[data-col="'+col+'"] .colbody');
       if(b && kept[col]) b.scrollTop = kept[col];
     });
+    if(qAt){ qEl = $("#q"); qEl.focus({preventScroll:true}); qEl.setSelectionRange(qAt[0], qAt[1]); }
   }
   // Number columns stay in most-public-first order; CSS order moves them without losing anyone's scroll
   function orderCols(){
@@ -969,6 +1057,7 @@ ul.list{list-style:none; margin:0; padding:0}
       refocus(fresh, had);
     });
     refreshDupes();
+    applySearch();
     if(flashIds[id]){ delete flashIds[id]; flash(id, true); }
   }
   // Rows whose duplicate tag is now wrong are drawn again where they are
