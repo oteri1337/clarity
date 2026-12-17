@@ -143,6 +143,16 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
 .toast .tb button:hover{opacity:1}
 .toast .tb button.primary{background:var(--bg); color:var(--fg); opacity:1}
 
+/* Larger screens use the whole width; from 900px the verses sit side by side in two columns,
+   read left to right, and the add form keeps to one column's width so its preview stays easy to read. */
+@media (min-width:700px){
+  .app{--gap:clamp(36px,5vw,80px); max-width:none; padding:56px var(--gap) 44px}
+}
+@media (min-width:900px){
+  ul.list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--gap); row-gap:10px; align-items:start}
+  .verse + .verse .card{margin-top:0}
+  .add .pick,.add .preview,.add .arow{max-width:calc((100% - var(--gap)) / 2)}
+}
 @media (max-width:560px){
   .app{padding:30px 18px 32px}
   h1{font-size:38px}
