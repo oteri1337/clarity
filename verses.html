@@ -653,13 +653,19 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
   form.addEventListener("submit", function(e){ e.preventDefault(); save(); });
 
   // ---------- list ----------
-  var out = $("#out"), sortBy = get(SORT_KEY) === "bible" ? "bible" : "new";
+  // The order toggle steps through these; "short" goes by the length of the text you're reading
+  var ORDERS = [["new","Newest"], ["bible","Bible order"], ["short","Shortest first"]];
+  var out = $("#out"), sortBy = ORDERS.some(function(o){ return o[0] === get(SORT_KEY); }) ? get(SORT_KEY) : "new";
   var orderBtn = $("#order");
+  function orderAt(){ for(var i=0;i<ORDERS.length;i++) if(ORDERS[i][0] === sortBy) return i; return 0; }
   function paintOrder(){
-    orderBtn.textContent = sortBy === "bible" ? "Bible order" : "Newest";
+    orderBtn.textContent = ORDERS[orderAt()][1];
     orderBtn.setAttribute("aria-label", "Order: " + orderBtn.textContent + ". Tap to change.");
   }
-  orderBtn.addEventListener("click", function(){ sortBy = sortBy === "bible" ? "new" : "bible"; set(SORT_KEY, sortBy); paintOrder(); render(); });
+  orderBtn.addEventListener("click", function(){
+    sortBy = ORDERS[(orderAt() + 1) % ORDERS.length][0];
+    set(SORT_KEY, sortBy); paintOrder(); render();
+  });
   paintOrder();
 
   // Any text this verse has in another version, for when the chosen one can't be had
@@ -696,6 +702,14 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
     var list = items.slice();
     if(sortBy === "bible"){
       list.sort(function(a,b){ return (orderKey(a) - orderKey(b)) || a.ref.localeCompare(b.ref); });
+    } else if(sortBy === "short"){
+      // Verses still loading go last until their text arrives; equal lengths keep Bible order
+      var len = function(it){ var t = textOf(it), shown = t.text || (t.other && t.other.text); return shown ? shown.length : Infinity; };
+      list.sort(function(a,b){
+        var la = len(a), lb = len(b);
+        if(la !== lb) return la === Infinity ? 1 : lb === Infinity ? -1 : la - lb;
+        return (orderKey(a) - orderKey(b)) || a.ref.localeCompare(b.ref);
+      });
     } else {
       list.sort(function(a,b){ return b.added < a.added ? -1 : b.added > a.added ? 1 : 0; });
     }
@@ -707,10 +721,18 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
     }
     out.innerHTML = '<p class="none">No verses yet. Pick one below and save it.</p>';
   }
-  // One card again, when its text arrives
+  // One card again, when its text arrives. Sorted by length, the whole list is laid out again
+  // (once for a burst of arrivals) so the verse moves to its place.
+  var relayout = null;
   function paintCard(it){
     var li = out.querySelector('.verse[data-id="'+it.id+'"]');
     if(!li) return;
+    if(sortBy === "short"){
+      clearTimeout(relayout);
+      relayout = setTimeout(render, 150);
+      if(pickRef() === it.ref && it.texts[cur] && previewEl.className !== "preview") paintPreview(it.texts[cur], cur);
+      return;
+    }
     var had = document.activeElement && li.contains(document.activeElement) ? document.activeElement.getAttribute("data-a") : null;
     li.outerHTML = rowHtml(it);
     if(had){ var f = out.querySelector('.verse[data-id="'+it.id+'"] [data-a="'+had+'"]'); if(f) f.focus({preventScroll:true}); }
