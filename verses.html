@@ -418,6 +418,7 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
 
   function svg(d){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'; }
   var I = {
+    copy:   svg('<rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8"/>'),
     remove: svg('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6l4.8 4.8M14.4 9.6l-4.8 4.8"/>')
   };
 
@@ -693,7 +694,10 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
     }
     return '<li class="verse" data-id="'+esc(it.id)+'"><div class="card">' + body +
       '<div class="meta"><span class="ref">'+esc(it.ref)+'</span>'+alt +
-      '<div class="acts"><button type="button" class="icon" data-a="remove" aria-label="Remove '+esc(it.ref)+'" title="Remove">'+I.remove+'</button></div></div>' +
+      '<div class="acts">' +
+        '<button type="button" class="icon" data-a="copy" aria-label="Copy '+esc(it.ref)+'" title="Copy">'+I.copy+'</button>' +
+        '<button type="button" class="icon" data-a="remove" aria-label="Remove '+esc(it.ref)+'" title="Remove">'+I.remove+'</button>' +
+      '</div></div>' +
       miss + (it.note ? '<p class="vnote">'+esc(it.note)+'</p>' : '') +
       '</div></li>';
   }
@@ -747,6 +751,19 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
     setTimeout(function(){ var e2 = out.querySelector('.verse[data-id="'+id+'"] .card'); if(e2) e2.classList.remove("fresh"); }, 1200);
   }
 
+  // Clipboard API where the page is secure (GitHub Pages is), else the old select-and-copy way
+  function copyText(t){
+    if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    return new Promise(function(ok, fail){
+      var ta = document.createElement("textarea");
+      ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var done = false; try{ done = document.execCommand("copy"); }catch(e){}
+      ta.remove();
+      if(done) ok(); else fail();
+    });
+  }
+
   out.addEventListener("click", function(e){
     var b = e.target.closest("[data-a]");
     if(!b) return;
@@ -756,6 +773,13 @@ ul.list{list-style:none; margin:26px 0 0; padding:0}
     if(a === "retry"){
       delete failed[it.id + "|" + cur];
       paintCard(it); need(it, cur);
+    } else if(a === "copy"){
+      // The text on screen: the translation being read, or the one shown in its place
+      var t = textOf(it), shown = t.text ? t : t.other;
+      if(!shown){ notify("The " + cur + " text of " + it.ref + " hasn't loaded yet."); return; }
+      copyText("“" + shown.text + "” " + it.ref + " (" + shown.tr + ")").then(
+        function(){ notify("Copied " + it.ref + " (" + shown.tr + ")."); },
+        function(){ notify("Couldn't copy here. Select the text and copy it instead."); });
     } else if(a === "remove"){
       var at = items.indexOf(it);
       var next = li.nextElementSibling || li.previousElementSibling, nextId = next && next.getAttribute("data-id");
