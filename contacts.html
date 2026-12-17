@@ -13,7 +13,7 @@
 /* Layout: one screen tall. Title with the total, a line on your most public and private numbers,
    then a board of columns, each scrolling on its own: All contacts first (A to Z, with a pill per number of
    yours to mark who has it), then a column per number of yours with the contacts who have it, most public
-   first. Each contact's initials show its color, green, red or blue, and tapping them steps through; a WA pill marks who's on WhatsApp. On a phone the columns sit side by side and you swipe between them. A small footer at the bottom. */
+   first. Export (a backup, or a CSV for Google Contacts) sits by the icons at the top. Each contact's initials show its color, green, red or blue, and tapping them steps through; a WA pill marks who's on WhatsApp. On a phone the columns sit side by side and you swipe between them. A small footer at the bottom. */
 :root{
   --bg:#fbfbfa; --fg:#18181b; --muted:#71717a; --faint:#b4b4bb; --line:#ececee; --soft:#f1f1f2;
   --focus:#3d5afe; --flash:#eaf5f0; --link:#1d4ed8;
@@ -65,6 +65,22 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 }
 .icon:hover{color:var(--fg); background:var(--soft); text-decoration:none}
 .htools{display:flex; gap:2px}
+/* the export menu, under its icon */
+.exp{position:relative}
+.exp[hidden]{display:none}
+.icon[aria-expanded="true"]{color:var(--fg); background:var(--soft)}
+.menu{
+  position:absolute; right:0; top:40px; z-index:20; width:290px; max-width:calc(100vw - 36px); padding:6px;
+  background:var(--bg); border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.14);
+}
+.menu[hidden]{display:none}
+.menu button{
+  width:100%; display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:9px 12px;
+  border:0; border-radius:8px; background:none; text-align:left;
+}
+.menu button:hover,.menu button:focus-visible{background:var(--soft); outline:none}
+.menu b{font-size:14px; font-weight:500}
+.menu span{font-size:12.5px; color:var(--muted)}
 
 
 /* ---- contacts, A to Z ---- */
@@ -108,13 +124,6 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .colhead .t{margin:0; font-size:15px; font-weight:600}
 .colhead .sub{font-size:13px; color:var(--muted)}
 .colhead .n{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
-.filters{margin-left:auto; display:flex; gap:6px}
-.nm{ height:26px; padding:0 10px; border:1px solid var(--line); border-radius:999px;
-  background:none; color:var(--muted); font-size:12px; font-weight:500; white-space:nowrap;
-}
-.nm:hover{border-color:var(--faint)}
-.nm .short{display:none}
-.nm[aria-pressed="true"]{background:var(--fg); color:var(--bg); border-color:var(--fg)}
 .colbody{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior-y:contain; padding-bottom:24px}
 .colbody .group:first-child{margin-top:10px}
 .empty{margin:18px 2px; font-size:13.5px; color:var(--faint)}
@@ -227,10 +236,6 @@ ul.list{list-style:none; margin:0; padding:0}
   h1{font-size:38px}
   .board{grid-auto-columns:88%; gap:0 18px; margin-right:-18px; padding-right:18px; scroll-padding-left:0}
   .board.solo{grid-auto-columns:100%; margin-right:0; padding-right:0}
-  /* shorter filter names so the All contacts head stays one line, level with the others */
-  .nm .long{display:none}
-  .nm .short{display:inline}
-  .nm{padding:0 8px}
   .foot .src{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -243,6 +248,15 @@ ul.list{list-style:none; margin:0; padding:0}
     <h1>Contacts<span class="total" id="total" aria-live="polite" hidden></span></h1>
     <div class="htools">
       <a class="icon" href="index.html" aria-label="Home" title="Home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V19a1 1 0 0 0 1 1h3.5v-5.5h4V20h3.5a1 1 0 0 0 1-1V9.5"/></svg></a>
+      <div class="exp" id="exp" hidden>
+        <button type="button" class="icon" id="exportBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="expMenu" aria-label="Export" title="Export">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5V15M7.8 10.8 12 15l4.2-4.2"/><path d="M4.5 14.5v3.3a1.7 1.7 0 0 0 1.7 1.7h11.6a1.7 1.7 0 0 0 1.7-1.7v-3.3"/></svg>
+        </button>
+        <div class="menu" id="expMenu" role="menu" aria-label="Export" hidden>
+          <button type="button" role="menuitem" data-x="backup"><b>Backup</b><span>Everything here, to bring back with Import</span></button>
+          <button type="button" role="menuitem" data-x="google"><b>For Google Contacts</b><span>A Google CSV of the contacts, to import there</span></button>
+        </div>
+      </div>
       <button type="button" class="icon" id="modeBtn"></button>
     </div>
   </header>
@@ -253,10 +267,9 @@ ul.list{list-style:none; margin:0; padding:0}
   <section id="out"></section>
 
   <footer class="foot">
-    <button type="button" id="importBtn">Import Google CSV</button>
-    <button type="button" id="exportBtn">Export</button>
+    <button type="button" id="importBtn" title="A Google Contacts CSV or a backup from here">Import</button>
     <span class="src">Your contacts stay in this browser.</span>
-    <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+    <input type="file" id="importFile" accept=".csv,text/csv,.json,application/json" hidden>
   </footer>
 </main>
 
@@ -299,7 +312,6 @@ ul.list{list-style:none; margin:0; padding:0}
   function hasOf(c){ if(!Array.isArray(c.has)) c.has = []; return c.has; }
   function mineById(id){ for(var i=0;i<mine.length;i++) if(mine[i].id === id) return mine[i]; return null; }
   function countFor(id){ var n = 0; people.forEach(function(c){ if(hasOf(c).indexOf(id) !== -1) n++; }); return n; }
-  function unmarked(){ var n = 0; people.forEach(function(c){ if(!hasOf(c).length) n++; }); return n; }
   function digitsOf(v){ return String(v || "").replace(/\D/g, ""); }
   // The pill's text: the name you gave the number, or its last four digits
   function shortName(m){ return m.label ? m.label : "…" + digitsOf(m.number).slice(-4); }
@@ -452,7 +464,7 @@ ul.list{list-style:none; margin:0; padding:0}
   // ---------- columns ----------
   // All contacts on the left, then a column per number of yours (most public first) with the contacts who have it.
   // You mark contacts in All contacts; the number columns follow.
-  var out = $("#out"), open = {}, notMarkedOnly = false, waOnly = false;
+  var out = $("#out"), open = {};
 
   // Under the name: the first number (or email) and where they work, leaving out whatever is already the name
   function lineTwo(c){
@@ -531,14 +543,7 @@ ul.list{list-style:none; margin:0; padding:0}
 
   function byName(a, b){ return nameOf(a).localeCompare(nameOf(b), undefined, {sensitivity:"base"}); }
   function listFor(col){
-    return people.filter(function(c){
-      if(col === "all"){
-        if(notMarkedOnly && hasOf(c).length) return false;
-        if(waOnly && !c.whatsapp) return false;
-      }
-      else if(hasOf(c).indexOf(col) === -1) return false;
-      return true;
-    }).sort(byName);
+    return people.filter(function(c){ return col === "all" || hasOf(c).indexOf(col) !== -1; }).sort(byName);
   }
   function groupsHtml(list, col){
     var groups = [], g = null;
@@ -556,14 +561,7 @@ ul.list{list-style:none; margin:0; padding:0}
   function headHtml(col, list){
     var n;
     if(col === "all"){
-      var onWa = 0; people.forEach(function(c){ if(c.whatsapp) onWa++; });
-      n = notMarkedOnly || waOnly ? list.length.toLocaleString() + " of " + people.length.toLocaleString() : people.length.toLocaleString();
-      return '<div class="colhead"><h2 class="t">All contacts</h2><span class="n">'+n+'</span><div class="filters">' +
-        '<button type="button" class="nm" data-a="waonly" aria-pressed="'+waOnly+'" aria-label="Only contacts on WhatsApp, '+onWa+'">' +
-          '<span class="long">WhatsApp</span><span class="short">WA</span> ' + onWa.toLocaleString() + '</button>' +
-        (mine.length ? '<button type="button" class="nm" data-a="notmarked" aria-pressed="'+notMarkedOnly+'" aria-label="Only contacts not marked yet, '+unmarked()+'">' +
-          '<span class="long">Not marked</span><span class="short">Unmarked</span> ' + unmarked().toLocaleString() + '</button>' : '') +
-        '</div></div>';
+      return '<div class="colhead"><h2 class="t">All contacts</h2><span class="n">'+people.length.toLocaleString()+'</span></div>';
     }
     var m = mineById(col);
     n = countFor(col).toLocaleString();
@@ -574,9 +572,7 @@ ul.list{list-style:none; margin:0; padding:0}
     var list = listFor(col), body;
     if(list.length) body = groupsHtml(list, col);
     else {
-      var why = col === "all"
-        ? (notMarkedOnly ? "Everyone " + (waOnly ? "on WhatsApp " : "") + "is marked." : "No one is marked as on WhatsApp yet. Tap WA on a contact.")
-        : "No one yet. Tap " + shortName(mineById(col)) + " on a contact in All contacts to add them here.";
+      var why = "No one yet. Tap " + shortName(mineById(col)) + " on a contact in All contacts to add them here.";
       body = '<p class="empty">' + esc(why) + '</p>';
     }
     return headHtml(col, list) + '<div class="colbody">' + body + '</div>';
@@ -590,24 +586,18 @@ ul.list{list-style:none; margin:0; padding:0}
   function paintTotal(){
     var totalEl = $("#total");
     totalEl.hidden = !people.length;
-    if(notMarkedOnly || waOnly){
-      var n = listFor("all").length;
-      totalEl.textContent = n.toLocaleString() + " of " + people.length.toLocaleString();
-      totalEl.setAttribute("aria-label", n.toLocaleString() + " of " + plural(people.length, "contact"));
-    } else {
-      totalEl.textContent = people.length.toLocaleString();
-      totalEl.setAttribute("aria-label", plural(people.length, "contact"));
-    }
+    totalEl.textContent = people.length.toLocaleString();
+    totalEl.setAttribute("aria-label", plural(people.length, "contact"));
   }
 
   function render(){
     paintTotal();
-    $("#exportBtn").hidden = !people.length;
+    $("#exp").hidden = !people.length && !mine.length;
     if(!people.length){
       out.className = "board";
       out.innerHTML = '<div class="none"><p>No contacts yet.</p>' +
         '<button type="button" class="btn" data-a="import">Import Google CSV</button>' +
-        '<p class="small">In Google Contacts, choose Export, then Google CSV, and pick that file here.</p></div>';
+        '<p class="small">In Google Contacts, choose Export, then Google CSV, and pick that file here. A backup from here works too.</p></div>';
       return;
     }
     // Each column keeps its place in the list when the board is drawn again
@@ -639,13 +629,6 @@ ul.list{list-style:none; margin:0; padding:0}
     el.innerHTML = colInner(col);
     el.querySelector(".colbody").scrollTop = top;
   }
-  // Only the head of All contacts (its count and Not marked), leaving its list where it is
-  function paintAllHead(){
-    var el = out.querySelector('.col[data-col="all"] .colhead');
-    if(!el) return;
-    el.outerHTML = headHtml("all", listFor("all"));
-  }
-
   function flash(id){
     var el = out.querySelector('.col[data-col="all"] .person[data-id="'+id+'"]');
     if(!el) return;
@@ -776,11 +759,6 @@ ul.list{list-style:none; margin:0; padding:0}
     if(!b) return;
     var a = b.getAttribute("data-a");
     if(a === "import"){ importFile.click(); return; }
-    if(a === "notmarked" || a === "waonly"){
-      if(a === "notmarked") notMarkedOnly = !notMarkedOnly; else waOnly = !waOnly;
-      renderCol("all"); paintTotal();
-      return;
-    }
     var li = b.closest(".person"), c = li && byId(li.getAttribute("data-id")), col = b.closest(".col");
     col = col && col.getAttribute("data-col");
     if(!c) return;
@@ -795,21 +773,19 @@ ul.list{list-style:none; margin:0; padding:0}
       return;
     }
     if(a === "wa"){
-      // Like marking: the lists stay put, the WhatsApp count follows
+      // The same contact can be in several columns
       if(c.whatsapp) delete c.whatsapp; else c.whatsapp = true;
       store();
       [].forEach.call(out.querySelectorAll('.person[data-id="'+c.id+'"] .wa'), function(el){ el.outerHTML = waBtn(c); });
       var w = li.querySelector(".wa"); if(w) w.focus({preventScroll:true});
-      paintAllHead();
       return;
     }
     if(a === "mark"){
-      // All contacts stays put while you mark (it's filtered again on the next Not marked or WhatsApp);
-      // the number's own column, the counts and the ranking follow at once
+      // All contacts stays put while you mark; the number's own column, its count and the ranking follow at once
       var mid = b.getAttribute("data-m"), has = hasOf(c), at0 = has.indexOf(mid);
       if(at0 === -1) has.push(mid); else has.splice(at0, 1);
       b.setAttribute("aria-pressed", at0 === -1);
-      store(); renderCol(mid); paintAllHead(); renderMine(); orderCols();
+      store(); renderCol(mid); renderMine(); orderCols();
       return;
     }
     if(a === "toggle"){
@@ -878,6 +854,40 @@ ul.list{list-style:none; margin:0; padding:0}
     });
     if(added) storeMine();
   }
+  // A backup from here: contacts as they were (names, colors, WhatsApp, marks) and your numbers
+  function tidy(c){
+    if(!c || typeof c !== "object") return null;
+    var t = {id:String(c.id || uid())};
+    ["first","middle","last","prefix","suffix","nickname","full","org","title","birthday","notes"].forEach(function(f){ t[f] = typeof c[f] === "string" ? c[f] : ""; });
+    ["phones","emails","addresses","websites","others"].forEach(function(f){
+      t[f] = Array.isArray(c[f]) ? c[f].filter(function(x){ return x && typeof x.value === "string"; }).map(function(x){ return {label:String(x.label || ""), value:x.value}; }) : [];
+    });
+    t.labels = Array.isArray(c.labels) ? c.labels.map(String) : [];
+    t.has = Array.isArray(c.has) ? c.has.map(String) : [];
+    t.starred = c.starred === true;
+    if(c.color === "red" || c.color === "blue") t.color = c.color;
+    if(c.whatsapp === true) t.whatsapp = true;
+    if(c.edited === true) t.edited = true;
+    t.added = typeof c.added === "string" ? c.added : new Date().toISOString();
+    return t;
+  }
+  function restoreBackup(text, name){
+    var data;
+    try{ data = JSON.parse(text.replace(/^\uFEFF/, "")); }catch(e){ data = null; }
+    if(!data || data.app !== "contacts" || !Array.isArray(data.contacts)){ notify("That file isn't a Contacts backup or a Google CSV."); return; }
+    var nums = (Array.isArray(data.mine) ? data.mine : []).filter(function(m){ return m && m.id; })
+      .map(function(m){ return {id:String(m.id), label:String(m.label || ""), number:String(m.number || "")}; });
+    var ids = {}; nums.forEach(function(m){ ids[m.id] = true; });
+    var list = data.contacts.map(tidy).filter(Boolean);
+    list.forEach(function(c){ c.has = c.has.filter(function(id){ return ids[id]; }); });
+    function apply(){
+      people = list; mine = nums; open = {}; editingMine = false;
+      store(); storeMine(); renderMine(); render();
+      notify("Restored " + plural(list.length, "contact") + (nums.length ? " and " + plural(nums.length, "number") + " of yours" : "") + ".");
+    }
+    if(people.length || mine.length) ask("Restore " + name + "? It replaces your " + plural(people.length, "contact") + " and your numbers with its " + plural(list.length, "contact") + ".", [["Restore", apply]]);
+    else apply();
+  }
   var importFile = $("#importFile");
   $("#importBtn").addEventListener("click", function(){ importFile.click(); });
   importFile.addEventListener("change", function(){
@@ -886,7 +896,9 @@ ul.list{list-style:none; margin:0; padding:0}
     if(!file) return;
     var r = new FileReader();
     r.onload = function(){
-      var incoming = readGoogleCSV(String(r.result));
+      var text = String(r.result);
+      if(/^\uFEFF?\s*[\[{]/.test(text)){ restoreBackup(text, file.name); return; }
+      var incoming = readGoogleCSV(text);
       if(!incoming){ notify("That file doesn't look like a Google Contacts CSV. In Google Contacts, choose Export, then Google CSV."); return; }
       if(!incoming.length){ notify("That file has no contacts in it."); return; }
       function replace(){
@@ -929,12 +941,13 @@ ul.list{list-style:none; margin:0; padding:0}
     r.readAsText(file);
   });
 
-  // ---------- export, as a Google CSV that Google Contacts can import ----------
+  // ---------- export: a backup of everything, or a Google CSV that Google Contacts can import ----------
   function csvCell(v){ v = String(v == null ? "" : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  // A backup keeps everything as it is here. The Google CSV has the contact details only:
+  // nothing of this app's (your numbers, colors, WhatsApp) goes into Google. Exports made here before
+  // the backup carried those in custom fields, which Import still reads (see claimMine).
   function othersOut(c){
-    return c.others.concat(hasOf(c).map(mineById).filter(Boolean).map(function(m){
-      return {label:MINE_FIELD, value:m.number ? m.number + (m.label ? " (" + m.label + ")" : "") : "(" + m.label + ")"};
-    }), colorOf(c) !== "green" ? [{label:COLOR_FIELD, value:colorOf(c) === "red" ? "Red" : "Blue"}] : [], c.whatsapp ? [{label:WA_FIELD, value:"Yes"}] : []);
+    return c.others;
   }
   function toGoogleCSV(list){
     var n = {email:0, phone:0, address:0, website:0, other:0};
@@ -961,12 +974,18 @@ ul.list{list-style:none; margin:0; padding:0}
     return lines.join("\r\n") + "\r\n";
   }
   function pad(x){ return (x < 10 ? "0" : "") + x; }
-  $("#exportBtn").addEventListener("click", function(){
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+  function exportBackup(){
+    var payload = JSON.stringify({app:"contacts", version:1, exported:new Date().toISOString(), mine:mine, contacts:people}, null, 1);
+    download("contacts-backup-" + today() + ".json", payload, "application/json",
+      "Backed up " + plural(people.length, "contact") + (mine.length ? " and " + plural(mine.length, "number") + " of yours" : "") + ".");
+  }
+  function exportGoogle(){
     if(!people.length){ notify("There are no contacts to export yet."); return; }
-    var d = new Date();
-    var fn = "contacts-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + ".csv";
-    var payload = "\uFEFF" + toGoogleCSV(people);
-    var done = "Exported " + plural(people.length, "contact") + " as a Google CSV.";
+    download("contacts-for-google-" + today() + ".csv", "\uFEFF" + toGoogleCSV(people), "text/csv;charset=utf-8",
+      "Exported " + plural(people.length, "contact") + " for Google Contacts. There, choose Import and pick this file.");
+  }
+  function download(fn, payload, type, done){
     var askDl = (window.claude && typeof window.claude.use === "function") ? window.claude.use("downloads") : Promise.resolve(null);
     askDl.then(function(dl){
       if(dl){
@@ -979,13 +998,38 @@ ul.list{list-style:none; margin:0; padding:0}
         return;
       }
       if(window.top !== window.self){ notify("Export isn't available in this view."); return; }
-      var url = URL.createObjectURL(new Blob([payload], {type:"text/csv;charset=utf-8"}));
+      var url = URL.createObjectURL(new Blob([payload], {type:type}));
       var a = document.createElement("a");
       a.href = url; a.download = fn;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
       notify(done);
     });
+  }
+
+  // The export icon opens a menu of the two
+  var expBtn = $("#exportBtn"), expMenu = $("#expMenu");
+  function menuOpen(on){
+    expMenu.hidden = !on;
+    expBtn.setAttribute("aria-expanded", on);
+    if(on) expMenu.querySelector("button").focus();
+  }
+  expBtn.addEventListener("click", function(){ menuOpen(expMenu.hidden); });
+  expMenu.addEventListener("click", function(e){
+    var b = e.target.closest("[data-x]");
+    if(!b) return;
+    menuOpen(false); expBtn.focus();
+    if(b.getAttribute("data-x") === "backup") exportBackup(); else exportGoogle();
+  });
+  document.addEventListener("click", function(e){ if(!expMenu.hidden && !e.target.closest(".exp")) menuOpen(false); });
+  document.addEventListener("keydown", function(e){
+    if(expMenu.hidden) return;
+    if(e.key === "Escape"){ menuOpen(false); expBtn.focus(); }
+    else if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+      e.preventDefault();
+      var items = [].slice.call(expMenu.querySelectorAll("button")), i = items.indexOf(document.activeElement);
+      items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+    }
   });
 
   // ---------- light / dark ----------
