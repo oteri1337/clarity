@@ -749,13 +749,79 @@ ul.list{list-style:none; margin:0; padding:0}
     if(!v || v === nameOf(c)){ input.value = nameOf(c); return; }
     setName(c, v);
     store();
-    // Its other columns get the new name and initials; All contacts is sorted again on its next drawing
-    [].forEach.call(out.querySelectorAll('.col:not([data-col="all"]) .person[data-id="'+c.id+'"]'), function(el){
-      var col = el.closest(".col").getAttribute("data-col");
-      el.outerHTML = personHtml(c, col);
-    });
-    [].forEach.call(out.querySelectorAll('.person[data-id="'+c.id+'"] .initials'), function(el){ el.outerHTML = colorBtn(c); });
+    input.value = nameOf(c);
     notify("Renamed to " + nameOf(c) + ".");
+    resortSoon(c.id);
+  }
+
+  // ---------- after a rename the contact moves to its place in every list it's in ----------
+  // It waits for any click or tap in progress to land first, so rows don't slide out from under it
+  var pressing = false, resortIds = [], resortTimer = 0;
+  function resortSoon(id){
+    if(resortIds.indexOf(id) === -1) resortIds.push(id);
+    if(!pressing) flushResort();
+  }
+  function flushResort(){
+    if(resortTimer || !resortIds.length) return;
+    resortTimer = setTimeout(function(){
+      resortTimer = 0;
+      var ids = resortIds; resortIds = [];
+      ids.forEach(resortRow);
+    }, 0);
+  }
+  ["pointerdown", "mousedown"].forEach(function(t){
+    document.addEventListener(t, function(){ pressing = true; }, true);
+  });
+  ["pointerup", "pointercancel", "mouseup", "click"].forEach(function(t){
+    document.addEventListener(t, function(){ pressing = false; flushResort(); }, true);
+  });
+
+  function rowNode(html){
+    var t = document.createElement("template");
+    t.innerHTML = html;
+    return t.content.firstElementChild;
+  }
+  // Letter groups run A to Z, with "#" last
+  function letterBefore(a, b){
+    if(a === "#") return false;
+    if(b === "#") return true;
+    return a.localeCompare(b, undefined, {sensitivity:"base"}) < 0;
+  }
+  function placeRow(body, node, c){
+    var L = letterOf(nameOf(c)), groups = [].slice.call(body.querySelectorAll(".group"));
+    var g = groups.filter(function(x){ return x.querySelector(".letter").textContent === L; })[0];
+    if(!g){
+      g = rowNode('<section class="group"><h3 class="letter">'+esc(L)+'</h3><ul class="list"></ul></section>');
+      var after = groups.filter(function(x){ return letterBefore(L, x.querySelector(".letter").textContent); })[0];
+      body.insertBefore(g, after || null);
+    }
+    var ul = g.querySelector(".list");
+    var next = [].filter.call(ul.children, function(li){
+      var o = byId(li.getAttribute("data-id"));
+      return o && o !== c && byName(c, o) < 0;
+    })[0];
+    ul.insertBefore(node, next || null);
+  }
+  function resortRow(id){
+    var c = byId(id);
+    if(!c) return;
+    var moved = null;
+    [].forEach.call(out.querySelectorAll(".col"), function(colEl){
+      var li = colEl.querySelector('.person[data-id="'+id+'"]');
+      if(!li) return;
+      var col = colEl.getAttribute("data-col"), ae = document.activeElement;
+      var had = li.contains(ae) && ae.getAttribute("data-a");
+      var fresh = rowNode(personHtml(c, col)), ul = li.parentNode;
+      ul.removeChild(li);
+      if(!ul.children.length) ul.closest(".group").remove();
+      placeRow(colEl.querySelector(".colbody"), fresh, c);
+      if(had){ var f = fresh.querySelector('[data-a="'+had+'"]'); if(f) f.focus({preventScroll:true}); }
+      if(col === "all") moved = fresh;
+    });
+    // You're shown where they went, unless you've already moved on to someone else in the lists
+    var now = document.activeElement;
+    var elsewhere = now && now !== document.body && out.contains(now) && !(moved && moved.contains(now));
+    if(moved && !elsewhere) flash(id);
   }
   out.addEventListener("keydown", function(e){
     var t = e.target;
