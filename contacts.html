@@ -52,6 +52,9 @@ a:hover{text-decoration:underline; text-underline-offset:2px}
 /* ---- head ---- */
 .head{display:flex; align-items:center; justify-content:space-between}
 h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height:1; letter-spacing:-.01em; margin:0}
+/* the total beside the title; "12 of 1,234" while searching or filtering */
+.total{margin-left:12px; font-family:var(--font-ui); font-size:16px; font-weight:500; letter-spacing:0; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.total[hidden]{display:none}
 .icon{
   width:34px; height:34px; display:grid; place-items:center; flex:none;
   border:0; border-radius:8px; background:none; color:var(--faint); text-decoration:none;
@@ -190,7 +193,7 @@ ul.list{list-style:none; margin:0; padding:0}
 
 <main class="app">
   <header class="head">
-    <h1>Contacts</h1>
+    <h1>Contacts<span class="total" id="total" aria-live="polite" hidden></span></h1>
     <div class="htools">
       <a class="icon" href="index.html" aria-label="Home" title="Home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V19a1 1 0 0 0 1 1h3.5v-5.5h4V20h3.5a1 1 0 0 0 1-1V9.5"/></svg></a>
       <button type="button" class="icon" id="modeBtn"></button>
@@ -207,7 +210,6 @@ ul.list{list-style:none; margin:0; padding:0}
   <section id="out"></section>
 
   <footer class="foot">
-    <span id="countN"></span>
     <button type="button" id="importBtn">Import Google CSV</button>
     <button type="button" id="exportBtn">Export</button>
     <span class="src">Your contacts stay in this browser.</span>
@@ -554,8 +556,10 @@ ul.list{list-style:none; margin:0; padding:0}
   });
 
   function render(){
-    $("#countN").textContent = people.length ? plural(people.length, "contact") : "";
-    $("#countN").hidden = !people.length;
+    var totalEl = $("#total");
+    totalEl.hidden = !people.length;
+    totalEl.textContent = people.length.toLocaleString();
+    totalEl.setAttribute("aria-label", plural(people.length, "contact"));
     searchBox.hidden = !people.length;
     $("#exportBtn").hidden = !people.length;
     if(!people.length){
@@ -572,6 +576,10 @@ ul.list{list-style:none; margin:0; padding:0}
       return !s || matches(c, s, digits);
     });
     list.sort(function(a, b){ return nameOf(a).localeCompare(nameOf(b), undefined, {sensitivity:"base"}); });
+    if(s || filterMine){
+      totalEl.textContent = list.length.toLocaleString() + " of " + people.length.toLocaleString();
+      totalEl.setAttribute("aria-label", list.length.toLocaleString() + " of " + plural(people.length, "contact"));
+    }
     if(!list.length){
       var why = s ? "No one matches “" + esc(q.trim()) + "”" + (filterMine ? " here" : "") + "."
         : filterMine === "none" ? "Everyone is marked."
