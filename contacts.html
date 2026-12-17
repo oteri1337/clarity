@@ -13,11 +13,11 @@
 /* Layout: one screen tall. Title with the total, a line on your most public and private numbers,
    then a board of columns, each scrolling on its own: All contacts first (A to Z, with a pill per number of
    yours to mark who has it), then a column per number of yours with the contacts who have it, most public
-   first. Export (a backup, or a CSV for Google Contacts) sits by the icons at the top. Each contact's initials show its color, green, red or blue, and tapping them steps through; a WA pill marks who's on WhatsApp. On a phone the columns sit side by side and you swipe between them. A small footer at the bottom. */
+   first. Export (a backup, or a CSV for Google Contacts) sits by the icons at the top. Each contact's initials show its color, green, red, blue or pink, and tapping them steps through; a WA pill marks who's on WhatsApp. On a phone the columns sit side by side and you swipe between them. A small footer at the bottom. */
 :root{
   --bg:#fbfbfa; --fg:#18181b; --muted:#71717a; --faint:#b4b4bb; --line:#ececee; --soft:#f1f1f2;
   --focus:#3d5afe; --flash:#eaf5f0; --link:#1d4ed8;
-  --green-bg:#dff3e6; --green-fg:#1b7a43; --red-bg:#fde4e2; --red-fg:#b42318; --blue-bg:#e1ebff; --blue-fg:#1d4ed8; --wa:#1a8f4c;
+  --green-bg:#dff3e6; --green-fg:#1b7a43; --red-bg:#fde4e2; --red-fg:#b42318; --blue-bg:#e1ebff; --blue-fg:#1d4ed8; --pink-bg:#fce4f2; --pink-fg:#be185d; --wa:#1a8f4c;
   --font-display:'Instrument Serif',Georgia,'Times New Roman',serif;
   --font-ui:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -25,14 +25,14 @@
   :root:not([data-theme="light"]){
     --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
     --focus:#8fa2ff; --flash:#132a21; --link:#8fb0ff;
-    --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --wa:#1f9d57;
+    --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --pink-bg:#3a1530; --pink-fg:#ff8ac8; --wa:#1f9d57;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
   --focus:#8fa2ff; --flash:#132a21; --link:#8fb0ff;
-  --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --wa:#1f9d57;
+  --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --pink-bg:#3a1530; --pink-fg:#ff8ac8; --wa:#1f9d57;
   color-scheme:dark;
 }
 
@@ -159,7 +159,7 @@ ul.list{list-style:none; margin:0; padding:0}
   width:100%; display:flex; align-items:center; gap:12px; padding:11px 2px 11px 0; border:0; background:none; text-align:left;
 }
 .who:hover .name{text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--faint)}
-/* The initials show the contact's color: green to start with; tapping goes to red, then blue, then back to green */
+/* The initials show the contact's color: green to start with; tapping goes to red, blue, pink, then back to green */
 .initials{
   width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:50%; border:0; padding:0; margin-left:2px;
   background:var(--green-bg); color:var(--green-fg); font-size:13px; font-weight:600; letter-spacing:.02em;
@@ -167,6 +167,7 @@ ul.list{list-style:none; margin:0; padding:0}
 }
 .initials.red{background:var(--red-bg); color:var(--red-fg)}
 .initials.blue{background:var(--blue-bg); color:var(--blue-fg)}
+.initials.pink{background:var(--pink-bg); color:var(--pink-fg)}
 .initials:hover{box-shadow:0 0 0 2px var(--line)}
 .initials:active{transform:scale(.94)}
 .who .txt{min-width:0; display:flex; flex-direction:column}
@@ -282,15 +283,15 @@ ul.list{list-style:none; margin:0; padding:0}
   var KEY = "contacts-v1", MINE_KEY = "contacts-mine-v1", MODE_KEY = "contacts-theme";
   // In exports, the numbers of yours a contact has go in a custom field with this name, as "0803 123 4567 (MTN)"
   var MINE_FIELD = "My numbers they have";
-  // …and a red or blue contact gets a custom field with this name, saying Red or Blue
-  var COLOR_FIELD = "Clarity color";   // Red or Blue (green, the default, isn't written)
+  // …and a contact that isn't green got a custom field with this name, saying its color
+  var COLOR_FIELD = "Clarity color";   // the color's name (green, the default, wasn't written)
   // …and a contact on WhatsApp one with this name, saying Yes
   var WA_FIELD = "On WhatsApp";
 
   // ---------- storage ----------
   // A contact: {id, first, middle, last, prefix, suffix, nickname, full, org, title, birthday, notes,
   //   labels:[…], starred, phones/emails/addresses/websites/others:[{label, value}], has:[ids of my numbers],
-  //   color:"red" or "blue" (no color means green, the default), whatsapp:true when they're on WhatsApp,
+  //   color:"red", "blue" or "pink" (no color means green, the default), whatsapp:true when they're on WhatsApp,
   //   edited:true once you've renamed them here, added}
   // My numbers: [{id, label, number}], your own lines
   function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -507,9 +508,9 @@ ul.list{list-style:none; margin:0; padding:0}
     }).join("") + '</div>';
   }
 
-  // green (the default, stored as no color) → red → blue → green
-  var COLORS = ["green", "red", "blue"];
-  function colorOf(c){ return c.color === "red" || c.color === "blue" ? c.color : "green"; }
+  // green (the default, stored as no color) → red → blue → pink → green
+  var COLORS = ["green", "red", "blue", "pink"];
+  function colorOf(c){ return COLORS.indexOf(c.color) > 0 ? c.color : "green"; }
   function nextColor(col){ return COLORS[(COLORS.indexOf(col) + 1) % COLORS.length]; }
   function colorLabel(c){ var col = colorOf(c); return nameOf(c) + " is " + col + ". Tap to make " + nextColor(col) + "."; }
   function colorBtn(c){
@@ -841,7 +842,7 @@ ul.list{list-style:none; margin:0; padding:0}
     list.forEach(function(c){
       var keep = [];
       c.others.forEach(function(o){
-        if(o.label === COLOR_FIELD){ if(/red/i.test(o.value)) c.color = "red"; else if(/blue/i.test(o.value)) c.color = "blue"; return; }
+        if(o.label === COLOR_FIELD){ var cl = o.value.trim().toLowerCase(); if(COLORS.indexOf(cl) > 0) c.color = cl; return; }
         if(o.label === WA_FIELD){ if(/^(yes|true|1)$/i.test(o.value.trim())) c.whatsapp = true; return; }
         if(o.label !== MINE_FIELD){ keep.push(o); return; }
         var mm = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(o.value), number = mm ? mm[1] : o.value, label = mm ? mm[2] : "";
@@ -865,7 +866,7 @@ ul.list{list-style:none; margin:0; padding:0}
     t.labels = Array.isArray(c.labels) ? c.labels.map(String) : [];
     t.has = Array.isArray(c.has) ? c.has.map(String) : [];
     t.starred = c.starred === true;
-    if(c.color === "red" || c.color === "blue") t.color = c.color;
+    if(COLORS.indexOf(c.color) > 0) t.color = c.color;
     if(c.whatsapp === true) t.whatsapp = true;
     if(c.edited === true) t.edited = true;
     t.added = typeof c.added === "string" ? c.added : new Date().toISOString();
