@@ -13,11 +13,11 @@
 /* Layout: one screen tall. Title with the total, a line on your most public and private numbers,
    then a board of columns, each scrolling on its own: All contacts first (A to Z, with a pill per number of
    yours to mark who has it), then a column per number of yours with the contacts who have it, most public
-   first. Export (a backup, or a CSV for Google Contacts) sits by the icons at the top. Each contact's initials show its color, green, red, blue or pink, and tapping them steps through; a WA pill marks who's on WhatsApp. On a phone the columns sit side by side and you swipe between them. A small footer at the bottom. */
+   first. Export (a backup, or a CSV for Google Contacts) sits by the icons at the top. Each contact's initials show its color, green, red, blue or pink, and tapping them steps through. On a phone the columns sit side by side and you swipe between them. A small footer at the bottom. */
 :root{
   --bg:#fbfbfa; --fg:#18181b; --muted:#71717a; --faint:#b4b4bb; --line:#ececee; --soft:#f1f1f2;
   --focus:#3d5afe; --flash:#eaf5f0; --link:#1d4ed8;
-  --green-bg:#dff3e6; --green-fg:#1b7a43; --red-bg:#fde4e2; --red-fg:#b42318; --blue-bg:#e1ebff; --blue-fg:#1d4ed8; --pink-bg:#fce4f2; --pink-fg:#be185d; --dupe-bg:#fdefd3; --dupe-fg:#9a5b00; --wa:#1a8f4c;
+  --green-bg:#dff3e6; --green-fg:#1b7a43; --red-bg:#fde4e2; --red-fg:#b42318; --blue-bg:#e1ebff; --blue-fg:#1d4ed8; --pink-bg:#fce4f2; --pink-fg:#be185d; --dupe-bg:#fdefd3; --dupe-fg:#9a5b00;
   --font-display:'Instrument Serif',Georgia,'Times New Roman',serif;
   --font-ui:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -25,14 +25,14 @@
   :root:not([data-theme="light"]){
     --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
     --focus:#8fa2ff; --flash:#132a21; --link:#8fb0ff;
-    --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --pink-bg:#3a1530; --pink-fg:#ff8ac8; --dupe-bg:#3a2a0e; --dupe-fg:#f4b955; --wa:#1f9d57;
+    --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --pink-bg:#3a1530; --pink-fg:#ff8ac8; --dupe-bg:#3a2a0e; --dupe-fg:#f4b955;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#111113; --fg:#ececef; --muted:#9d9da7; --faint:#55555e; --line:#232328; --soft:#1c1c20;
   --focus:#8fa2ff; --flash:#132a21; --link:#8fb0ff;
-  --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --pink-bg:#3a1530; --pink-fg:#ff8ac8; --dupe-bg:#3a2a0e; --dupe-fg:#f4b955; --wa:#1f9d57;
+  --green-bg:#123222; --green-fg:#6fd69a; --red-bg:#3b1715; --red-fg:#ff8f85; --blue-bg:#14233f; --blue-fg:#8fb0ff; --pink-bg:#3a1530; --pink-fg:#ff8ac8; --dupe-bg:#3a2a0e; --dupe-fg:#f4b955;
   color-scheme:dark;
 }
 
@@ -183,13 +183,6 @@ ul.list{list-style:none; margin:0; padding:0}
 }
 .mark:hover{border-color:var(--faint); color:var(--muted)}
 .mark[aria-pressed="true"]{background:var(--fg); color:var(--bg); border-color:var(--fg)}
-/* WA: green when the contact is on WhatsApp */
-.wa{
-  height:26px; padding:0 8px; border-radius:999px; border:1px solid var(--line); background:none; flex:none;
-  color:var(--faint); font-size:11.5px; font-weight:600; letter-spacing:.03em;
-}
-.wa:hover{border-color:var(--faint); color:var(--muted)}
-.wa[aria-pressed="true"]{background:var(--wa); color:#fff; border-color:var(--wa)}
 /* delete, at the end of each row in All contacts */
 .del{
   width:30px; height:30px; flex:none; display:grid; place-items:center; margin-left:-4px;
@@ -389,7 +382,8 @@ ul.list{list-style:none; margin:0; padding:0}
   // ---------- storage ----------
   // A contact: {id, first, middle, last, prefix, suffix, nickname, full, org, title, birthday, notes,
   //   labels:[…], starred, phones/emails/addresses/websites/others:[{label, value}], has:[ids of my numbers],
-  //   color:"red", "blue" or "pink" (no color means green, the default), whatsapp:true when they're on WhatsApp,
+  //   color:"red", "blue" or "pink" (no color means green, the default), whatsapp:true when they're on WhatsApp
+  //   (marked with a WA button that's gone now; it's still kept, in backups too, so nothing is lost),
   //   edited:true once you've renamed them here, added}
   // My numbers: [{id, label, number}], your own lines
   function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -732,12 +726,6 @@ ul.list{list-style:none; margin:0; padding:0}
       'title="'+cap+' · tap for '+nextColor(col)+'">'+esc(initials(c))+'</button>';
   }
 
-  function waBtn(c){
-    var on = !!c.whatsapp;
-    return '<button type="button" class="wa" data-a="wa" aria-pressed="'+on+'" aria-label="'+esc(nameOf(c))+' is on WhatsApp" ' +
-      'title="'+(on ? "On WhatsApp · tap to unmark" : "Tap if they're on WhatsApp")+'">WA</button>';
-  }
-
   // col is "all" or the id of one of your numbers. In All contacts the name is a field to edit and the line
   // under it opens the details; the marking pills are only there. Elsewhere tapping the name opens the details.
   function personHtml(c, col){
@@ -751,7 +739,7 @@ ul.list{list-style:none; margin:0; padding:0}
     var del = col === "all" ? '<button type="button" class="del" data-a="remove" aria-label="Delete '+esc(nameOf(c))+'" title="Delete">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2a1.2 1.2 0 0 1 1.2-1.2h2.6a1.2 1.2 0 0 1 1.2 1.2V7M6.5 7l.8 11.6a1.6 1.6 0 0 0 1.6 1.4h6.2a1.6 1.6 0 0 0 1.6-1.4L17.5 7M10.2 11v5.5M13.8 11v5.5"/></svg></button>' : '';
     return '<li class="person" data-id="'+esc(c.id)+'" data-dupe="'+esc(dt)+'"><div class="row">' + colorBtn(c) + who +
-      waBtn(c) + (col === "all" ? marksHtml(c) : "") + del + '</div>' +
+      (col === "all" ? marksHtml(c) : "") + del + '</div>' +
       '<div class="more"'+(isOpen ? '' : ' hidden')+'>'+(isOpen ? details(c) : '')+'</div>' +
     '</li>';
   }
@@ -1191,14 +1179,6 @@ ul.list{list-style:none; margin:0; padding:0}
       // The same contact can be in several columns
       [].forEach.call(out.querySelectorAll('.person[data-id="'+c.id+'"] .initials'), function(el){ el.outerHTML = colorBtn(c); });
       var again = li.querySelector(".initials"); if(again) again.focus({preventScroll:true});
-      return;
-    }
-    if(a === "wa"){
-      // The same contact can be in several columns
-      if(c.whatsapp) delete c.whatsapp; else c.whatsapp = true;
-      store();
-      [].forEach.call(out.querySelectorAll('.person[data-id="'+c.id+'"] .wa'), function(el){ el.outerHTML = waBtn(c); });
-      var w = li.querySelector(".wa"); if(w) w.focus({preventScroll:true});
       return;
     }
     if(a === "mark"){
