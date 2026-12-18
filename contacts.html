@@ -18,6 +18,7 @@
   --bg:#fbfbfa; --fg:#18181b; --muted:#71717a; --faint:#b4b4bb; --line:#ececee; --soft:#f1f1f2;
   --focus:#3d5afe; --flash:#eaf5f0; --link:#1d4ed8;
   --green-bg:#dff3e6; --green-fg:#1b7a43; --red-bg:#fde4e2; --red-fg:#b42318; --blue-bg:#e1ebff; --blue-fg:#1d4ed8; --pink-bg:#fce4f2; --pink-fg:#be185d; --dupe-bg:#fdefd3; --dupe-fg:#9a5b00;
+  --allw:440px; --numw:340px;   /* most a column grows to: All contacts, and each number of yours */
   --font-display:'Instrument Serif',Georgia,'Times New Roman',serif;
   --font-ui:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -103,7 +104,7 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .addrow button{flex:none; height:34px; padding:0 16px; border:0; border-radius:999px; background:var(--fg); color:var(--bg); font-size:13.5px; font-weight:500}
 .addrow button:hover{opacity:.86}
 @media (min-width:700px){
-  .adds{grid-template-columns:repeat(2, minmax(0,520px)); gap:32px}
+  .adds{grid-template-columns:repeat(2, minmax(0,var(--allw))); gap:32px}
   .addrow input{font-size:14.5px}
 }
 
@@ -135,7 +136,7 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
    only so far (All contacts, with its pills, a little wider), so a wide screen doesn't stretch them. ---- */
 .board{
   flex:1 1 auto; min-height:0; margin-top:18px;
-  display:grid; grid-auto-flow:column; grid-template-columns:minmax(290px,520px); grid-auto-columns:minmax(290px,400px); gap:0 32px;
+  display:grid; grid-auto-flow:column; grid-template-columns:minmax(290px,var(--allw)); grid-auto-columns:minmax(290px,var(--numw)); gap:0 32px;
   overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory;
 }
 .board.solo{grid-template-columns:minmax(0,1fr)}
@@ -289,10 +290,16 @@ ul.list{list-style:none; margin:0; padding:0}
 .toast .tb button:hover{opacity:1}
 .toast .tb button.primary{background:var(--bg); color:var(--fg); opacity:1}
 
-/* Larger screens use the whole width. With no numbers of yours yet, All contacts is the only column,
-   and its contacts spread into as many columns as fit. */
+/* Larger screens: the page is as wide as its columns, and sits in the middle. --n, the number of columns,
+   is set when the board is drawn. With no numbers of yours yet, All contacts is the only column, and its
+   contacts spread into as many columns as fit, up to a width that still reads well. */
 @media (min-width:700px){
-  .app{--gap:clamp(36px,5vw,80px); max-width:none; padding:56px var(--gap) 22px}
+  .app{
+    --gap:clamp(36px,5vw,80px); --n:1;
+    max-width:calc(var(--allw) + (var(--n) - 1) * (var(--numw) + 32px) + 2 * var(--gap));
+    padding:56px var(--gap) 22px;
+  }
+  .app.solo{max-width:calc(1500px + 2 * var(--gap))}
 }
 @media (min-width:900px){
   .board.solo ul.list{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); column-gap:40px; align-items:start}
@@ -603,7 +610,7 @@ ul.list{list-style:none; margin:0; padding:0}
   // ---------- columns ----------
   // All contacts on the left, then a column per number of yours (most public first) with the contacts who have it.
   // You mark contacts in All contacts; the number columns follow.
-  var out = $("#out"), open = {};
+  var out = $("#out"), app = $(".app"), open = {};
 
   // ---------- search (All contacts only) ----------
   // Every word must be found in the name, nickname, job, company, emails, labels or numbers.
@@ -803,6 +810,7 @@ ul.list{list-style:none; margin:0; padding:0}
     $("#exp").hidden = !people.length && !mine.length;
     if(!people.length){
       out.className = "board solo";
+      app.classList.add("solo");
       out.innerHTML = '<div class="none"><p>No contacts yet. Add one above, or bring them in from Google.</p>' +
         '<button type="button" class="btn" data-a="import">Import Google CSV</button>' +
         '<p class="small">In Google Contacts, choose Export, then Google CSV, and pick that file here. A backup from here works too.</p></div>';
@@ -814,6 +822,8 @@ ul.list{list-style:none; margin:0; padding:0}
     [].forEach.call(out.querySelectorAll(".col"), function(el){ kept[el.getAttribute("data-col")] = el.querySelector(".colbody").scrollTop; });
     var cols = ["all"].concat(rankedMine().map(function(r){ return r.m.id; }));
     out.className = "board" + (cols.length === 1 ? " solo" : "");
+    app.classList.toggle("solo", cols.length === 1);
+    app.style.setProperty("--n", cols.length);
     out.innerHTML = cols.map(function(col){
       var label = col === "all" ? "All contacts" : "Contacts who have " + fullName(mineById(col));
       return '<section class="col" data-col="'+esc(col)+'" aria-label="'+esc(label)+'">' + colInner(col) + '</section>';
