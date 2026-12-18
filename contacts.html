@@ -115,7 +115,7 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .rank b{font-weight:500; color:var(--fg)}
 .link{border:0; background:none; padding:0; color:var(--link); font-size:inherit}
 .link:hover{text-decoration:underline; text-underline-offset:2px}
-.rank .link{color:var(--faint)}
+.rank .link{color:var(--muted)}
 .rank .link.after{margin-left:6px}
 .rank .link:hover{color:var(--fg)}
 .edit{margin-top:4px; max-width:520px}
@@ -142,6 +142,15 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .colhead .t{margin:0; font-size:15px; font-weight:600}
 .colhead .sub{font-size:13px; color:var(--muted)}
 .colhead .n{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
+/* a number of yours: its name in the heading is a field you tap to rename it (its width follows the text) */
+.colhead .mlab{
+  max-width:200px; margin:0; padding:1px 0; border:0; border-bottom:1px dashed transparent; border-radius:0;
+  background:none; outline:none; font:inherit; color:inherit; text-overflow:ellipsis; cursor:text;
+}
+.colhead .mlab:hover{border-bottom-color:var(--line)}
+.colhead .mlab:focus{border-bottom:1px solid var(--muted)}
+.colhead .mlab::placeholder{color:var(--faint)}
+@media (max-width:699px){ .colhead .mlab{font-size:16px} }
 /* search, in All contacts only */
 .search{
   margin-left:auto; position:relative; display:flex; align-items:center; flex:1 1 110px; max-width:220px; height:30px;
@@ -773,8 +782,9 @@ ul.list{list-style:none; margin:0; padding:0}
     }
     var m = mineById(col);
     n = countFor(col).toLocaleString();
-    return '<div class="colhead"><h2 class="t">'+esc(m.label || m.number || "Unnamed number")+'</h2>' +
-      (m.label && m.number ? '<span class="sub">'+esc(m.number)+'</span>' : '') + '<span class="n">'+n+'</span></div>';
+    return '<div class="colhead"><h2 class="t"><input class="mlab" data-m="'+esc(m.id)+'" value="'+esc(m.label)+'" placeholder="Name it" ' +
+        'aria-label="Name for '+esc(m.number || "this number")+'" title="Tap to rename" spellcheck="false" autocomplete="off" enterkeyhint="done"></h2>' +
+      (m.number ? '<span class="sub">'+esc(m.number)+'</span>' : '') + '<span class="n">'+n+'</span></div>';
   }
   function colInner(col){
     var list = listFor(col), body;
@@ -824,6 +834,7 @@ ul.list{list-style:none; margin:0; padding:0}
       if(b && kept[col]) b.scrollTop = kept[col];
     });
     if(qAt){ qEl = $("#q"); qEl.focus({preventScroll:true}); qEl.setSelectionRange(qAt[0], qAt[1]); }
+    fitLabs(out);
   }
   // Number columns stay in most-public-first order; CSS order moves them without losing anyone's scroll
   function orderCols(){
@@ -839,6 +850,7 @@ ul.list{list-style:none; margin:0; padding:0}
     var top = el.querySelector(".colbody").scrollTop;
     el.innerHTML = colInner(col);
     el.querySelector(".colbody").scrollTop = top;
+    fitLabs(el);
   }
   function flash(id, stay){
     var el = out.querySelector('.col[data-col="all"] .person[data-id="'+id+'"]');
@@ -917,6 +929,53 @@ ul.list{list-style:none; margin:0; padding:0}
   mineEl.addEventListener("keydown", function(e){
     if(e.key === "Enter" && e.target.matches("input")){ e.preventDefault(); var d = mineEl.querySelector('[data-a="done"]'); if(d) d.click(); }
   });
+
+  // Renaming a number of yours from its column heading. The pills on every contact, the most public and
+  // private line and the column order all follow, once any tap in progress has landed.
+  var measure = document.createElement("canvas").getContext("2d");
+  function fitLab(el){
+    var cs = getComputedStyle(el);
+    measure.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    el.style.width = Math.ceil(measure.measureText(el.value || el.placeholder).width) + 3 + "px";
+  }
+  function fitLabs(root){ [].forEach.call(root.querySelectorAll(".mlab"), fitLab); }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitLabs(out); });
+
+  function saveLab(input){
+    var m = mineById(input.getAttribute("data-m"));
+    if(!m) return;
+    var v = squash(input.value), was = m.label;
+    // A number keeps its name if the field is left empty and there's no number to show instead
+    if(v === was || (!v && !m.number)){ input.value = was; fitLab(input); return; }
+    m.label = v;
+    storeMine();
+    notify(v ? "Renamed " + (was || m.number) + " to " + v + "." : "Removed the name from " + m.number + ".");
+    whenFree(function(){ var k = focusKey(); renderMine(); render(); focusAgain(k); });
+  }
+  // What has focus on the board (say after Tab), so it can have it again once the board is redrawn
+  function focusKey(){
+    var a = document.activeElement;
+    if(!a || !out.contains(a)) return null;
+    var col = a.closest(".col"), li = a.closest(".person"), da = a.getAttribute("data-a"), dm = a.getAttribute("data-m");
+    var sel = a.classList.contains("mlab") ? ".mlab" : a.id ? "#" + a.id : da ? '[data-a="'+da+'"]' + (dm ? '[data-m="'+dm+'"]' : "") : null;
+    return sel && {col:col && col.getAttribute("data-col"), id:li && li.getAttribute("data-id"), sel:sel};
+  }
+  function focusAgain(k){
+    if(!k) return;
+    var scope = k.col ? out.querySelector('.col[data-col="'+k.col+'"]') : out;
+    if(scope && k.id) scope = scope.querySelector('.person[data-id="'+k.id+'"]');
+    var el = scope && scope.querySelector(k.sel);
+    if(el) el.focus({preventScroll:true});
+  }
+  out.addEventListener("keydown", function(e){
+    var t = e.target;
+    if(!t.classList || !t.classList.contains("mlab")) return;
+    if(e.key === "Enter"){ e.preventDefault(); t.blur(); }
+    else if(e.key === "Escape"){ var m = mineById(t.getAttribute("data-m")); if(m) t.value = m.label; t.blur(); }
+  });
+  out.addEventListener("input", function(e){ if(e.target.classList && e.target.classList.contains("mlab")) fitLab(e.target); });
+  out.addEventListener("focusin", function(e){ if(e.target.classList && e.target.classList.contains("mlab")) e.target.select(); });
+  out.addEventListener("focusout", function(e){ if(e.target.classList && e.target.classList.contains("mlab")) saveLab(e.target); });
 
   // ---------- the two forms up top ----------
   function last9(s){ return String(s || "").replace(/\D/g, "").slice(-9); }
@@ -998,8 +1057,15 @@ ul.list{list-style:none; margin:0; padding:0}
     document.addEventListener(t, function(){ pressing = true; }, true);
   });
   ["pointerup", "pointercancel", "mouseup", "click"].forEach(function(t){
-    document.addEventListener(t, function(){ pressing = false; flushResort(); }, true);
+    document.addEventListener(t, function(){ pressing = false; flushResort(); flushFree(); }, true);
   });
+  // Anything else that redraws the board waits the same way
+  var freeFns = [];
+  function whenFree(fn){ freeFns.push(fn); if(!pressing) flushFree(); }
+  function flushFree(){
+    if(!freeFns.length) return;
+    setTimeout(function(){ var fns = freeFns; freeFns = []; fns.forEach(function(f){ f(); }); }, 0);
+  }
 
   function rowNode(html){
     var t = document.createElement("template");
