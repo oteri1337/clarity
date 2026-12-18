@@ -69,7 +69,7 @@ body {
 
 .landing {
   width: 100%;
-  max-width: 960px; /* room for three cards a row */
+  max-width: 640px; /* room for two cards a row */
 }
 
 h1 {
@@ -82,10 +82,10 @@ h1 {
   margin-bottom: 48px;
 }
 
-/* Apps left, Tables centre, Courses right — each a column of cards */
+/* Reviewed left, Apps right — each a column of cards */
 .groups {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 28px;
   align-items: start;
 }
@@ -95,7 +95,7 @@ h1 {
   gap: 14px;
 }
 /* narrower screens: the groups stack and every card takes the full width */
-@media (max-width: 820px) {
+@media (max-width: 560px) {
   .groups { grid-template-columns: 1fr; gap: 40px; }
 }
 
@@ -212,72 +212,36 @@ h1 {
 
         <a class="card" href="typing.html">
           <span class="card-head"><img class="card-icon" src="icons/tyler.png" alt="" width="32" height="32"><span class="card-name">Tyler</span></span>
-          <span class="card-desc">Gain clarity on your typing, with live speed, finger guides and your own practice text</span>
+          <!--<span class="card-desc">Gain clarity on your typing, with live speed, finger guides and your own practice text</span>-->
         </a>
 
         <a class="card" href="statements.html">
           <span class="card-head"><img class="card-icon" src="icons/uniflows.png" alt="" width="32" height="32"><span class="card-name">Uniflows</span></span>
-          <span class="card-desc">Gain clarity on your bank statements from all your banks</span>
+          <!--<span class="card-desc">Gain clarity on your bank statements from all your banks</span>-->
         </a>
 
         <a class="card" href="billy.html">
           <span class="card-head"><svg class="card-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#3d5afe"/><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 7h11v17.5l-1.83-1.25-1.84 1.25-1.83-1.25-1.83 1.25-1.84-1.25-1.83 1.25z"/><path d="M13.75 12h4.5M13.75 16.25h4.5"/></g></svg><span class="card-name">Billy</span></span>
-          <span class="card-desc">Gain clarity on your bills and subscriptions</span>
+          <!--<span class="card-desc">Gain clarity on your bills and subscriptions</span>-->
         </a>
 
         <a class="card" href="wendy.html">
           <span class="card-head"><svg class="card-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#e0245e"/><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="8" width="19" height="13.5" rx="2.5"/><path d="M12.5 25.25h7"/><path d="M14.25 12.25v5l4.25-2.5z" fill="#fff"/></g></svg><span class="card-name">Wendy</span></span>
-          <span class="card-desc">Gain clarity on what you are watching and what you plan to watch</span>
+          <!--<span class="card-desc">Gain clarity on what you are watching and what you plan to watch</span>-->
         </a>
 
         <a class="card" href="verses.html">
           <span class="card-head"><svg class="card-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0f7b63"/><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10.5c-2.2-1.7-5.1-2.3-8.5-1.9v13c3.4-.4 6.3.2 8.5 1.9 2.2-1.7 5.1-2.3 8.5-1.9v-13c-3.4-.4-6.3.2-8.5 1.9z"/><path d="M16 10.5v13"/></g></svg><span class="card-name">Verses</span></span>
-          <span class="card-desc">Gain clarity on the Bible verses you want to keep close</span>
+          <!--<span class="card-desc">Gain clarity on the Bible verses you want to keep close</span>-->
         </a>
 
         <a class="card" href="contacts.html">
           <span class="card-head"><svg class="card-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#c2410c"/><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="12.5" r="4"/><path d="M8.5 24c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></g></svg><span class="card-name">Contacts</span></span>
-          <span class="card-desc">Gain clarity on the people you know, imported from Google Contacts</span>
+          <!--<span class="card-desc">Gain clarity on the people you know, imported from Google Contacts</span>-->
         </a>
 
       </div>
     </section>
-
-  <section class="group" aria-labelledby="g-courses">
-    <h2 class="group-title" id="g-courses">Learn</h2>
-    <div class="grid">
-
-<!--    <a class="card" href="https://oteri1337.github.io/learn/commands.html">-->
-<!--      <span class="card-head"><svg class="card-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1a1a18"/><rect x=".75" y=".75" width="30.5" height="30.5" rx="7.25" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10.5l5.5 5.5L9 21.5"/><path d="M17 22h6.5" stroke="#e07a6b"/></g></svg><span class="card-name">Commands</span></span>-->
-<!--      <span class="card-desc">Gain clarity on Linux Commands</span>-->
-<!--    </a>-->
-
-    <a class="card" href="https://oteri1337.github.io/learn/linux.html">
-      <span class="card-head"><svg class="card-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1a1a18"/><rect x=".75" y=".75" width="30.5" height="30.5" rx="7.25" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><path d="M16 5.25c-3 0-4.75 2.4-4.75 5.4 0 1.6.3 2.6-.8 4.1-1.6 2.1-2.5 4.3-2.5 6.6 0 2.9 3.2 4.4 8.05 4.4s8.05-1.5 8.05-4.4c0-2.3-.9-4.5-2.5-6.6-1.1-1.5-.8-2.5-.8-4.1 0-3-1.75-5.4-4.75-5.4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="16" cy="19.6" rx="3.5" ry="4.5" fill="#fff"/><circle cx="14.35" cy="9.9" r="1.15" fill="#fff"/><circle cx="17.65" cy="9.9" r="1.15" fill="#fff"/><path d="M14.5 12.4h3l-1.5 1.7z" fill="#e07a6b" stroke="#e07a6b" stroke-width="1" stroke-linejoin="round"/><path d="M9.6 26.2h4.2M18.2 26.2h4.2" stroke="#e07a6b" stroke-width="2.6" stroke-linecap="round"/></svg><span class="card-name">Linux</span></span>
-<!--      <span class="card-desc">Gain clarity on how Linux Works</span>-->
-    </a>
-
-<!--    <a class="card" href="https://oteri1337.github.io/learn/cryptography.html">-->
-<!--      <span class="card-head"><svg class="card-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1a1a18"/><rect x=".75" y=".75" width="30.5" height="30.5" rx="7.25" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14.5v-3a5 5 0 0 1 10 0v3"/><rect x="8.5" y="14.5" width="15" height="11" rx="2"/><path d="M16 19v2.5" stroke="#e07a6b"/></g></svg><span class="card-name">Cryptography</span></span>-->
-<!--    </a>-->
-
-    <a class="card" href="https://oteri1337.github.io/learn/electronics-digital.html">
-      <span class="card-head"><svg class="card-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1a1a18"/><rect x=".75" y=".75" width="30.5" height="30.5" rx="7.25" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h4.5v-9h6.5v9h6.5v-9H27"/><path d="M13 25h6" stroke="#e07a6b"/></g></svg><span class="card-name">Digital Electronics</span></span>
-<!--      <span class="card-desc">Gain clarity on how an arithmetic logic unit works, from logic gates and adders to multipliers and floating point</span>-->
-    </a>
-
-    <a class="card" href="https://oteri1337.github.io/learn/electronics-analog.html">
-      <span class="card-head"><svg class="card-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1a1a18"/><rect x=".75" y=".75" width="30.5" height="30.5" rx="7.25" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14c2.2-6 4.4-6 6.6 0s4.4 6 6.6 0 4.4-6 6.6 0"/><path d="M13 25h6" stroke="#e07a6b"/></g></svg><span class="card-name">Analog Electronics</span></span>
-<!--      <span class="card-desc">Gain clarity on how a radio works, from signals and modulation to oscillators, filters and amplifiers</span>-->
-    </a>
-
-    <a class="card" href="https://oteri1337.github.io/learn/computer-systems.html">
-      <span class="card-head"><svg class="card-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1a1a18"/><rect x=".75" y=".75" width="30.5" height="30.5" rx="7.25" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="10" width="12" height="12" rx="2"/><path d="M13.5 6v4M18.5 6v4M13.5 22v4M18.5 22v4M6 13.5h4M6 18.5h4M22 13.5h4M22 18.5h4"/></g><rect x="14" y="14" width="4" height="4" rx=".75" fill="#e07a6b"/></svg><span class="card-name">Computer Systems</span></span>
-<!--      <span class="card-desc">Gain clarity on how code runs on hardware, from bits and the call stack to compilers, GPUs and training AI models</span>-->
-    </a>
-
-    </div>
-  </section>
 
   </div>
 </div>
