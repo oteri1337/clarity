@@ -103,7 +103,7 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .addrow button{flex:none; height:34px; padding:0 16px; border:0; border-radius:999px; background:var(--fg); color:var(--bg); font-size:13.5px; font-weight:500}
 .addrow button:hover{opacity:.86}
 @media (min-width:700px){
-  .adds{grid-template-columns:repeat(2, minmax(0,1fr)); gap:32px}
+  .adds{grid-template-columns:repeat(2, minmax(0,520px)); gap:32px}
   .addrow input{font-size:14.5px}
 }
 
@@ -131,12 +131,14 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .edbtns button{border:0; background:none; padding:0; color:var(--muted); font-size:13.5px}
 .edbtns .done{height:34px; padding:0 16px; border-radius:999px; background:var(--fg); color:var(--bg); font-weight:500}
 
-/* ---- the board: a column for all contacts, then one per number of yours ---- */
+/* ---- the board: a column for all contacts, then one per number of yours. Columns grow with the screen
+   only so far (All contacts, with its pills, a little wider), so a wide screen doesn't stretch them. ---- */
 .board{
   flex:1 1 auto; min-height:0; margin-top:18px;
-  display:grid; grid-auto-flow:column; grid-auto-columns:minmax(290px,1fr); gap:0 32px;
+  display:grid; grid-auto-flow:column; grid-template-columns:minmax(290px,520px); grid-auto-columns:minmax(290px,400px); gap:0 32px;
   overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory;
 }
+.board.solo{grid-template-columns:minmax(0,1fr)}
 .col{min-width:0; min-height:0; display:flex; flex-direction:column; scroll-snap-align:start}
 .colhead{flex:none; min-height:40px; display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; padding:2px 2px 6px; border-bottom:1.5px solid var(--fg)}
 .colhead .t{margin:0; font-size:15px; font-weight:600}
@@ -299,7 +301,7 @@ ul.list{list-style:none; margin:0; padding:0}
 @media (max-width:560px){
   .app{padding:26px 18px 12px}
   h1{font-size:38px}
-  .board{grid-auto-columns:88%; gap:0 18px; margin-right:-18px; padding-right:18px; scroll-padding-left:0}
+  .board{grid-template-columns:none; grid-auto-columns:88%; gap:0 18px; margin-right:-18px; padding-right:18px; scroll-padding-left:0}
   .board.solo{grid-auto-columns:100%; margin-right:0; padding-right:0}
   .foot .src{margin-left:0}
 }
@@ -800,7 +802,7 @@ ul.list{list-style:none; margin:0; padding:0}
     paintTotal();
     $("#exp").hidden = !people.length && !mine.length;
     if(!people.length){
-      out.className = "board";
+      out.className = "board solo";
       out.innerHTML = '<div class="none"><p>No contacts yet. Add one above, or bring them in from Google.</p>' +
         '<button type="button" class="btn" data-a="import">Import Google CSV</button>' +
         '<p class="small">In Google Contacts, choose Export, then Google CSV, and pick that file here. A backup from here works too.</p></div>';
