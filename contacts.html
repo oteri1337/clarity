@@ -112,13 +112,7 @@ h1{font-family:var(--font-display); font-weight:400; font-size:44px; line-height
 .mine{margin-top:16px; flex:none}
 .mine[hidden]{display:none}
 .minehead{font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--faint)}
-.intro,.rank{margin:0; font-size:13.5px; color:var(--muted)}
-.rank b{font-weight:500; color:var(--fg)}
-.link{border:0; background:none; padding:0; color:var(--link); font-size:inherit}
-.link:hover{text-decoration:underline; text-underline-offset:2px}
-.rank .link{color:var(--muted)}
-.rank .link.after{margin-left:6px}
-.rank .link:hover{color:var(--fg)}
+.intro{margin:0; font-size:13.5px; color:var(--muted)}
 .edit{margin-top:4px; max-width:520px}
 .edrow{display:flex; align-items:center; gap:10px; margin-top:4px}
 .edrow input{height:38px; border:0; border-bottom:1px solid var(--line); background:none; outline:none; font-size:14.5px; padding:0}
@@ -369,6 +363,7 @@ ul.list{list-style:none; margin:0; padding:0}
 
   <footer class="foot">
     <button type="button" id="importBtn" title="A Google Contacts CSV or a backup from here">Import</button>
+    <button type="button" id="editMineBtn" hidden>Edit my numbers</button>
     <span class="src">Your contacts stay in this browser.</span>
     <input type="file" id="importFile" accept=".csv,text/csv,.json,application/json" hidden>
   </footer>
@@ -868,10 +863,14 @@ ul.list{list-style:none; margin:0; padding:0}
   }
 
   // ---------- my numbers ----------
-  var mineEl = $("#mine"), editingMine = false;
+  // Between the forms and the board: the editor when it's open (from Edit my numbers in the footer),
+  // or a line of help while you have contacts but no numbers of yours yet
+  var mineEl = $("#mine"), editMineBtn = $("#editMineBtn"), editingMine = false;
   function renderMine(){
-    mineEl.hidden = !people.length && !mine.length;
-    if(mineEl.hidden) return;
+    var show = editingMine || (!mine.length && people.length > 0);
+    mineEl.hidden = !show;
+    editMineBtn.hidden = !mine.length || editingMine;
+    if(!show){ mineEl.innerHTML = ""; return; }
     if(editingMine){
       mineEl.innerHTML = '<div class="minehead">My numbers</div><div class="edit">' +
         mine.map(function(m){
@@ -883,26 +882,19 @@ ul.list{list-style:none; margin:0; padding:0}
         '<div class="edbtns"><button type="button" class="done" data-a="done">Done</button></div></div>';
       return;
     }
-    if(!mine.length){
-      mineEl.innerHTML = '<p class="intro">Add your own numbers, then mark which ones each contact has, to see your most public and most private lines.</p>';
-      return;
-    }
-    var ranked = rankedMine(), rank = "";
-    if(ranked.length > 1 && ranked[0].n !== ranked[ranked.length - 1].n){
-      var top = ranked[0], low = ranked[ranked.length - 1];
-      rank = 'Most public: <b>'+esc(shortName(top.m))+'</b> ('+plural(top.n, "contact")+') · Most private: <b>'+esc(shortName(low.m))+'</b> ('+plural(low.n, "contact")+') ';
-    }
-    mineEl.innerHTML = '<p class="rank">' + rank + '<button type="button" class="link'+(rank ? " after" : "")+'" data-a="editmine">Edit my numbers</button></p>';
+    mineEl.innerHTML = '<p class="intro">Add your own numbers, then mark which ones each contact has, to see your most public and most private lines.</p>';
   }
+  editMineBtn.addEventListener("click", function(){
+    editingMine = true; renderMine();
+    mineEl.scrollIntoView({block:"nearest"});
+    var first = mineEl.querySelector("input"); if(first) first.focus({preventScroll:true});
+  });
 
   mineEl.addEventListener("click", function(e){
     var b = e.target.closest("[data-a]");
     if(!b) return;
     var a = b.getAttribute("data-a");
-    if(a === "editmine"){
-      editingMine = true; renderMine();
-      var first = mineEl.querySelector("input"); if(first) first.focus();
-    } else if(a === "unmine"){
+    if(a === "unmine"){
       var mid = b.closest(".edrow").getAttribute("data-m"), it = mineById(mid), n = countFor(mid);
       var drop = function(){
         var at = mine.indexOf(it);
